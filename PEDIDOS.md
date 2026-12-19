@@ -9,13 +9,15 @@ As telas da pasta `telas/` são modelo, não cópia. Se algo ficar igual demais 
 
 **Pronta quando:** o link abre no celular, pelo 4G, com cadeado.
 
-## Etapa 1: base e desafio
-> Etapa 1: crie o CSS base, o menu do site público, o menu lateral do sistema e a função semana(). Depois faça o desafio e a comparação (seção 4.1), usando calculo.js e desafio.json. Use as telas como modelo, sem copiar igual: me diga antes o que vai mudar. Espere meu ok.
+## Etapa 1: base e exemplo
+> Etapa 1: crie o CSS base, o menu do site público e a função semana(). Depois faça a página Exemplo (seção 4.1), usando calculo.js e desafio.json. Use as telas como modelo, sem copiar igual: me diga antes o que vai mudar. Espere meu ok.
 
-**Pronta quando:** alguém termina o desafio sem ajuda.
+O menu lateral do sistema foi para a etapa 2, junto com a primeira tela do sistema.
+
+**Pronta quando:** alguém de fora entende, sem ajuda, para onde vai cada paciente e por que 1 atrasa.
 
 ## Etapa 2: rede e pacientes
-> Etapa 2: faça as telas Rede e Pacientes (4.2 e 4.3), ainda sem banco, lendo site/dados/rede.json e usando o mapa pronto de site/js/mapa.js. Deixe login, aprovar e pedidos de ajuda para as etapas 4 e 5. Espere meu ok.
+> Etapa 2: crie o menu lateral do sistema e faça as telas Rede e Pacientes (4.2 e 4.3), ainda sem banco, lendo site/dados/rede.json e usando o mapa pronto de site/js/mapa.js. Deixe login, aprovar e pedidos de ajuda para as etapas 4 e 5. Espere meu ok.
 
 **Pronta quando:** Santos parada por 3 dias mostra 59 pacientes, 51 no prazo e 8 atrasados.
 

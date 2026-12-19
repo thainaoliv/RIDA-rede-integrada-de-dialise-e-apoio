@@ -1,0 +1,70 @@
+// Funções de tela usadas em todas as páginas.
+// Horas contadas a partir da segunda-feira, 0h, da semana anterior (igual ao calculo.js).
+
+const DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
+const CURTOS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
+
+// 256 vira "quinta, 16h".
+export function quando(hora) {
+  return `${DIAS[Math.floor(hora / 24) % 7]}, ${hora % 24}h`;
+}
+
+// 256 vira "quinta".
+export const dia = (hora) => DIAS[Math.floor(hora / 24) % 7];
+
+// 256 vira "qui".
+export const diaCurto = (hora) => CURTOS[Math.floor(hora / 24) % 7];
+
+// Desenho de cada estado. A palavra embaixo da bolinha garante que a cor não é o único sinal.
+const ESTADOS = {
+  feita: { nome: "feita", fundo: "#0B57A4", borda: "#0B57A4", sinal: "certo", corSinal: "#FFFFFF" },
+  faltou: { nome: "faltou", fundo: "#FFFFFF", borda: "#B42318", sinal: "x", corSinal: "#B42318" },
+  nova: { nome: "nova vaga", fundo: "#D99A00", borda: "#D99A00" },
+  semvaga: { nome: "sem vaga", fundo: "#B42318", borda: "#B42318", sinal: "x", corSinal: "#FFFFFF" },
+  marcada: { nome: "marcada", fundo: "#FFFFFF", borda: "#7C8CA0" },
+};
+
+const SVG = "http://www.w3.org/2000/svg";
+
+function el(nome, atributos) {
+  const e = document.createElementNS(SVG, nome);
+  for (const [k, v] of Object.entries(atributos)) e.setAttribute(k, v);
+  return e;
+}
+
+// Recebe [{ hora, estado }] e devolve um <svg> com as sessões em ordem.
+// estado: "feita", "faltou", "nova", "semvaga" ou "marcada".
+export function semana(sessoes) {
+  const lista = [...sessoes].sort((a, b) => a.hora - b.hora);
+  const passo = 81;
+  const largura = 68 + passo * Math.max(lista.length - 1, 0);
+  const svg = el("svg", { width: largura, height: 69, viewBox: `0 0 ${largura} 69`, role: "img" });
+  svg.style.display = "block";
+  svg.style.maxWidth = "100%";
+
+  const x = (i) => 34 + passo * i;
+  if (lista.length > 1) {
+    svg.append(el("line", { x1: x(0), y1: 13, x2: x(lista.length - 1), y2: 13, stroke: "#A9B6C5", "stroke-width": 2 }));
+  }
+
+  const descricao = [];
+  lista.forEach((s, i) => {
+    const e = ESTADOS[s.estado];
+    const cx = x(i);
+    svg.append(el("circle", { cx, cy: 13, r: 11, fill: e.fundo, stroke: e.borda, "stroke-width": 2 }));
+    if (e.sinal === "certo") {
+      svg.append(el("path", { d: `M${cx - 4.6} 13 L${cx - 0.9} 16.7 L${cx + 4.6} 9.8`, fill: "none", stroke: e.corSinal, "stroke-width": 2 }));
+    } else if (e.sinal === "x") {
+      svg.append(el("path", { d: `M${cx - 3.7} 9.3 L${cx + 3.7} 16.7 M${cx + 3.7} 9.3 L${cx - 3.7} 16.7`, stroke: e.corSinal, "stroke-width": 2 }));
+    }
+    const nomeDia = el("text", { x: cx, y: 41, "text-anchor": "middle", "font-size": 15, "font-weight": 500, fill: "#14233A" });
+    nomeDia.textContent = diaCurto(s.hora);
+    const nomeEstado = el("text", { x: cx, y: 60, "text-anchor": "middle", "font-size": 14, fill: "#526277" });
+    nomeEstado.textContent = e.nome;
+    svg.append(nomeDia, nomeEstado);
+    descricao.push(`${dia(s.hora)}, ${s.hora % 24}h, ${e.nome}`);
+  });
+
+  svg.setAttribute("aria-label", `Semana: ${descricao.join("; ")}`);
+  return svg;
+}

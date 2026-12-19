@@ -1,0 +1,16 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { quando, dia, diaCurto } from "../site/js/tela.js";
+
+test("quando: horas viram dia da semana e hora", () => {
+  assert.equal(quando(256), "quinta, 16h"); // exemplo da especificação
+  assert.equal(quando(250), "quinta, 10h"); // "agora"
+  assert.equal(quando(270), "sexta, 6h");
+  assert.equal(quando(0), "segunda, 0h");
+  assert.equal(quando(168 + 30), "terça, 6h"); // semana seguinte
+});
+
+test("dia e diaCurto", () => {
+  assert.equal(dia(304), "sábado");
+  assert.equal(diaCurto(304), "sáb");
+});

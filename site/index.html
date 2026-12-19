@@ -6,102 +6,115 @@
 <title>SIRA: Sistema Integrado de Resposta Assistencial</title>
 <meta name="description" content="Quando uma clínica de hemodiálise para, o sistema encontra o melhor lugar para cada paciente continuar o tratamento.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
 <style>
-  body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    font-family: "IBM Plex Sans", system-ui, sans-serif;
-    font-size: 16px;
-    line-height: 1.45;
-    color: #14233A;
-    background: #F5F7FA;
-  }
-  header {
-    background: #FFFFFF;
-    border-bottom: 1px solid #D9E1EA;
-  }
-  .faixa {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 12px 24px;
-    box-sizing: border-box;
-  }
-  .marca {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    font-size: 18px;
-    font-weight: 600;
-  }
-  main {
-    flex: 1;
-    width: 100%;
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 28px 24px;
-    box-sizing: border-box;
-  }
-  .bloco {
-    max-width: 640px;
-    padding: 24px;
-    background: #FFFFFF;
-    border: 1px solid #D9E1EA;
-    border-radius: 8px;
-  }
-  h1 {
-    margin: 0 0 8px;
-    font-size: 26px;
-    line-height: 1.25;
-    font-weight: 600;
-  }
-  p {
-    margin: 0 0 12px;
-  }
-  .apoio {
-    color: #526277;
-  }
-  .etiqueta {
-    display: inline-block;
-    margin: 0;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background: #E8F1FA;
-    color: #0B57A4;
-    font-size: 14px;
-    font-weight: 500;
-  }
-  footer {
-    font-size: 14px;
-    color: #526277;
+  /* Só desta página */
+  #plano { display: flex; flex-direction: column; gap: 20px; }
+
+  .resumo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .resumo div { padding: 14px 16px; }
+  .resumo strong { display: block; font-size: 26px; font-weight: 600; line-height: 1.2; }
+  .resumo span { font-size: 14px; color: var(--apoio); }
+  .resumo .alerta strong { color: var(--vermelho); }
+
+  .lista .tabela { min-width: 860px; }
+  .lista .tabela td, .lista .tabela th { vertical-align: middle; }
+  .lista .sub { display: block; font-size: 14px; color: var(--apoio); }
+  .etiqueta.ok { background: var(--fundo); color: var(--texto); border: 1px solid var(--linha); }
+
+  .topo-bloco { padding: 18px 16px 12px; }
+  .explica { padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* Celular: cada paciente vira um bloco. Código e situação em cima; o resto embaixo. */
+  @media (max-width: 700px) {
+    .resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lista .tabela { min-width: 0; }
+    .lista .tabela thead { display: none; }
+    .lista .tabela tbody tr {
+      display: grid; grid-template-columns: 1fr auto; gap: 4px 12px;
+      padding: 12px 16px; border-top: 1px solid var(--linha);
+    }
+    .lista .tabela tbody tr:first-child { border-top: 0; }
+    .lista .tabela tbody th, .lista .tabela tbody td { display: block; padding: 0; border-top: 0; }
+    .lista .tabela tbody th { font-size: 18px; }
+    .lista .tabela .col-situacao { grid-column: 2; grid-row: 1; }
+    .lista .tabela td:not(.col-situacao) { grid-column: 1 / -1; }
+    .lista .tabela td:not(.col-situacao):not(.col-semana)::before {
+      content: attr(data-rotulo); display: block; font-size: 14px; color: var(--apoio);
+    }
   }
 </style>
 </head>
 <body>
-<header>
-  <div class="faixa marca">
-    <svg width="36" height="14" viewBox="0 0 36 14" aria-hidden="true">
-      <line x1="5" y1="7" x2="27" y2="7" stroke="#12294A" stroke-width="2"/>
-      <circle cx="5" cy="7" r="4" fill="#12294A"/>
-      <circle cx="18" cy="7" r="4" fill="#12294A"/>
-      <circle cx="31" cy="7" r="4" fill="none" stroke="#12294A" stroke-width="2"/>
-    </svg>
-    SIRA
+<header class="topo">
+  <div class="faixa">
+    <div class="marca">
+      <svg width="36" height="14" viewBox="0 0 36 14" aria-hidden="true">
+        <line x1="5" y1="7" x2="27" y2="7" stroke="#12294A" stroke-width="2"/>
+        <circle cx="5" cy="7" r="4" fill="#12294A"/>
+        <circle cx="18" cy="7" r="4" fill="#12294A"/>
+        <circle cx="31" cy="7" r="4" fill="none" stroke="#12294A" stroke-width="2"/>
+      </svg>
+      SIRA
+    </div>
+    <nav class="menu-topo" aria-label="Páginas">
+      <a href="./" aria-current="page">Exemplo</a>
+    </nav>
   </div>
 </header>
 
-<main>
-  <section class="bloco">
-    <h1>SIRA</h1>
-    <p class="apoio">Sistema Integrado de Resposta Assistencial</p>
-    <p>Quando uma clínica de hemodiálise para, o sistema encontra o melhor lugar para cada paciente continuar o tratamento.</p>
-    <p class="apoio">A IA lê o aviso, o cálculo monta o plano e a equipe decide.</p>
-    <p class="etiqueta">Site em construção</p>
+<main class="faixa">
+  <div class="cabeca">
+    <div>
+      <h1>Plano do sistema</h1>
+      <p class="apoio">Uma clínica parou. O sistema escolheu a nova vaga de 10 pacientes.</p>
+    </div>
+  </div>
+
+  <p id="erro" class="atencao" hidden>Não foi possível carregar o exemplo. Recarregue a página.</p>
+
+  <section id="plano" hidden>
+    <div class="resumo">
+      <div class="bloco"><strong id="n-pacientes"></strong><span>afetados</span></div>
+      <div class="bloco"><strong id="n-prazo"></strong><span>no prazo</span></div>
+      <div class="bloco alerta"><strong id="n-atrasados"></strong><span>fora do prazo</span></div>
+      <div class="bloco"><strong id="n-semvaga"></strong><span>sem vaga</span></div>
+    </div>
+
+    <section class="bloco lista" aria-labelledby="titulo-lista">
+      <div class="topo-bloco">
+        <h2 id="titulo-lista">Nova vaga de cada paciente</h2>
+        <p class="apoio pequeno">Prazo de exemplo: 72 horas depois da última sessão. Ainda não validado por nefrologista.</p>
+      </div>
+      <div class="rolagem">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th scope="col">Paciente</th>
+              <th scope="col">Semana</th>
+              <th scope="col">Prazo</th>
+              <th scope="col">Nova vaga</th>
+              <th scope="col">Distância</th>
+              <th scope="col">Situação</th>
+            </tr>
+          </thead>
+          <tbody id="linhas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="bloco explica" id="explica" hidden>
+      <h2 id="porque"></h2>
+      <p>Faltou uma vaga no horário certo. Com uma vaga a mais na quinta à noite, ninguém atrasaria.</p>
+      <p class="apoio">Este caso foi escolhido por ser difícil: não representa a média.</p>
+    </section>
+
+    <p class="apoio">O sistema sugere e a equipe de saúde decide.</p>
   </section>
 </main>
 
-<footer class="faixa">Simulação com dados fictícios. Não substitui um profissional de saúde.</footer>
+<footer class="faixa nota">Simulação com dados fictícios. Não substitui um profissional de saúde.</footer>
+
+<script type="module" src="js/exemplo.js"></script>
 </body>
 </html>

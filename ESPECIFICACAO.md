@@ -48,19 +48,20 @@ O projeto tem três partes:
 
 | Parte | Para quem | Acesso |
 |---|---|---|
-| Site público: Desafio e Análise | Quem quer conhecer ou avaliar | Livre |
+| Site público: Exemplo e Análise | Quem quer conhecer ou avaliar | Livre |
 | Sistema: Rede, Pacientes, Avisos e Minha unidade | Coordenação e clínicas | Login |
 | Página do paciente | Paciente | Link com código sorteado, sem senha |
 
 O site público tem menu no alto. O sistema tem menu à esquerda. A Análise não aparece dentro do sistema.
 
-### 4.1 Desafio (`publico-1-desafio`, `publico-2-comparacao`): página inicial do site público
+### 4.1 Exemplo: página inicial do site público
+Decisão de 19/12/2026: substitui o desafio manual dos modelos `publico-1-desafio` e `publico-2-comparacao`. O SIRA é ferramenta de trabalho: ninguém escolhe vaga à mão.
 - Dados em `site/dados/desafio.json`: 10 pacientes, 12 vagas, 3 clínicas.
-- Um paciente por vez. Mostra a semana, o prazo e as vagas por dia. As vagas já usadas aparecem apagadas. O prazo fica em destaque ao lado.
-- Dá para voltar, trocar a escolha e pular o desafio.
-- No fim, compara com o plano do sistema, usando a mesma função `medir`. Se a pessoa empatar, dizer isso.
-- O sistema também deixa 1 atrasado. Explicar em uma frase: "Com uma vaga a mais na quinta à noite, ninguém atrasaria."
-- Dizer que o caso foi escolhido por ser difícil.
+- O sistema monta o plano sozinho com `planoGrupo` e mostra o resultado.
+- Resumo calculado com `medir`: pacientes, no prazo, atrasados e sem vaga.
+- Uma linha por paciente: código, semana, prazo, nova vaga (clínica, cidade e horário), distância e situação. Quem atrasa vem primeiro.
+- O sistema deixa 1 atrasado. Explicar em uma frase: "Com uma vaga a mais na quinta à noite, ninguém atrasaria."
+- Dizer que o caso foi escolhido por ser difícil e que o sistema sugere e a equipe de saúde decide.
 
 ### 4.2 Rede (`sistema-2-rede`): só coordenação
 - Começa com tudo funcionando. A pessoa toca em uma ou mais clínicas do mapa para parar, ou escolhe na lista, e define "só hoje" ou "3 dias".

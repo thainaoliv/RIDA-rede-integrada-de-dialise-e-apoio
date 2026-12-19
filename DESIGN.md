@@ -42,7 +42,7 @@ A maior parte da tela é branca ou cinza bem claro. Cor forte só com função: 
 IBM Plex Sans, pesos 400, 500 e 600. Título da página 26 px, título de bloco 18 px, texto 16 px, apoio 14 px. Nada menor que 14 px, fora o mapa.
 
 ## Estrutura
-- Site público (Desafio e Análise): menu no alto e botão "Entrar no sistema".
+- Site público (Exemplo e Análise): menu no alto e botão "Entrar no sistema".
 - Sistema: menu fixo à esquerda. Coordenação vê Rede, Pacientes e Avisos. A clínica vê só Minha unidade. Embaixo, o nome da conta e Sair.
 - No alto de cada tela: título, uma linha de apoio e as ações à direita.
 - Conteúdo em tabelas e blocos brancos, com borda de 1 px e cantos de 8 px. Sem sombra e sem degradê.
