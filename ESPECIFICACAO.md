@@ -34,6 +34,8 @@ Uma vaga só serve se:
 
 **Gravidade.** O sistema não avalia gravidade nem pergunta sintomas. Ele só recebe a marca de prioridade que um profissional de saúde colocou. Emergência não entra na fila: é 192.
 
+**Quem decide.** Decisão de 19/12/2026: a coordenação regional cuida da rede toda. A unidade avisa e pede (parada, vagas, "não veio", pedido de troca); só a coordenação monta o plano, aprova e troca vagas. Assim duas clínicas nunca disputam a mesma vaga e fica claro quem decidiu.
+
 **A mais perto?** Só quando dá para todos. Se todos vão para a mais perto, ela lota e mais gente atrasa.
 
 **Por que o item 3 existe.** Na primeira versão, o cálculo abandonava quem já tinha faltado, porque essa pessoa já contava como atrasada. Um paciente chegava a 211 horas de espera. A regra nova aumenta um pouco o total de atrasados, mas ninguém é deixado para o fim. Contar isso no README.
@@ -44,24 +46,18 @@ Horas contadas a partir da segunda-feira, 0h, da semana anterior. "Agora" é sem
 
 Modelos em `telas/`. Tudo funciona no celular e no teclado. 
 
-O projeto tem três partes:
+O projeto tem duas partes:
 
 | Parte | Para quem | Acesso |
 |---|---|---|
-| Site público: Exemplo e Análise | Quem quer conhecer ou avaliar | Livre |
-| Sistema: Rede, Pacientes, Avisos e Minha unidade | Coordenação e clínicas | Login |
+| Sistema: Rede, Pacientes, Unidades, Avisos e Minha unidade | Coordenação e clínicas | Login |
 | Página do paciente | Paciente | Link com código sorteado, sem senha |
 
-O site público tem menu no alto. O sistema tem menu à esquerda. A Análise não aparece dentro do sistema.
+Decisão de 19/12/2026: não há site público. O endereço principal abre o sistema (o login, a partir da etapa 4). O sistema tem menu à esquerda.
 
-### 4.1 Exemplo: página inicial do site público
-Decisão de 19/12/2026: substitui o desafio manual dos modelos `publico-1-desafio` e `publico-2-comparacao`. O SIRA é ferramenta de trabalho: ninguém escolhe vaga à mão.
-- Dados em `site/dados/desafio.json`: 10 pacientes, 12 vagas, 3 clínicas.
-- O sistema monta o plano sozinho com `planoGrupo` e mostra o resultado.
-- Resumo calculado com `medir`: pacientes, no prazo, atrasados e sem vaga.
-- Uma linha por paciente: código, semana, prazo, nova vaga (clínica, cidade e horário), distância e situação. Quem atrasa vem primeiro.
-- O sistema deixa 1 atrasado. Explicar em uma frase: "Com uma vaga a mais na quinta à noite, ninguém atrasaria."
-- Dizer que o caso foi escolhido por ser difícil e que o sistema sugere e a equipe de saúde decide.
+### 4.1 Endereço principal
+- `site/index.html` leva direto ao sistema. Até a etapa 4 abre a Rede; depois, o login.
+- Decisão de 19/12/2026: as páginas Exemplo e Análise geral saíram. O SIRA é ferramenta de trabalho. `desafio.json` fica só para os testes do cálculo e `resultados.json` para o README.
 
 ### 4.2 Rede (`sistema-2-rede`): só coordenação
 - Começa com tudo funcionando. A pessoa toca em uma ou mais clínicas do mapa para parar, ou escolhe na lista, e define "só hoje" ou "3 dias".
@@ -69,14 +65,15 @@ Decisão de 19/12/2026: substitui o desafio manual dos modelos `publico-1-desafi
 - Não pode haver `Referrer-Policy: no-referrer` no site: o OpenStreetMap recusa as imagens.
 - Mostra o plano: linhas até as clínicas que recebem, quantos vão para cada uma, quantos ficam no prazo e quantos atrasam. Quem ficar sem vaga aparece em vermelho, com destaque.
 - Turno extra: usa `turnosExtras`. Só aparece se melhorar o plano.
-- "Aprovar plano" salva no banco e libera os avisos. "Recomeçar" volta ao início.
+- Ao parar uma clínica, a coordenação escolhe o motivo em uma lista: falta de água, falta de energia, máquina com defeito, chuva ou estrada, obra ou outro. Lista, sem texto livre, para ninguém escrever dado de paciente. (Etapa 5.)
+- "Aprovar plano" salva no banco, com o motivo, e libera os avisos. "Recomeçar" volta ao início.
 - Cenário de exemplo: Santos parada por 3 dias, com 59 pacientes.
 
 ### 4.3 Pacientes (`sistema-3-pacientes`): só coordenação
 - Uma linha por paciente: código, marca (prioridade ou já passou do prazo), semana, cidade, distância, viagem, horário e saída do transporte.
 - Primeiro os que já passaram do prazo, depois prioridade, depois por horário. Mostrar 10 por página. Abas: Todos, Atrasados, Com transporte e Pedidos de ajuda.
 - A coordenação pode trocar a vaga por outra que sirva. Os números são recalculados.
-- "Pedidos de ajuda" abre a lista vinda da página do paciente, com o botão "Atendido".
+- "Pedidos de ajuda" abre a lista de pedidos, com a origem e o botão "Atendido": vindos do paciente (chatbot), "Não veio" e "Pedido de troca" vindos da clínica que recebe. A coordenação resolve trocando a vaga.
 - "Ver como paciente" abre a mensagem simulada.
 
 ### 4.4 Avisos (`sistema-4-avisos`): só coordenação
@@ -88,11 +85,12 @@ Decisão de 19/12/2026: substitui o desafio manual dos modelos `publico-1-desafi
 - Parada informada por uma unidade também aparece aqui, marcada como "Informado pela clínica". Não passa pela IA.
 - "Preparar plano" abre a Rede com essa clínica marcada. "Descartar" arquiva.
 
-### 4.5 Análise (`publico-3-analise`): site público
-- Mostra o resultado geral das simulações. Não é ferramenta de trabalho.
-- Lê `site/dados/resultados.json`. Uma tabela com barras: quantos passam do prazo em cada método e a maior espera.
-- Quatro linhas: todos na mais perto, todos na primeira vaga, quem espera há mais tempo primeiro e o plano do sistema.
-- A lista "Lotação da rede" troca entre 75%, 85% e 92%. Incluir onde o ganho é pequeno.
+### 4.5 Unidades: só coordenação
+- Uma linha por clínica: cidade e nome, situação (funcionando, parada ou recebe N pacientes, pelo plano montado na Rede), pacientes, máquinas, lotação, lugares livres, quantos precisam de transporte, quantos têm prioridade e quantos faltaram na última sessão.
+- Um lugar é uma máquina em um turno, nos 3 dias do grupo. Pacientes + lugares livres = máquinas × 6.
+- Ao tocar em uma clínica, o detalhe dela: agenda da semana (dia × turno, ocupados e livres) e a lista de pacientes (código, dias, turno, transporte, prioridade, falta). Paciente é só código.
+- A mesma visão, só com a própria clínica, serve de base para Minha unidade (4.8).
+- **Histórico de paradas** (aba, etapa 5): uma linha por plano aprovado e por parada informada, da mais recente para a mais antiga: data, clínica, motivo, duração, quem informou (clínica ou coordenação), pacientes afetados e atrasados no plano aprovado.
 
 ### 4.6 Paciente (`paciente-1` a `paciente-3`)
 - Abre por um link com código sorteado. Mostra hora, cidade, clínica, semana e saída do transporte.
@@ -114,8 +112,10 @@ Decisão de 19/12/2026: substitui o desafio manual dos modelos `publico-1-desafi
 
 ### 4.8 Minha unidade (`sistema-5-unidade`): só a própria clínica
 - **Pacientes que vão chegar**, depois que a coordenação aprova o plano: código, sessão, hora de chegada, transporte e prioridade.
+  - **"Não veio"**: depois do horário da sessão, a clínica marca o paciente. Vira pedido para a coordenação trocar a vaga.
+  - **"Pedir troca"**: a clínica escolhe o motivo em uma lista (vaga não serve mais, transporte, horário, outro) e o pedido vai para a coordenação. A clínica não troca sozinha.
 - **Vagas que podemos oferecer:** a unidade muda a quantidade e salva. O próximo plano usa o número novo. Se já houver plano aprovado, as vagas usadas não podem ser retiradas.
-- **Informar parada:** escolhe "só hoje" ou "3 dias" e confirma. Vira aviso para a coordenação.
+- **Informar parada:** escolhe "só hoje" ou "3 dias" e o motivo (falta de água, falta de energia, máquina com defeito, chuva ou estrada, obra ou outro) e confirma. Vira aviso para a coordenação, com o motivo.
 
 ### 4.9 Quem pode o quê
 
@@ -125,6 +125,9 @@ Decisão de 19/12/2026: substitui o desafio manual dos modelos `publico-1-desafi
 | Montar e aprovar plano | Sim | Não | Não |
 | Ver quem vai chegar | Todas | Só a sua | Não |
 | Mudar vagas e informar parada | Não | Só a sua | Não |
+| Trocar vaga de paciente | Sim | Não, só pede | Não |
+| Marcar "não veio" | Não | Só a sua | Não |
+| Ver histórico de paradas | Sim | Não | Não |
 | Ver a própria sessão e responder | Não | Não | Pelo link |
 
 ## 5. Servidor (PHP)
@@ -135,16 +138,18 @@ Arquivos em `site/api/`. Resposta sempre em JSON. Cada visitante tem uma simula�
 |---|---|
 | `entrar.php` | Confere usuário e senha e abre a sessão |
 | `sair.php` | Fecha a sessão da conta |
-| `unidade.php` | Mostra chegadas e vagas da clínica da sessão, salva vagas e parada |
+| `unidade.php` | Mostra chegadas e vagas da clínica da sessão, salva vagas e parada (com motivo), marca "não veio" e pede troca |
 | `rede.php` | Devolve clínicas, pacientes e vagas do banco |
 | `plano.php` | Salva o plano aprovado e devolve os códigos dos links |
 | `sessao.php` | Mostra uma sessão pelo código e salva a resposta |
 | `pedidos.php` | Cria, lista e marca pedidos |
+| `historico.php` | Lista as paradas aprovadas e informadas, só para a coordenação |
 | `aviso.php` | Recebe o id de um aviso e devolve a leitura da IA |
 
 - **Login:** `password_verify` para conferir a senha e `session_regenerate_id(true)` ao entrar. Cookie com `HttpOnly`, `Secure` e `SameSite=Lax`.
 - **Permissão:** cada arquivo confere o perfil no servidor. Esconder o botão na tela não basta. A clínica vem da sessão, nunca do que o navegador envia.
 - Depois de 5 erros seguidos, espera de 1 minuto.
+- Banco (etapa 5): coluna `motivo` em `planos` e `paradas_informadas`; em `pedidos`, a origem (paciente ou clínica) e os motivos novos "não veio" e "troca". O servidor confere que a clínica só marca "não veio" ou pede troca para paciente que vai chegar nela.
 - Ao salvar o plano, o servidor confere se a vaga existe, se não foi usada duas vezes e se a clínica não está parada.
 - Se o banco falhar, "Usar esta conta" abre o modo demonstração com `site/dados/rede.json` e avisa: "Modo sem banco: nada será salvo."
 - `rede.json` é público de propósito, porque tudo nele é inventado. Em um sistema real esse arquivo não existiria. Dizer isso no README.

@@ -7,7 +7,7 @@ O site deve parecer um sistema que a coordenação usa todo dia: calmo, direto e
 As telas são uma referência. Não copie igual: melhore.
 
 **Mantenha:**
-- a divisão em site público, sistema com login e página do paciente;
+- a divisão em sistema com login e página do paciente (não há site público);
 - o que cada tela mostra e faz, como está em `ESPECIFICACAO.md`;
 - as cores com o mesmo significado, a letra e a aparência calma de sistema;
 - o mapa real, os avisos de dados fictícios e o 192.
@@ -42,8 +42,7 @@ A maior parte da tela é branca ou cinza bem claro. Cor forte só com função: 
 IBM Plex Sans, pesos 400, 500 e 600. Título da página 26 px, título de bloco 18 px, texto 16 px, apoio 14 px. Nada menor que 14 px, fora o mapa.
 
 ## Estrutura
-- Site público (Exemplo e Análise): menu no alto e botão "Entrar no sistema".
-- Sistema: menu fixo à esquerda. Coordenação vê Rede, Pacientes e Avisos. A clínica vê só Minha unidade. Embaixo, o nome da conta e Sair.
+- Sistema: menu fixo à esquerda. Coordenação vê Rede, Pacientes, Unidades e Avisos. A clínica vê só Minha unidade. Embaixo, o nome da conta e Sair.
 - No alto de cada tela: título, uma linha de apoio e as ações à direita.
 - Conteúdo em tabelas e blocos brancos, com borda de 1 px e cantos de 8 px. Sem sombra e sem degradê.
 - Botões com 44 px de altura e cantos de 6 px. Um botão azul principal por área; os outros são brancos com borda.

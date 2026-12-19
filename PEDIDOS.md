@@ -9,22 +9,22 @@ As telas da pasta `telas/` são modelo, não cópia. Se algo ficar igual demais 
 
 **Pronta quando:** o link abre no celular, pelo 4G, com cadeado.
 
-## Etapa 1: base e exemplo
+## Etapa 1: base
 > Etapa 1: crie o CSS base, o menu do site público e a função semana(). Depois faça a página Exemplo (seção 4.1), usando calculo.js e desafio.json. Use as telas como modelo, sem copiar igual: me diga antes o que vai mudar. Espere meu ok.
 
-O menu lateral do sistema foi para a etapa 2, junto com a primeira tela do sistema.
+Feita assim em 19/12/2026. Depois, no mesmo dia, o site público (Exemplo e Análise) saiu: o endereço principal abre o sistema. O menu lateral do sistema foi para a etapa 2.
 
-**Pronta quando:** alguém de fora entende, sem ajuda, para onde vai cada paciente e por que 1 atrasa.
+**Pronta quando:** o CSS base e a função semana() funcionam nas telas do sistema.
 
 ## Etapa 2: rede e pacientes
 > Etapa 2: crie o menu lateral do sistema e faça as telas Rede e Pacientes (4.2 e 4.3), ainda sem banco, lendo site/dados/rede.json e usando o mapa pronto de site/js/mapa.js. Deixe login, aprovar e pedidos de ajuda para as etapas 4 e 5. Espere meu ok.
 
 **Pronta quando:** Santos parada por 3 dias mostra 59 pacientes, 54 no prazo e 5 atrasados.
 
-## Etapa 3: análise
-> Etapa 3: faça a página Análise (4.5), no site público, lendo resultados.json. Espere meu ok.
+## Etapa 3: unidades
+> Etapa 3: faça a tela Unidades (4.5), só da coordenação, lendo site/dados/rede.json: os números de cada clínica e, ao tocar, a agenda da semana e os pacientes dela. Coloque Unidades no menu lateral. Espere meu ok.
 
-**Pronta quando:** os números batem com a seção 7.
+**Pronta quando:** as 9 clínicas somam 397 pacientes e, em cada uma, pacientes + lugares livres = máquinas × 6.
 
 ## Etapa 4: banco e login
 > Etapa 4: crie a conexão com o banco e o login (4.7, 4.9 e seção 5), com as contas de demonstração. Só entrar, sair e proteger as telas do sistema. Me explique cada arquivo PHP. Antes, me diga como criar o banco na HostGator e onde guardar a senha dele. Espere meu ok.
@@ -32,9 +32,9 @@ O menu lateral do sistema foi para a etapa 2, junto com a primeira tela do siste
 **Pronta quando:** sem login, as telas do sistema não abrem; a conta cedro não consegue ver os dados da coordenação, nem chamando a API direto.
 
 ## Etapa 5: plano, unidade e paciente
-> Etapa 5: ligue ao banco, nesta ordem: aprovar plano, página do paciente, chatbot, pedidos de ajuda e Minha unidade (4.2, 4.3, 4.6 e 4.8). Pare depois de cada um para eu testar. Espere meu ok.
+> Etapa 5: ligue ao banco, nesta ordem: aprovar plano com motivo da parada, página do paciente, chatbot, pedidos de ajuda, Minha unidade (com "não veio" e pedir troca) e histórico de paradas (4.2, 4.3, 4.5, 4.6 e 4.8). Antes, me mostre as mudanças nas tabelas do banco. Pare depois de cada um para eu testar. Espere meu ok.
 
-**Pronta quando:** eu aprovo um plano como coordenação, entro como cedro e vejo os 9 pacientes que vão chegar; e um pedido feito no chatbot aparece em Pedidos de ajuda, na conta da coordenação.
+**Pronta quando:** eu aprovo um plano como coordenação, entro como cedro e vejo os 9 pacientes que vão chegar; um pedido feito no chatbot aparece em Pedidos de ajuda, na conta da coordenação; cedro marca "não veio" e o pedido também aparece lá; e o histórico mostra a parada aprovada, com o motivo.
 
 ## Etapa 6: avisos com IA
 > Etapa 6: faça a tela Avisos (4.4) e a leitura com IA (seção 6), com plano B e medição. Me diga onde guardar a chave. Espere meu ok.
