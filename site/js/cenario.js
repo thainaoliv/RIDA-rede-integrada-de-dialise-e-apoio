@@ -77,15 +77,25 @@ export function detalhar(r, p) {
   };
 }
 
-// Vagas livres que servem para o paciente, para a troca. A primeira é a que atrasa menos.
-export function opcoesDeTroca(r, p) {
+// Vagas livres que servem para o paciente, para a troca: no prazo primeiro, depois as que atrasam menos,
+// depois as de viagem mais curta. Duas vagas na mesma clínica e no mesmo horário aparecem uma vez só.
+export function opcoesDeTroca(r, p, limite = 6) {
   const usadas = new Set(Object.entries(r.plano).filter(([pid, vid]) => vid && pid !== p.id).map(([, vid]) => vid));
+  const atual = r.vagaPorId[r.plano[p.id]];
+  const vistas = new Set(atual ? [`${atual.clinica}-${atual.hora}`] : []);
   return r.vagas
-    .filter((v) => !usadas.has(v.id) && v.id !== r.plano[p.id])
+    .filter((v) => !usadas.has(v.id))
     .map((v) => ({ v, c: r.porId[v.clinica], av: avaliar(p, v, r.porId[v.clinica], AGORA) }))
     .filter((o) => o.av.serve)
     .map((o) => ({ ...o, excesso: Math.max(0, o.av.espera - REGRAS.limiteHoras) }))
-    .sort((a, b) => a.excesso - b.excesso || a.v.hora - b.v.hora || a.av.km - b.av.km);
+    .sort((a, b) => a.excesso - b.excesso || a.av.viagem - b.av.viagem || a.v.hora - b.v.hora)
+    .filter((o) => {
+      const chave = `${o.v.clinica}-${o.v.hora}`;
+      if (vistas.has(chave)) return false;
+      vistas.add(chave);
+      return true;
+    })
+    .slice(0, limite);
 }
 
 // Sessões da semana do paciente, para a função semana():

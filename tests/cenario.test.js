@@ -36,6 +36,18 @@ test("troca feita pela equipe entra no plano e os números são refeitos", () =>
   assert.deepEqual(depois.medida.erros, []);
 });
 
+test("opções de troca: no máximo 6, sem horário repetido, no prazo primeiro", () => {
+  const r = calcular(rede, santos());
+  for (const p of r.afetados) {
+    const ops = opcoesDeTroca(r, p);
+    assert.ok(ops.length <= 6);
+    const chaves = ops.map((o) => `${o.v.clinica}-${o.v.hora}`);
+    assert.equal(new Set(chaves).size, chaves.length, p.id);
+    assert.ok(!chaves.includes(`${r.vagaPorId[r.plano[p.id]]?.clinica}-${r.vagaPorId[r.plano[p.id]]?.hora}`));
+    assert.deepEqual(ops.map((o) => o.excesso), [...ops.map((o) => o.excesso)].sort((a, b) => a - b));
+  }
+});
+
 test("troca para vaga já ocupada é ignorada", () => {
   const r = calcular(rede, santos());
   const [a, b] = r.afetados;

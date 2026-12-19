@@ -12,6 +12,8 @@ let aba = "todos";
 let origem = null; // clínica de origem escolhida (só quando há mais de uma parada)
 let pagina = 0;
 let emTroca; // paciente da janela de troca
+let opcoesAbertas = []; // opções mostradas na janela de troca
+let aviso = null; // { pid, texto, trocasAntes }: mensagem depois de uma troca
 
 function novo(tag, texto, classe) {
   const e = document.createElement(tag);
@@ -20,7 +22,16 @@ function novo(tag, texto, classe) {
   return e;
 }
 
+function botao(texto, classe, aoClicar) {
+  const b = novo("button", texto, classe);
+  b.type = "button";
+  b.addEventListener("click", aoClicar);
+  return b;
+}
+
 const plural = (n, um, varios) => (n === 1 ? `1 ${um}` : `${n} ${varios}`);
+const atrasadosAgora = () => r.medida.atrasados - r.medida.semVaga; // medir conta quem ficou sem vaga como atrasado
+const situacao = (excesso) => (excesso > 0 ? novo("span", `✕ Atrasa ${excesso} h`, "etiqueta atraso") : novo("span", "✓ No prazo", "etiqueta ok"));
 
 // Ordem: sem vaga, já passou do prazo, prazo em até 12 h, prioridade, depois pelo horário da nova vaga.
 function ordenar(lista) {
@@ -33,6 +44,9 @@ const FILTROS = {
   atrasados: (d) => d.atrasado,
   transporte: (d) => d.p.transporte,
 };
+
+// Pacientes da origem escolhida, já em ordem.
+const daOrigem = () => ordenar(r.afetados.filter((p) => !origem || p.clinica === origem).map((p) => detalhar(r, p)));
 
 // "A clínica Ipê, em Santos, parou por 3 dias. Os 59 pacientes dela vão para 7 clínicas."
 function frase() {
@@ -51,15 +65,14 @@ function frase() {
 
 function item(d) {
   const { p, v, c, av, excesso } = d;
-  const li = novo("li", undefined, v ? "item" : "item semvaga");
+  const li = novo("li", undefined, `item${v ? "" : " semvaga"}${aviso?.pid === p.id ? " destaque" : ""}`);
+  li.dataset.pid = p.id;
+  li.tabIndex = -1;
   const casa = r.porId[p.clinica];
 
-  // Quem é: código, marcas e situação
+  // Quem é: código, situação e marcas
   const quem = novo("div", undefined, "quem");
-  quem.append(novo("span", `Paciente ${p.id}`, "codigo"));
-  if (!v) quem.append(novo("span", "✕ Sem vaga", "etiqueta atraso"));
-  else if (excesso > 0) quem.append(novo("span", `✕ Atrasa ${excesso} h`, "etiqueta atraso"));
-  else quem.append(novo("span", "✓ No prazo", "etiqueta ok"));
+  quem.append(novo("span", `Paciente ${p.id}`, "codigo"), v ? situacao(excesso) : novo("span", "✕ Sem vaga", "etiqueta atraso"));
   if (d.passou) quem.append(novo("span", "Passou do prazo", "etiqueta atraso"));
   else if (p.vencido) quem.append(novo("span", "Vence em até 12 h", "etiqueta atraso"));
   if (p.prioridade) quem.append(novo("span", "Prioridade", "etiqueta prioridade"));
@@ -89,12 +102,26 @@ function item(d) {
   const sem = novo("div", undefined, "semana");
   sem.append(semana(sessoes(p, v)));
 
-  const b = novo("button", "Trocar", "botao");
-  b.type = "button";
-  b.setAttribute("aria-label", `Trocar a vaga do paciente ${p.id}`);
-  b.addEventListener("click", () => abrirTroca(p));
+  const botoes = novo("div", undefined, "botoes");
+  const trocar = botao("Trocar", "botao", () => abrirTroca(p));
+  trocar.setAttribute("aria-label", `Trocar a vaga do paciente ${p.id}`);
+  botoes.append(trocar);
+  if (d.trocada) {
+    const voltar = botao("Voltar à vaga do sistema", "botao", () => voltarAoSistema(p));
+    voltar.setAttribute("aria-label", `Voltar o paciente ${p.id} à vaga do sistema`);
+    botoes.append(voltar);
+  }
 
-  li.append(quem, caminho, sem, b);
+  li.append(quem, caminho, sem, botoes);
+
+  // Mensagem logo depois de uma troca, dentro do próprio bloco do paciente
+  if (aviso?.pid === p.id) {
+    const caixa = novo("div", undefined, "aviso-troca");
+    caixa.setAttribute("role", "status");
+    caixa.append(novo("span", aviso.texto));
+    if (aviso.trocasAntes) caixa.append(botao("Desfazer", "botao", desfazer));
+    li.append(caixa);
+  }
   return li;
 }
 
@@ -108,16 +135,13 @@ function desenharOrigens() {
   const opcoes = [[null, "Todas"], ...cenario.paradas.map((id) => [id, `${r.porId[id].nome} (${r.porId[id].cidade})`])];
   for (const [id, nome] of opcoes) {
     const n = id ? r.afetados.filter((p) => p.clinica === id).length : r.afetados.length;
-    const b = novo("button", `${nome}: ${n}`, "alternar");
-    b.type = "button";
+    const b = botao(`${nome}: ${n}`, "alternar", () => { origem = id; pagina = 0; aviso = null; desenhar(); });
     b.setAttribute("aria-pressed", String(origem === id));
-    b.addEventListener("click", () => { origem = id; pagina = 0; desenhar(); });
     caixa.append(b);
   }
 }
 
 function desenhar() {
-  r = calcular(rede, cenario);
   $("vazio").hidden = Boolean(r);
   $("conteudo").hidden = !r;
   if (!r) return;
@@ -126,20 +150,20 @@ function desenhar() {
   $("frase").textContent = frase();
   $("resumo").replaceChildren(
     novo("span", `${m.afetados - m.atrasados} no prazo`),
-    novo("span", `${m.atrasados - m.semVaga} atrasados`, m.atrasados - m.semVaga ? "ruim" : ""),
+    novo("span", `${atrasadosAgora()} atrasados`, atrasadosAgora() ? "ruim" : ""),
     novo("span", `${m.semVaga} sem vaga`, m.semVaga ? "ruim" : ""),
     novo("span", `${r.afetados.filter((p) => p.transporte).length} precisam de transporte`),
   );
 
   desenharOrigens();
-  const daOrigem = ordenar(r.afetados.filter((p) => !origem || p.clinica === origem).map((p) => detalhar(r, p)));
+  const todos = daOrigem();
   const nomes = { todos: "Todos", atrasados: "Atrasados", transporte: "Com transporte" };
   for (const b of document.querySelectorAll("[data-aba]")) {
-    b.textContent = `${nomes[b.dataset.aba]} (${daOrigem.filter(FILTROS[b.dataset.aba]).length})`;
+    b.textContent = `${nomes[b.dataset.aba]} (${todos.filter(FILTROS[b.dataset.aba]).length})`;
     b.setAttribute("aria-pressed", String(b.dataset.aba === aba));
   }
 
-  const lista = daOrigem.filter(FILTROS[aba]);
+  const lista = todos.filter(FILTROS[aba]);
   const paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
   pagina = Math.min(pagina, paginas - 1);
   const inicio = pagina * POR_PAGINA;
@@ -153,40 +177,98 @@ function desenhar() {
 
 // ---------- Troca de vaga ----------
 
+// Muda as trocas, refaz o plano e mostra o paciente com uma mensagem, na página em que ele ficou.
+function mudarTrocas(pid, trocas, texto) {
+  const antes = atrasadosAgora();
+  const trocasAntes = cenario.trocas;
+  cenario = { ...cenario, trocas };
+  salvarCenario(cenario);
+  r = calcular(rede, cenario);
+
+  let lista = daOrigem().filter(FILTROS[aba]);
+  if (!lista.some((d) => d.p.id === pid)) {
+    aba = "todos"; // na aba atual ele não aparece mais (por exemplo, deixou de estar atrasado)
+    lista = daOrigem();
+  }
+  pagina = Math.floor(lista.findIndex((d) => d.p.id === pid) / POR_PAGINA);
+
+  const depois = atrasadosAgora();
+  aviso = { pid, texto: `${texto} Atrasados no plano: ${antes === depois ? `continuam ${depois}` : `${antes} → ${depois}`}.`, trocasAntes };
+  desenhar();
+  const bloco = document.querySelector(`[data-pid="${pid}"]`);
+  bloco?.scrollIntoView({ block: "center" });
+  bloco?.focus({ preventScroll: true });
+}
+
+const onde = (v) => `${r.porId[v.clinica].cidade}, ${quando(v.hora)}`;
+
+function voltarAoSistema(p) {
+  const { [p.id]: _, ...resto } = cenario.trocas;
+  const semTroca = calcular(rede, { ...cenario, trocas: resto });
+  const v = semTroca.vagaPorId[semTroca.plano[p.id]];
+  mudarTrocas(p.id, resto, `Paciente ${p.id} voltou à vaga do sistema${v ? `: ${onde(v)}` : ""}.`);
+}
+
+function desfazer() {
+  const { pid, trocasAntes } = aviso;
+  mudarTrocas(pid, trocasAntes, "Troca desfeita.");
+  aviso.trocasAntes = null; // não há o que desfazer depois de desfazer
+  desenhar();
+  document.querySelector(`[data-pid="${pid}"]`)?.focus({ preventScroll: true });
+}
+
 function abrirTroca(p) {
   emTroca = p;
   const d = detalhar(r, p);
-  const opcoes = opcoesDeTroca(r, p);
+  opcoesAbertas = opcoesDeTroca(r, p);
   $("troca-titulo").textContent = `Trocar a vaga do paciente ${p.id}`;
-  $("troca-atual").textContent = d.v
-    ? `Vaga atual: ${d.c.cidade}, ${quando(d.v.hora)}, clínica ${d.c.nome}. ${Math.round(d.av.viagem)} min de viagem.`
-    : "Este paciente está sem vaga.";
+  $("troca-atual").textContent = d.v ? onde(d.v) : "Sem vaga";
+  $("troca-atual-sub").textContent = d.v
+    ? `Clínica ${d.c.nome} · ${Math.round(d.av.viagem)} min de viagem · ${d.excesso > 0 ? `atrasa ${d.excesso} h` : "no prazo"}`
+    : "Nenhuma vaga serve no plano atual.";
 
-  // Cada opção diz quanto muda a viagem em relação à vaga atual.
-  const diferenca = (o) => {
-    if (!d.v) return "";
-    const dm = Math.round(o.av.viagem) - Math.round(d.av.viagem);
-    return dm === 0 ? " (igual)" : ` (${dm > 0 ? "+" : "−"}${Math.abs(dm)} min)`;
-  };
-  $("troca-opcoes").replaceChildren(
-    ...opcoes.map((o) => {
-      const texto = `${o.c.cidade}, ${quando(o.v.hora)} · ${Math.round(o.av.viagem)} min de viagem${diferenca(o)} · ${o.excesso > 0 ? `atrasa ${o.excesso} h` : "no prazo"}`;
-      const opt = novo("option", texto);
-      opt.value = o.v.id;
-      return opt;
-    }),
-  );
-  $("troca-campo").hidden = !opcoes.length;
-  $("troca-confirmar").hidden = !opcoes.length;
-  $("troca-nenhuma").hidden = opcoes.length > 0;
+  // Um cartão por opção, com a diferença de viagem em relação à vaga atual
+  const cartoes = opcoesAbertas.map((o) => {
+    const label = novo("label", undefined, "cartao");
+    const radio = novo("input");
+    radio.type = "radio";
+    radio.name = "vaga";
+    radio.value = o.v.id;
+    radio.addEventListener("change", escolheuOpcao);
+    let viagem = `${Math.round(o.av.viagem)} min de viagem`;
+    if (d.v) {
+      const dm = Math.round(o.av.viagem) - Math.round(d.av.viagem);
+      viagem += dm === 0 ? " (igual)" : ` (${dm > 0 ? "+" : "−"}${Math.abs(dm)} min)`;
+    }
+    const texto = novo("span");
+    texto.append(novo("strong", onde(o.v)), novo("span", `Clínica ${o.c.nome} · ${viagem}`, "sub"));
+    label.append(radio, texto, situacao(o.excesso));
+    return label;
+  });
+  $("troca-opcoes").replaceChildren(...cartoes);
+  $("troca-campo").hidden = !cartoes.length;
+  $("troca-confirmar").hidden = !cartoes.length;
+  $("troca-confirmar").disabled = true;
+  $("troca-alerta").hidden = true;
+  $("troca-nenhuma").hidden = cartoes.length > 0;
   $("troca").showModal();
 }
 
+function escolhida() {
+  const id = $("troca-opcoes").querySelector("input:checked")?.value;
+  return opcoesAbertas.find((o) => o.v.id === id);
+}
+
+function escolheuOpcao() {
+  const o = escolhida();
+  $("troca-confirmar").disabled = !o;
+  $("troca-alerta").hidden = !o || o.excesso === 0;
+}
+
 function fecharTroca() {
-  if ($("troca").returnValue === "trocar" && emTroca && $("troca-opcoes").value) {
-    cenario = { ...cenario, trocas: { ...cenario.trocas, [emTroca.id]: $("troca-opcoes").value } };
-    salvarCenario(cenario);
-    desenhar();
+  const o = escolhida();
+  if ($("troca").returnValue === "trocar" && emTroca && o) {
+    mudarTrocas(emTroca.id, { ...cenario.trocas, [emTroca.id]: o.v.id }, `Paciente ${emTroca.id} agora vai para ${onde(o.v)}.`);
   }
   $("troca").returnValue = "";
   emTroca = null;
@@ -204,15 +286,12 @@ async function iniciar() {
     return;
   }
   for (const b of document.querySelectorAll("[data-aba]")) {
-    b.addEventListener("click", () => {
-      aba = b.dataset.aba;
-      pagina = 0;
-      desenhar();
-    });
+    b.addEventListener("click", () => { aba = b.dataset.aba; pagina = 0; aviso = null; desenhar(); });
   }
-  $("anterior").addEventListener("click", () => { pagina--; desenhar(); });
-  $("seguinte").addEventListener("click", () => { pagina++; desenhar(); });
+  $("anterior").addEventListener("click", () => { pagina--; aviso = null; desenhar(); });
+  $("seguinte").addEventListener("click", () => { pagina++; aviso = null; desenhar(); });
   $("troca").addEventListener("close", fecharTroca);
+  r = calcular(rede, cenario);
   desenhar();
 }
 

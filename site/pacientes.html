@@ -41,6 +41,36 @@
   .item svg { max-width: none; }
   .etiqueta.ok { background: var(--fundo); color: var(--texto); border: 1px solid var(--linha); }
   .vermelho { color: var(--vermelho); }
+  .item.destaque { background: var(--azul-claro); }
+  .botoes { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+  .aviso-troca {
+    grid-column: 1 / -1;
+    display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
+    padding: 10px 14px; border: 1px solid var(--azul); border-radius: 6px; background: #FFFFFF;
+  }
+
+  /* Janela de troca */
+  .vaga-atual { padding: 12px 14px; border-radius: 6px; background: var(--fundo); }
+  .vaga-atual strong { display: block; }
+  fieldset { margin: 0; padding: 0; border: 0; }
+  legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+  .cartoes { display: flex; flex-direction: column; gap: 8px; }
+  label.cartao {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; align-items: center;
+    padding: 12px 14px; border: 1px solid var(--linha); border-radius: 8px;
+    font-size: 16px; color: var(--texto); cursor: pointer;
+  }
+  label.cartao:hover { border-color: var(--borda-botao); }
+  label.cartao:has(input:checked) { border-color: var(--azul); background: var(--azul-claro); }
+  label.cartao input { width: 20px; height: 20px; margin: 0; accent-color: var(--azul); }
+  .alerta-troca { padding: 10px 14px; border-radius: 6px; background: var(--vermelho-claro); color: var(--vermelho); font-weight: 600; }
+  dialog { max-height: 90vh; overflow: auto; }
+  /* Aviso e botões sempre visíveis no pé da janela */
+  .rodape-janela {
+    position: sticky; bottom: -20px; margin: 0 -20px -20px; padding: 12px 20px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+    background: #FFFFFF; border-top: 1px solid var(--linha);
+  }
 
   @media (max-width: 900px) {
     .item { grid-template-columns: 130px minmax(0, 1fr) auto; }
@@ -53,7 +83,9 @@
     .quem { flex-direction: row; flex-wrap: wrap; align-items: center; }
     .de-para { grid-template-columns: 1fr; }
     .seta { padding: 0; text-align: left; transform: rotate(90deg); width: 20px; }
-    .item .botao { justify-self: start; }
+    .botoes { flex-direction: row; flex-wrap: wrap; }
+    label.cartao { grid-template-columns: auto minmax(0, 1fr); }
+    label.cartao .etiqueta { grid-column: 2; justify-self: start; }
   }
 </style>
 </head>
@@ -126,14 +158,23 @@
 <dialog id="troca" aria-labelledby="troca-titulo">
   <form method="dialog">
     <h2 id="troca-titulo"></h2>
-    <p class="apoio pequeno" id="troca-atual"></p>
-    <label id="troca-campo">Nova vaga (só vagas livres que servem para este paciente)
-      <select id="troca-opcoes"></select>
-    </label>
+    <div class="vaga-atual">
+      <span class="rotulo">Vaga atual</span>
+      <strong id="troca-atual"></strong>
+      <span class="sub" id="troca-atual-sub"></span>
+    </div>
+    <fieldset id="troca-campo">
+      <legend>Escolha a nova vaga</legend>
+      <div class="cartoes" id="troca-opcoes"></div>
+    </fieldset>
     <p id="troca-nenhuma" hidden>Nenhuma outra vaga livre serve para este paciente.</p>
-    <div class="acoes">
-      <button type="submit" class="botao" value="cancelar">Cancelar</button>
-      <button type="submit" class="botao principal" value="trocar" id="troca-confirmar">Trocar vaga</button>
+    <p class="apoio pequeno">Aparecem só vagas livres que servem para este paciente. Vagas já dadas a outros pacientes não aparecem.</p>
+    <div class="rodape-janela">
+      <p id="troca-alerta" class="alerta-troca" hidden>✕ Atenção: com esta vaga, o paciente passa do prazo.</p>
+      <div class="acoes">
+        <button type="submit" class="botao" value="cancelar">Cancelar</button>
+        <button type="submit" class="botao principal" value="trocar" id="troca-confirmar">Trocar vaga</button>
+      </div>
     </div>
   </form>
 </dialog>
