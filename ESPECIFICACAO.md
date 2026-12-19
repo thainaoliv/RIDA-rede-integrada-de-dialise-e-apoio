@@ -97,8 +97,14 @@ Decisão de 19/12/2026: substitui o desafio manual dos modelos `publico-1-desafi
 ### 4.6 Paciente (`paciente-1` a `paciente-3`)
 - Abre por um link com código sorteado. Mostra hora, cidade, clínica, semana e saída do transporte.
 - "Vou conseguir ir" e "Preciso de ajuda" salvam a resposta.
-- Dúvidas: perguntas prontas, com respostas do sistema. "Falar com a equipe" pede o motivo em uma lista (transporte, horário, distância, outro) e vira pedido na tela Pacientes.
-- "Estou passando mal" mostra o 192 na hora e não cria pedido.
+- **Chatbot:**
+  - Formato de conversa, aberto pela página do paciente. A pessoa toca em uma pergunta pronta e a resposta aparece como mensagem. Não há campo de texto livre e não usa IA.
+  - Perguntas: "Onde vai ser a minha sessão?", "Que horas preciso chegar?", "Como funciona o transporte?", "O que preciso levar?", "E se eu não puder ir?".
+  - Onde, horário e transporte são respondidos com os dados da sessão daquele paciente.
+  - "O que preciso levar?" e "E se eu não puder ir?" usam orientações de fontes oficiais de saúde, com o link da fonte na resposta. Sem fonte, a resposta manda confirmar com a equipe da clínica.
+  - "Falar com a equipe" pede o motivo em uma lista (transporte, horário, distância, outro) e cria um pedido na tela Pacientes da coordenação.
+  - "Estou passando mal" mostra na hora para ligar 192 e não cria pedido.
+  - Sempre visível: "Não substitui um profissional de saúde."
 - A mensagem de celular é uma simulação. Nada é enviado.
 
 ### 4.7 Entrar (`sistema-1-entrar`)
