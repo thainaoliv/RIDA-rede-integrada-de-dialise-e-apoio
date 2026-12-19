@@ -1,0 +1,214 @@
+[
+ {
+  "id": "a01",
+  "origem": "Companhia de Água (fictícia)",
+  "texto": "Informamos manutenção na rede de água do bairro Gonzaga, em Santos, nesta quinta-feira, das 8h às 20h. Pode faltar água durante o serviço.",
+  "gabarito": {
+   "risco": "agua",
+   "cidades": [
+    "Santos"
+   ],
+   "inicio": {
+    "dia": "quinta",
+    "hora": 8
+   },
+   "fim": {
+    "dia": "quinta",
+    "hora": 20
+   }
+  }
+ },
+ {
+  "id": "a02",
+  "origem": "Alerta de Chuva (fictício)",
+  "texto": "Previsão de chuva forte em Bertioga a partir das 18h de sexta-feira, com risco de alagamento até o meio-dia de sábado.",
+  "gabarito": {
+   "risco": "chuva",
+   "cidades": [
+    "Bertioga"
+   ],
+   "inicio": {
+    "dia": "sexta",
+    "hora": 18
+   },
+   "fim": {
+    "dia": "sábado",
+    "hora": 12
+   }
+  }
+ },
+ {
+  "id": "a03",
+  "origem": "Companhia de Energia (fictícia)",
+  "texto": "Desligamento programado em Cubatão na sexta, das 7h às 13h, para troca de equipamentos.",
+  "gabarito": {
+   "risco": "energia",
+   "cidades": [
+    "Cubatão"
+   ],
+   "inicio": {
+    "dia": "sexta",
+    "hora": 7
+   },
+   "fim": {
+    "dia": "sexta",
+    "hora": 13
+   }
+  }
+ },
+ {
+  "id": "a04",
+  "origem": "Central de Estradas (fictícia)",
+  "texto": "Interdição total da pista entre Mongaguá e Itanhaém amanhã, sexta-feira, das 5h às 11h. Haverá desvio com lentidão.",
+  "gabarito": {
+   "risco": "estrada",
+   "cidades": [
+    "Mongaguá",
+    "Itanhaém"
+   ],
+   "inicio": {
+    "dia": "sexta",
+    "hora": 5
+   },
+   "fim": {
+    "dia": "sexta",
+    "hora": 11
+   }
+  }
+ },
+ {
+  "id": "a05",
+  "origem": "Companhia de Água (fictícia)",
+  "texto": "Rompimento de adutora em São Vicente nesta quinta, às 9h. Equipes no local. Ainda não há previsão para o retorno da água.",
+  "gabarito": {
+   "risco": "agua",
+   "cidades": [
+    "São Vicente"
+   ],
+   "inicio": {
+    "dia": "quinta",
+    "hora": 9
+   },
+   "fim": null
+  }
+ },
+ {
+  "id": "a06",
+  "origem": "Companhia de Energia (fictícia)",
+  "texto": "O desligamento previsto para sábado em Guarujá foi CANCELADO. O fornecimento seguirá normal.",
+  "gabarito": {
+   "risco": "nenhum",
+   "cidades": [],
+   "inicio": null,
+   "fim": null
+  }
+ },
+ {
+  "id": "a07",
+  "origem": "Alerta de Chuva (fictício)",
+  "texto": "Atenção, Santos e São Vicente: maré alta e chuva intensa na madrugada de sábado, entre 2h e 9h. Evite áreas que costumam alagar.",
+  "gabarito": {
+   "risco": "chuva",
+   "cidades": [
+    "Santos",
+    "São Vicente"
+   ],
+   "inicio": {
+    "dia": "sábado",
+    "hora": 2
+   },
+   "fim": {
+    "dia": "sábado",
+    "hora": 9
+   }
+  }
+ },
+ {
+  "id": "a08",
+  "origem": "Companhia de Água (fictícia)",
+  "texto": "Limpeza de reservatório em Praia Grande. Pressão reduzida de sexta, 22h, até sábado, 6h.",
+  "gabarito": {
+   "risco": "agua",
+   "cidades": [
+    "Praia Grande"
+   ],
+   "inicio": {
+    "dia": "sexta",
+    "hora": 22
+   },
+   "fim": {
+    "dia": "sábado",
+    "hora": 6
+   }
+  }
+ },
+ {
+  "id": "a09",
+  "origem": "Companhia de Energia (fictícia)",
+  "texto": "Queda de árvore sobre a rede deixou parte de Itanhaém sem luz desde as 8h de hoje, quinta-feira. Previsão de retorno às 17h.",
+  "gabarito": {
+   "risco": "energia",
+   "cidades": [
+    "Itanhaém"
+   ],
+   "inicio": {
+    "dia": "quinta",
+    "hora": 8
+   },
+   "fim": {
+    "dia": "quinta",
+    "hora": 17
+   }
+  }
+ },
+ {
+  "id": "a10",
+  "origem": "Companhia de Água (fictícia)",
+  "texto": "A qualidade da água de Guarujá foi aprovada nos testes deste mês. Nenhuma interrupção está prevista.",
+  "gabarito": {
+   "risco": "nenhum",
+   "cidades": [],
+   "inicio": null,
+   "fim": null
+  }
+ },
+ {
+  "id": "a11",
+  "origem": "Central de Estradas (fictícia)",
+  "texto": "Operação especial na ligação entre Santos e Guarujá no sábado: travessia suspensa das 10h às 15h.",
+  "gabarito": {
+   "risco": "estrada",
+   "cidades": [
+    "Santos",
+    "Guarujá"
+   ],
+   "inicio": {
+    "dia": "sábado",
+    "hora": 10
+   },
+   "fim": {
+    "dia": "sábado",
+    "hora": 15
+   }
+  }
+ },
+ {
+  "id": "a12",
+  "origem": "Companhia de Energia (fictícia)",
+  "texto": "Manutenção preventiva em Mongaguá: o bairro Centro ficará sem energia na sexta-feira, com início às 13h30 e término às 18h.",
+  "gabarito": {
+   "risco": "energia",
+   "cidades": [
+    "Mongaguá"
+   ],
+   "inicio": {
+    "dia": "sexta",
+    "hora": 13.5
+   },
+   "fim": {
+    "dia": "sexta",
+    "hora": 18
+   }
+  }
+ }
+]

@@ -1,0 +1,151 @@
+{
+ "aviso": "Dados ficticios. Caso escolhido por ser dificil: nao representa a media.",
+ "agora": 250,
+ "clinicas": [
+  {
+   "id": "cedro",
+   "nome": "Cedro",
+   "cidade": "São Vicente",
+   "x": 8,
+   "y": 20
+  },
+  {
+   "id": "aroeira",
+   "nome": "Aroeira",
+   "cidade": "Praia Grande",
+   "x": 26,
+   "y": 12
+  },
+  {
+   "id": "pitanga",
+   "nome": "Pitanga",
+   "cidade": "Cubatão",
+   "x": 22,
+   "y": 38
+  }
+ ],
+ "pacientes": [
+  {
+   "id": "01",
+   "x": 12,
+   "y": 23,
+   "ultima": 208
+  },
+  {
+   "id": "02",
+   "x": 23,
+   "y": 15,
+   "ultima": 227
+  },
+  {
+   "id": "03",
+   "x": 20,
+   "y": 18,
+   "ultima": 227
+  },
+  {
+   "id": "04",
+   "x": 25,
+   "y": 32,
+   "ultima": 198
+  },
+  {
+   "id": "05",
+   "x": 14,
+   "y": 17,
+   "ultima": 198
+  },
+  {
+   "id": "06",
+   "x": 16,
+   "y": 24,
+   "ultima": 198
+  },
+  {
+   "id": "07",
+   "x": 9,
+   "y": 28,
+   "ultima": 203
+  },
+  {
+   "id": "08",
+   "x": 10,
+   "y": 26,
+   "ultima": 222
+  },
+  {
+   "id": "09",
+   "x": 14,
+   "y": 22,
+   "ultima": 198
+  },
+  {
+   "id": "10",
+   "x": 13,
+   "y": 19,
+   "ultima": 208
+  }
+ ],
+ "vagas": [
+  {
+   "id": "V01",
+   "clinica": "pitanga",
+   "hora": 256
+  },
+  {
+   "id": "V02",
+   "clinica": "pitanga",
+   "hora": 256
+  },
+  {
+   "id": "V03",
+   "clinica": "aroeira",
+   "hora": 270
+  },
+  {
+   "id": "V04",
+   "clinica": "pitanga",
+   "hora": 275
+  },
+  {
+   "id": "V05",
+   "clinica": "pitanga",
+   "hora": 280
+  },
+  {
+   "id": "V06",
+   "clinica": "cedro",
+   "hora": 280
+  },
+  {
+   "id": "V07",
+   "clinica": "aroeira",
+   "hora": 294
+  },
+  {
+   "id": "V08",
+   "clinica": "cedro",
+   "hora": 299
+  },
+  {
+   "id": "V09",
+   "clinica": "cedro",
+   "hora": 299
+  },
+  {
+   "id": "V10",
+   "clinica": "aroeira",
+   "hora": 299
+  },
+  {
+   "id": "V11",
+   "clinica": "cedro",
+   "hora": 304
+  },
+  {
+   "id": "V12",
+   "clinica": "aroeira",
+   "hora": 304
+  }
+ ]
+}

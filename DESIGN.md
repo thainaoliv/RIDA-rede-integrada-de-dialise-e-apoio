@@ -1,0 +1,79 @@
+# Guia de design: sistema de trabalho
+
+O site deve parecer um sistema que a coordenação usa todo dia: calmo, direto e fácil de ler. Os modelos estão em `telas/`.
+
+## Como usar os modelos
+
+As telas são uma referência. Não copie igual: melhore.
+
+**Mantenha:**
+- a divisão em site público, sistema com login e página do paciente;
+- o que cada tela mostra e faz, como está em `ESPECIFICACAO.md`;
+- as cores com o mesmo significado, a letra e a aparência calma de sistema;
+- o mapa real, os avisos de dados fictícios e o 192.
+
+**Pode mudar:**
+- posição, tamanho e espaço dos blocos;
+- forma de tabelas, botões, menus, etiquetas e barras;
+- detalhes que deixem a tela mais clara ou com identidade própria.
+
+Antes de programar cada tela, diga em até três linhas o que vai fazer diferente do modelo e por quê. Espere o ok. Não traga de volta animação de enfeite, blocos grandes de cor nem textos longos.
+
+## Cores
+
+| Nome | Código | Uso |
+|---|---|---|
+| Texto | `#14233A` | Texto principal |
+| Marinho | `#12294A` | Menu lateral |
+| Azul | `#0B57A4` | Botão principal, seleção, sessão feita, plano do sistema |
+| Âmbar | `#D99A00` | Nova vaga |
+| Âmbar claro | `#FFF3D1` | Informação que pede atenção |
+| Vermelho | `#B42318` | Parada, falta, atraso |
+| Vermelho claro | `#FCEBE9` | Fundo de etiqueta de atraso |
+| Azul claro | `#E8F1FA` | Item selecionado, etiqueta de prioridade |
+| Linha | `#D9E1EA` | Bordas e divisões |
+| Fundo | `#F5F7FA` | Fundo da página |
+| Apoio | `#526277` | Texto secundário |
+
+A maior parte da tela é branca ou cinza bem claro. Cor forte só com função: ação, seleção, alerta ou estado. Nunca usar cor como único sinal: sempre há símbolo ou palavra. Não usar o logo do SUS nem parecer site oficial.
+
+## Letra
+
+IBM Plex Sans, pesos 400, 500 e 600. Título da página 26 px, título de bloco 18 px, texto 16 px, apoio 14 px. Nada menor que 14 px, fora o mapa.
+
+## Estrutura
+- Site público (Desafio e Análise): menu no alto e botão "Entrar no sistema".
+- Sistema: menu fixo à esquerda. Coordenação vê Rede, Pacientes e Avisos. A clínica vê só Minha unidade. Embaixo, o nome da conta e Sair.
+- No alto de cada tela: título, uma linha de apoio e as ações à direita.
+- Conteúdo em tabelas e blocos brancos, com borda de 1 px e cantos de 8 px. Sem sombra e sem degradê.
+- Botões com 44 px de altura e cantos de 6 px. Um botão azul principal por área; os outros são brancos com borda.
+
+## Sessões da semana
+
+| Estado | Desenho |
+|---|---|
+| Feita | Azul com sinal de certo |
+| Faltou | Branca com contorno vermelho e X |
+| Nova vaga | Âmbar |
+| Sem vaga | Vermelha com X branco |
+| Marcada | Branca com contorno cinza |
+
+Criar uma função só, `semana(sessoes)`, usada em todas as telas.
+
+## Mapa
+- Mapa real da Baixada Santista, com Leaflet e ruas do OpenStreetMap. Já está pronto em `site/js/mapa.js` e `site/css/mapa.css`.
+- As cores das ruas são suavizadas no CSS, para os números aparecerem primeiro.
+- Linhas azuis, mais grossas quando levam mais gente. Elas mostram o destino, não a rota.
+- O crédito "© OpenStreetMap" no canto é obrigatório.
+
+## Texto
+- Títulos curtos e fixos. O que aconteceu vai em uma etiqueta, como "Santos parada".
+- Falar como as pessoas falam: "Precisa de vaga até sexta, 6h".
+
+## Movimento
+- Nenhuma animação de enfeite. Só mudança de cor ao passar o mouse e o contorno de foco no teclado.
+
+## Celular
+- O menu vira uma faixa no alto, que rola para o lado.
+- Na tela Pacientes, cada linha da tabela vira um bloco: código e situação em cima, nova vaga e transporte embaixo.
+- Na tela Rede, o mapa mostra só os números, e a lista de cidades com a quantidade de pacientes fica embaixo.

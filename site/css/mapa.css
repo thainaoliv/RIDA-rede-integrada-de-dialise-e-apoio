@@ -1,0 +1,11 @@
+/* Aparência do mapa. Carregar depois de vendor/leaflet/leaflet.css */
+.leaflet-container { background: #E8EDF2; font: inherit; }
+.ruas { filter: grayscale(0.35) contrast(0.7) brightness(1.17); }
+.clinica { display: grid; place-items: center; box-sizing: border-box; border-radius: 50%; border: 2px solid #12294A; background: #fff; color: #14233A; font-weight: 600; font-size: 16px; }
+.clinica.recebe { border-color: #0B57A4; border-width: 3px; }
+.clinica.parada { background: #B42318; border-color: #fff; color: #fff; font-size: 24px; line-height: 1; }
+.clinica:focus-visible { outline: 3px solid #0B57A4; outline-offset: 2px; }
+.leaflet-tooltip.cidade { padding: 2px 7px; border: 0; border-radius: 4px; background: #fff; color: #14233A; font-size: 14px; font-weight: 600; line-height: 1.4; box-shadow: none; }
+.leaflet-tooltip.cidade::before { display: none; }
+.leaflet-tooltip.cidade.parada { background: #B42318; color: #fff; }
+@media (max-width: 700px) { .clinica { font-size: 13px; } .clinica.parada { font-size: 18px; } }
