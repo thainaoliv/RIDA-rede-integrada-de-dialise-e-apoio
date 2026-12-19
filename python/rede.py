@@ -16,6 +16,7 @@ CLINICAS = [
     ("embauba", "Embaúba", "Bertioga", 19.4, 11.7, 6),
     ("caju", "Caju", "Mongaguá", -29.6, -14.7, 6),
     ("angico", "Angico", "Itanhaém", -46.7, -24.7, 8),
+    ("jatoba", "Jatobá", "Peruíbe", -67.8, -39.8, 6),
 ]
 
 

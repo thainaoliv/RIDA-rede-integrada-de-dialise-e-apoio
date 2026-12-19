@@ -9,4 +9,5 @@ INSERT INTO contas (usuario, perfil, clinica, senha_hash) VALUES
 ('manaca', 'unidade', 'manaca', '$2y$10$mUdzpjRyspqIXmjZLAHwpeb6qvjRcDvKEGUoJvahHOHwacTafONGK'),
 ('embauba', 'unidade', 'embauba', '$2y$10$mUdzpjRyspqIXmjZLAHwpeb6qvjRcDvKEGUoJvahHOHwacTafONGK'),
 ('caju', 'unidade', 'caju', '$2y$10$mUdzpjRyspqIXmjZLAHwpeb6qvjRcDvKEGUoJvahHOHwacTafONGK'),
-('angico', 'unidade', 'angico', '$2y$10$mUdzpjRyspqIXmjZLAHwpeb6qvjRcDvKEGUoJvahHOHwacTafONGK');
+('angico', 'unidade', 'angico', '$2y$10$mUdzpjRyspqIXmjZLAHwpeb6qvjRcDvKEGUoJvahHOHwacTafONGK'),
+('jatoba', 'unidade', 'jatoba', '$2y$10$mUdzpjRyspqIXmjZLAHwpeb6qvjRcDvKEGUoJvahHOHwacTafONGK');

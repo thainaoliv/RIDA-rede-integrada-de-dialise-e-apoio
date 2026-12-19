@@ -19,7 +19,7 @@ O menu lateral do sistema foi para a etapa 2, junto com a primeira tela do siste
 ## Etapa 2: rede e pacientes
 > Etapa 2: crie o menu lateral do sistema e faça as telas Rede e Pacientes (4.2 e 4.3), ainda sem banco, lendo site/dados/rede.json e usando o mapa pronto de site/js/mapa.js. Deixe login, aprovar e pedidos de ajuda para as etapas 4 e 5. Espere meu ok.
 
-**Pronta quando:** Santos parada por 3 dias mostra 59 pacientes, 51 no prazo e 8 atrasados.
+**Pronta quando:** Santos parada por 3 dias mostra 59 pacientes, 54 no prazo e 5 atrasados.
 
 ## Etapa 3: análise
 > Etapa 3: faça a página Análise (4.5), no site público, lendo resultados.json. Espere meu ok.
@@ -34,7 +34,7 @@ O menu lateral do sistema foi para a etapa 2, junto com a primeira tela do siste
 ## Etapa 5: plano, unidade e paciente
 > Etapa 5: ligue ao banco, nesta ordem: aprovar plano, página do paciente, chatbot, pedidos de ajuda e Minha unidade (4.2, 4.3, 4.6 e 4.8). Pare depois de cada um para eu testar. Espere meu ok.
 
-**Pronta quando:** eu aprovo um plano como coordenação, entro como cedro e vejo os 10 pacientes que vão chegar; e um pedido feito no chatbot aparece em Pedidos de ajuda, na conta da coordenação.
+**Pronta quando:** eu aprovo um plano como coordenação, entro como cedro e vejo os 9 pacientes que vão chegar; e um pedido feito no chatbot aparece em Pedidos de ajuda, na conta da coordenação.
 
 ## Etapa 6: avisos com IA
 > Etapa 6: faça a tela Avisos (4.4) e a leitura com IA (seção 6), com plano B e medição. Me diga onde guardar a chave. Espere meu ok.

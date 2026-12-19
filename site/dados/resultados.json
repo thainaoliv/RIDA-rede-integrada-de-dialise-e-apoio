@@ -4,130 +4,130 @@
  "lotacoes": {
   "75": {
    "perto": {
-    "afetados": 40.2,
-    "atrasados": 24.4,
-    "muito_atrasados": 16.6,
+    "afetados": 38.6,
+    "atrasados": 23.9,
+    "muito_atrasados": 16.4,
     "prioridade_atrasada": 2.4,
     "sem_vaga": 0.0,
-    "maior_espera": 187.2,
-    "km": 451.7
+    "maior_espera": 188.3,
+    "km": 463.6
    },
    "primeira": {
-    "afetados": 40.2,
-    "atrasados": 8.2,
-    "muito_atrasados": 2.2,
-    "prioridade_atrasada": 0.8,
+    "afetados": 38.6,
+    "atrasados": 7.2,
+    "muito_atrasados": 1.9,
+    "prioridade_atrasada": 0.7,
     "sem_vaga": 0.0,
-    "maior_espera": 119.1,
-    "km": 943.2
+    "maior_espera": 116.1,
+    "km": 1129.6
    },
    "espera": {
-    "afetados": 40.2,
-    "atrasados": 6.2,
+    "afetados": 38.6,
+    "atrasados": 5.3,
     "muito_atrasados": 1.4,
-    "prioridade_atrasada": 0.6,
-    "sem_vaga": 0.0,
-    "maior_espera": 105.0,
-    "km": 944.1
-   },
-   "grupo": {
-    "afetados": 40.2,
-    "atrasados": 5.6,
-    "muito_atrasados": 1.5,
     "prioridade_atrasada": 0.5,
     "sem_vaga": 0.0,
-    "maior_espera": 106.8,
-    "km": 614.7
+    "maior_espera": 103.5,
+    "km": 1131.3
+   },
+   "grupo": {
+    "afetados": 38.6,
+    "atrasados": 4.9,
+    "muito_atrasados": 1.4,
+    "prioridade_atrasada": 0.4,
+    "sem_vaga": 0.0,
+    "maior_espera": 104.9,
+    "km": 676.7
    },
    "grupo_melhor_ou_igual": {
     "perto": 1.0,
-    "primeira": 0.998,
+    "primeira": 0.999,
     "espera": 1.0
    }
   },
   "85": {
    "perto": {
-    "afetados": 45.9,
-    "atrasados": 31.6,
-    "muito_atrasados": 24.2,
-    "prioridade_atrasada": 3.2,
+    "afetados": 44.7,
+    "atrasados": 30.8,
+    "muito_atrasados": 23.5,
+    "prioridade_atrasada": 3.1,
     "sem_vaga": 0.0,
     "maior_espera": 218.6,
-    "km": 600.0
+    "km": 597.3
    },
    "primeira": {
-    "afetados": 45.9,
-    "atrasados": 16.2,
-    "muito_atrasados": 6.4,
-    "prioridade_atrasada": 1.6,
+    "afetados": 44.7,
+    "atrasados": 14.1,
+    "muito_atrasados": 5.1,
+    "prioridade_atrasada": 1.4,
     "sem_vaga": 0.0,
-    "maior_espera": 136.3,
-    "km": 1123.0
+    "maior_espera": 132.5,
+    "km": 1321.1
    },
    "espera": {
-    "afetados": 45.9,
-    "atrasados": 15.2,
-    "muito_atrasados": 1.8,
-    "prioridade_atrasada": 1.5,
+    "afetados": 44.7,
+    "atrasados": 12.7,
+    "muito_atrasados": 1.6,
+    "prioridade_atrasada": 1.2,
     "sem_vaga": 0.0,
-    "maior_espera": 107.7,
-    "km": 1124.2
+    "maior_espera": 107.1,
+    "km": 1321.8
    },
    "grupo": {
-    "afetados": 45.9,
-    "atrasados": 10.1,
-    "muito_atrasados": 3.5,
+    "afetados": 44.7,
+    "atrasados": 8.6,
+    "muito_atrasados": 2.7,
     "prioridade_atrasada": 0.5,
     "sem_vaga": 0.0,
-    "maior_espera": 113.9,
-    "km": 914.2
+    "maior_espera": 111.8,
+    "km": 1025.6
    },
    "grupo_melhor_ou_igual": {
     "perto": 1.0,
-    "primeira": 0.984,
+    "primeira": 0.991,
     "espera": 1.0
    }
   },
   "92": {
    "perto": {
-    "afetados": 49.3,
-    "atrasados": 36.6,
-    "muito_atrasados": 29.3,
-    "prioridade_atrasada": 3.7,
-    "sem_vaga": 0.3,
-    "maior_espera": 226.4,
-    "km": 849.9
+    "afetados": 47.8,
+    "atrasados": 35.4,
+    "muito_atrasados": 28.2,
+    "prioridade_atrasada": 3.6,
+    "sem_vaga": 0.2,
+    "maior_espera": 225.8,
+    "km": 932.3
    },
    "primeira": {
-    "afetados": 49.3,
-    "atrasados": 29.9,
-    "muito_atrasados": 19.6,
-    "prioridade_atrasada": 3.0,
-    "sem_vaga": 0.3,
-    "maior_espera": 173.1,
-    "km": 1223.9
+    "afetados": 47.8,
+    "atrasados": 27.5,
+    "muito_atrasados": 17.0,
+    "prioridade_atrasada": 2.8,
+    "sem_vaga": 0.1,
+    "maior_espera": 167.7,
+    "km": 1463.4
    },
    "espera": {
-    "afetados": 49.3,
-    "atrasados": 34.9,
-    "muito_atrasados": 16.9,
-    "prioridade_atrasada": 3.5,
-    "sem_vaga": 0.3,
-    "maior_espera": 123.4,
-    "km": 1225.4
+    "afetados": 47.8,
+    "atrasados": 31.5,
+    "muito_atrasados": 13.4,
+    "prioridade_atrasada": 3.2,
+    "sem_vaga": 0.1,
+    "maior_espera": 119.7,
+    "km": 1463.7
    },
    "grupo": {
-    "afetados": 49.3,
-    "atrasados": 24.8,
-    "muito_atrasados": 17.0,
+    "afetados": 47.8,
+    "atrasados": 22.1,
+    "muito_atrasados": 14.2,
     "prioridade_atrasada": 0.6,
-    "sem_vaga": 0.3,
-    "maior_espera": 143.2,
-    "km": 1141.2
+    "sem_vaga": 0.1,
+    "maior_espera": 137.6,
+    "km": 1380.3
    },
    "grupo_melhor_ou_igual": {
-    "perto": 0.947,
-    "primeira": 0.875,
+    "perto": 0.966,
+    "primeira": 0.91,
     "espera": 1.0
    }
   }

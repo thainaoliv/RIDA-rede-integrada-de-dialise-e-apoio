@@ -6,24 +6,32 @@ import { calcular, detalhar, opcoesDeTroca, sessoes, descrever, vazio } from "..
 const rede = JSON.parse(fs.readFileSync(new URL("../site/dados/rede.json", import.meta.url), "utf8"));
 const santos = (mais = {}) => ({ ...vazio(), paradas: ["ipe"], ...mais });
 
-test("Santos parada por 3 dias: 59 pacientes, 51 no prazo e 8 atrasados", () => {
+test("Santos parada por 3 dias: 59 pacientes, 54 no prazo e 5 atrasados", () => {
   const { medida } = calcular(rede, santos());
   assert.equal(medida.afetados, 59);
-  assert.equal(medida.afetados - medida.atrasados, 51);
-  assert.equal(medida.atrasados, 8);
+  assert.equal(medida.afetados - medida.atrasados, 54);
+  assert.equal(medida.atrasados, 5);
   assert.equal(medida.semVaga, 0);
   assert.deepEqual(medida.erros, []);
 });
 
-test("turno extra no Guarujá derruba os atrasados de 8 para 5", () => {
-  const r = calcular(rede, santos());
+test("Santos e Cubatão por 3 dias: turno extra no Guarujá derruba os atrasados de 49 para 43", () => {
+  const cenario = santos({ paradas: ["ipe", "pitanga"] });
+  const r = calcular(rede, cenario);
+  assert.equal(r.semExtra.atrasados, 49);
   assert.equal(r.extra.clinica, "manaca");
   assert.equal(r.extra.hora, 261); // quinta, 21h
-  assert.equal(calcular(rede, santos({ extra: true })).medida.atrasados, 5);
+  assert.equal(calcular(rede, { ...cenario, extra: true }).medida.atrasados, 43);
 });
 
 test("sem melhora, o turno extra não é oferecido", () => {
+  assert.equal(calcular(rede, santos()).extra, null);
   assert.equal(calcular(rede, santos({ duracao: "hoje" })).extra, null);
+});
+
+test("Peruíbe faz parte da rede", () => {
+  assert.ok(rede.clinicas.some((c) => c.cidade === "Peruíbe"));
+  assert.equal(rede.clinicas.length, 9);
 });
 
 test("troca feita pela equipe entra no plano e os números são refeitos", () => {

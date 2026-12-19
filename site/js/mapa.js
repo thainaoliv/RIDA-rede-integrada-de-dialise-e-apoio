@@ -6,7 +6,7 @@ import * as L from "../vendor/leaflet/leaflet.js";
 const RUAS = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const SANTOS = [-23.96, -46.333];
 // Lado em que o nome da cidade aparece, para não ficar um sobre o outro.
-const LADO = { Santos: "top", "São Vicente": "left", "Praia Grande": "left", Cubatão: "left", Guarujá: "right", Bertioga: "top", Mongaguá: "right", Itanhaém: "right" };
+const LADO = { Santos: "top", "São Vicente": "left", "Praia Grande": "left", Cubatão: "left", Guarujá: "right", Bertioga: "top", Mongaguá: "right", Itanhaém: "right", Peruíbe: "right" };
 
 // rede.json guarda a posição em km a partir de Santos
 export const posicao = (c) => [SANTOS[0] + c.y / 110.6, SANTOS[1] + c.x / 101.7];

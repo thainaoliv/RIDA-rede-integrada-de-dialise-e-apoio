@@ -10,7 +10,7 @@ Quando uma clínica de hemodiálise para, o sistema encontra o melhor lugar para
 
 ## 2. Regras que não podem ser quebradas
 
-1. Cidades reais; clínicas, pacientes e avisos fictícios.
+1. Cidades reais (as 9 da Baixada Santista); clínicas, pacientes e avisos fictícios.
 2. Toda tela mostra: "Simulação com dados fictícios. Não substitui um profissional de saúde."
 3. Nada vale sem a aprovação da coordenação.
 4. O prazo de 72 horas aparece como exemplo, ainda não validado por nefrologista.
@@ -174,11 +174,11 @@ Média de 1.000 paradas de três dias em cada lotação. Pacientes que passam de
 
 | Método | 75% | 85% | 92% |
 |---|---|---|---|
-| Todos na mais perto | 24,4 | 31,6 | 36,6 |
-| Todos na primeira vaga | 8,2 | 16,2 | 29,9 |
-| Quem espera há mais tempo primeiro | 6,2 | 15,2 | 34,9 |
-| **Plano do grupo** | **5,6** | **10,1** | **24,8** |
-| Total de afetados | 40,2 | 45,9 | 49,3 |
+| Todos na mais perto | 23,9 | 30,8 | 35,4 |
+| Todos na primeira vaga | 7,2 | 14,1 | 27,5 |
+| Quem espera há mais tempo primeiro | 5,3 | 12,7 | 31,5 |
+| **Plano do grupo** | **4,9** | **8,6** | **22,1** |
+| Total de afetados | 38,6 | 44,7 | 47,8 |
 
 Se qualquer regra mudar, estes números mudam. A fonte é sempre `site/dados/resultados.json`.
 
