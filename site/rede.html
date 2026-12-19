@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rede · SIRA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/mapa.css">
+<link rel="stylesheet" href="css/base.css">
+<style>
+  /* Só desta página */
+  .controles { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .grupo { display: flex; flex-direction: column; gap: 6px; }
+  .grupo > span { font-size: 14px; color: var(--apoio); }
+  .opcoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .clinica-btn[aria-pressed="true"] { background: var(--vermelho-claro); border-color: var(--vermelho); color: var(--vermelho); }
+  .linha-controles { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: flex-end; }
+
+  .grade { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .mapa-bloco { flex: 999 1 520px; min-width: 0; overflow: hidden; }
+  #mapa { height: 560px; }
+  .painel { flex: 1 1 290px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  #plano { display: flex; flex-direction: column; gap: 16px; }
+  .numeros { margin: 0; }
+  .numeros div { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--linha); }
+  .numeros dd { margin: 0; font-size: 20px; font-weight: 600; }
+  .numeros .ruim dd { color: var(--vermelho); }
+  .semvaga { background: var(--vermelho-claro); color: var(--vermelho); border-radius: 6px; padding: 14px 16px; font-weight: 600; }
+  .atencao { display: flex; flex-direction: column; gap: 10px; }
+  .destinos { margin: 0; padding: 0; list-style: none; }
+  .destinos li { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--linha); }
+  .destinos li span { color: var(--apoio); font-size: 14px; }
+
+  @media (max-width: 700px) {
+    #mapa { height: 340px; }
+  }
+</style>
+</head>
+<body class="sistema">
+<aside class="lateral">
+  <div class="marca">
+    <svg width="36" height="14" viewBox="0 0 36 14" aria-hidden="true">
+      <line x1="5" y1="7" x2="27" y2="7" stroke="currentColor" stroke-width="2"/>
+      <circle cx="5" cy="7" r="4" fill="currentColor"/>
+      <circle cx="18" cy="7" r="4" fill="currentColor"/>
+      <circle cx="31" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+    </svg>
+    SIRA
+  </div>
+  <nav class="menu-lado" aria-label="Telas">
+    <a href="rede.html" aria-current="page">Rede</a>
+    <a href="pacientes.html">Pacientes</a>
+  </nav>
+  <div class="conta">Conta<strong>Coordenação regional</strong></div>
+</aside>
+
+<div class="area">
+  <main class="faixa">
+    <div class="cabeca">
+      <div>
+        <h1>Rede da Baixada Santista</h1>
+        <p class="apoio">Agora: quinta, 10h</p>
+      </div>
+      <div class="acoes">
+        <button type="button" class="botao" id="recomecar">Recomeçar</button>
+      </div>
+    </div>
+
+    <p id="erro" class="atencao" hidden>Não foi possível carregar a rede. Recarregue a página.</p>
+
+    <section class="bloco controles" aria-label="Parada">
+      <div class="grupo">
+        <span id="rotulo-clinicas">Clínicas paradas: toque aqui ou no mapa</span>
+        <div class="opcoes" id="clinicas" role="group" aria-labelledby="rotulo-clinicas"></div>
+      </div>
+      <div class="linha-controles">
+        <div class="grupo">
+          <span id="rotulo-duracao">Duração</span>
+          <div class="opcoes" role="group" aria-labelledby="rotulo-duracao">
+            <button type="button" class="alternar" data-duracao="hoje">Só hoje</button>
+            <button type="button" class="alternar" data-duracao="tres">3 dias</button>
+          </div>
+        </div>
+        <button type="button" class="botao" id="exemplo">Ver exemplo: Santos por 3 dias</button>
+      </div>
+    </section>
+
+    <div class="grade">
+      <section class="bloco mapa-bloco" aria-label="Mapa da rede">
+        <div id="mapa"></div>
+      </section>
+
+      <section class="bloco painel" aria-labelledby="titulo-plano" aria-live="polite">
+        <h2 id="titulo-plano">Plano sugerido</h2>
+        <p id="nada" class="apoio">Nenhuma clínica parada. Toque em uma clínica no mapa ou na lista acima.</p>
+
+        <div id="plano" hidden>
+            <p id="cenario" class="apoio"></p>
+            <dl class="numeros">
+              <div><dt>Pacientes afetados</dt><dd id="n-afetados"></dd></div>
+              <div><dt>Com vaga no prazo</dt><dd id="n-prazo"></dd></div>
+              <div id="linha-atrasados"><dt>Atrasados</dt><dd id="n-atrasados"></dd></div>
+              <div id="linha-semvaga"><dt>Sem vaga</dt><dd id="n-semvaga"></dd></div>
+            </dl>
+
+            <p id="alerta-semvaga" class="semvaga" hidden></p>
+
+            <div id="extra" class="atencao" hidden>
+              <div>
+                <strong id="extra-titulo"></strong>
+                <p id="extra-texto"></p>
+              </div>
+              <button type="button" class="botao" id="extra-botao"></button>
+            </div>
+
+            <div>
+              <h2>Para onde vão</h2>
+              <ul class="destinos" id="destinos"></ul>
+            </div>
+
+            <a class="botao principal" href="pacientes.html">Ver pacientes</a>
+            <p class="apoio pequeno">O sistema sugere e a equipe de saúde decide.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="faixa nota">Simulação com dados fictícios. Não substitui um profissional de saúde.</footer>
+</div>
+
+<script type="module" src="js/rede.js"></script>
+</body>
+</html>

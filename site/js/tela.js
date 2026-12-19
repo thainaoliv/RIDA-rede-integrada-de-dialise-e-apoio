@@ -68,3 +68,6 @@ export function semana(sessoes) {
   svg.setAttribute("aria-label", `Semana: ${descricao.join("; ")}`);
   return svg;
 }
+
+// Minutos (contados como as horas) viram "15h12".
+export const horaMinuto = (minutos) => `${Math.floor(minutos / 60) % 24}h${String(minutos % 60).padStart(2, "0")}`;

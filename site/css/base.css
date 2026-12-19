@@ -133,6 +133,7 @@ main.faixa {
   border-radius: 6px;
   font-size: 14px;
   font-weight: 500;
+  white-space: nowrap;
 }
 .etiqueta.atraso { background: var(--vermelho-claro); color: var(--vermelho); }
 .etiqueta.prioridade { background: var(--azul-claro); color: var(--azul); }
@@ -163,4 +164,127 @@ main.faixa {
   .menu-topo { overflow-x: auto; }
   .menu-topo a { flex: none; }
   main.faixa { padding-top: 18px; gap: 14px; }
+}
+
+/* ---------- Sistema: menu lateral ---------- */
+body.sistema { flex-direction: row; }
+.lateral {
+  flex: 0 0 216px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  background: var(--marinho);
+  color: #FFFFFF;
+}
+.lateral .marca { padding: 0 8px; }
+.lateral :focus-visible { outline-color: #FFFFFF; }
+.menu-lado { display: flex; flex-direction: column; gap: 4px; }
+.menu-lado a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+  color: #FFFFFF;
+  text-decoration: none;
+}
+.menu-lado a:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+.menu-lado a[aria-current="page"] { background: rgba(255, 255, 255, 0.14); font-weight: 600; }
+.conta {
+  margin-top: auto;
+  padding: 14px 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 14px;
+  color: #C9D3DF;
+}
+.conta strong { display: block; font-size: 16px; color: #FFFFFF; }
+.area { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+
+/* Botões de ligar e desligar (aria-pressed) */
+.alternar {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--borda-botao);
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: var(--texto);
+  font: inherit;
+  cursor: pointer;
+}
+.alternar:hover { background: var(--fundo); }
+.alternar[aria-pressed="true"] { background: var(--azul-claro); border-color: var(--azul); color: var(--azul); font-weight: 600; }
+
+/* Abas que filtram uma lista */
+.abas { display: flex; gap: 4px; padding: 0 16px; border-bottom: 1px solid var(--linha); overflow-x: auto; }
+.abas button {
+  flex: none;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--apoio);
+  font: inherit;
+  cursor: pointer;
+}
+.abas button:hover { color: var(--texto); }
+.abas button[aria-pressed="true"] { color: var(--azul); font-weight: 600; border-bottom-color: var(--azul); }
+
+/* Paginação */
+.paginas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-top: 1px solid var(--linha);
+}
+
+/* Janela sobre a tela (elemento <dialog>) */
+dialog {
+  width: calc(100% - 28px);
+  max-width: 520px;
+  box-sizing: border-box;
+  padding: 20px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  color: var(--texto);
+}
+dialog::backdrop { background: rgba(20, 35, 58, 0.4); }
+dialog form { display: flex; flex-direction: column; gap: 14px; }
+dialog .acoes { justify-content: flex-end; }
+select {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--borda-botao);
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: var(--texto);
+  font: inherit;
+}
+label { font-size: 14px; color: var(--apoio); display: flex; flex-direction: column; gap: 4px; }
+
+@media (max-width: 700px) {
+  body.sistema { flex-direction: column; }
+  .lateral {
+    position: static;
+    height: auto;
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    overflow-x: auto;
+  }
+  .lateral .marca { padding: 0; }
+  .menu-lado { flex-direction: row; }
+  .menu-lado a { flex: none; }
+  .conta { display: none; }
+  .area { min-height: 0; flex: 1; }
 }

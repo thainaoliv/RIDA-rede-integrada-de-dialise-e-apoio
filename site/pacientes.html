@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pacientes · SIRA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<style>
+  /* Só desta página */
+  #conteudo { display: flex; flex-direction: column; gap: 20px; }
+  .situacao-geral { padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; }
+  .situacao-geral p:first-child { font-size: 18px; font-weight: 500; }
+  .resumo { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .resumo .ruim { color: var(--vermelho); font-weight: 600; }
+  .vazio { padding: 20px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .origens { padding: 12px 16px; border-bottom: 1px solid var(--linha); }
+
+  /* Um bloco por paciente: quem é | de onde vem → para onde vai | semana | ação */
+  .pacientes { margin: 0; padding: 0; list-style: none; }
+  .item {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) 230px auto;
+    gap: 12px 20px;
+    align-items: center;
+    padding: 16px;
+    border-top: 1px solid var(--linha);
+  }
+  .item:first-child { border-top: 0; }
+  .item.semvaga { background: var(--vermelho-claro); box-shadow: inset 4px 0 0 var(--vermelho); }
+  .quem { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .codigo { font-size: 20px; font-weight: 600; line-height: 1.2; }
+  .caminho { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .de-para { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); gap: 4px 10px; align-items: start; }
+  .rotulo { display: block; font-size: 14px; color: var(--apoio); }
+  .seta { font-size: 20px; color: var(--apoio); padding-top: 18px; text-align: center; }
+  .de strong, .para strong { display: block; }
+  .sub { display: block; font-size: 14px; color: var(--apoio); }
+  .viagem { font-size: 14px; color: var(--texto); }
+  .item .botao { padding: 0 14px; }
+  .item svg { max-width: none; }
+  .etiqueta.ok { background: var(--fundo); color: var(--texto); border: 1px solid var(--linha); }
+  .vermelho { color: var(--vermelho); }
+
+  @media (max-width: 900px) {
+    .item { grid-template-columns: 130px minmax(0, 1fr) auto; }
+    .item .semana { grid-column: 2 / 4; }
+  }
+  /* Celular: tudo um embaixo do outro */
+  @media (max-width: 700px) {
+    .item { grid-template-columns: 1fr; padding: 14px; }
+    .item .semana { grid-column: auto; }
+    .quem { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .de-para { grid-template-columns: 1fr; }
+    .seta { padding: 0; text-align: left; transform: rotate(90deg); width: 20px; }
+    .item .botao { justify-self: start; }
+  }
+</style>
+</head>
+<body class="sistema">
+<aside class="lateral">
+  <div class="marca">
+    <svg width="36" height="14" viewBox="0 0 36 14" aria-hidden="true">
+      <line x1="5" y1="7" x2="27" y2="7" stroke="currentColor" stroke-width="2"/>
+      <circle cx="5" cy="7" r="4" fill="currentColor"/>
+      <circle cx="18" cy="7" r="4" fill="currentColor"/>
+      <circle cx="31" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+    </svg>
+    SIRA
+  </div>
+  <nav class="menu-lado" aria-label="Telas">
+    <a href="rede.html">Rede</a>
+    <a href="pacientes.html" aria-current="page">Pacientes</a>
+  </nav>
+  <div class="conta">Conta<strong>Coordenação regional</strong></div>
+</aside>
+
+<div class="area">
+  <main class="faixa">
+    <div class="cabeca">
+      <div>
+        <h1>Pacientes</h1>
+        <p class="apoio">De onde cada paciente vem e para onde vai. Plano ainda não aprovado.</p>
+      </div>
+    </div>
+
+    <p id="erro" class="atencao" hidden>Não foi possível carregar a rede. Recarregue a página.</p>
+
+    <section class="bloco vazio" id="vazio" hidden>
+      <p>Nenhuma clínica parada. Marque uma parada na tela Rede para ver o plano de cada paciente.</p>
+      <a class="botao principal" href="rede.html">Ir para a Rede</a>
+    </section>
+
+    <div id="conteudo" hidden>
+      <section class="bloco situacao-geral" aria-live="polite">
+        <p id="frase"></p>
+        <p class="resumo apoio" id="resumo"></p>
+      </section>
+
+      <section class="bloco lista" aria-label="Lista de pacientes">
+        <div class="origens" id="origens" hidden>
+          <div class="opcoes" role="group" aria-label="Clínica de origem" id="origens-botoes"></div>
+        </div>
+        <div class="abas" role="group" aria-label="Mostrar">
+          <button type="button" data-aba="todos"></button>
+          <button type="button" data-aba="atrasados"></button>
+          <button type="button" data-aba="transporte"></button>
+        </div>
+        <ol class="pacientes" id="lista"></ol>
+        <div class="paginas">
+          <span id="contagem" class="apoio pequeno"></span>
+          <div class="acoes">
+            <button type="button" class="botao" id="anterior">Anterior</button>
+            <button type="button" class="botao" id="seguinte">Próxima</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="apoio pequeno">Prazo de exemplo: 72 horas depois da última sessão. Ainda não validado por nefrologista. A distância é estimada em linha reta, a partir de um ponto aproximado e fictício. O sistema sugere e a equipe de saúde decide.</p>
+    </div>
+  </main>
+  <footer class="faixa nota">Simulação com dados fictícios. Não substitui um profissional de saúde.</footer>
+</div>
+
+<!-- Janela para trocar a vaga de um paciente -->
+<dialog id="troca" aria-labelledby="troca-titulo">
+  <form method="dialog">
+    <h2 id="troca-titulo"></h2>
+    <p class="apoio pequeno" id="troca-atual"></p>
+    <label id="troca-campo">Nova vaga (só vagas livres que servem para este paciente)
+      <select id="troca-opcoes"></select>
+    </label>
+    <p id="troca-nenhuma" hidden>Nenhuma outra vaga livre serve para este paciente.</p>
+    <div class="acoes">
+      <button type="submit" class="botao" value="cancelar">Cancelar</button>
+      <button type="submit" class="botao principal" value="trocar" id="troca-confirmar">Trocar vaga</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="js/pacientes.js"></script>
+</body>
+</html>
