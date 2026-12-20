@@ -1,4 +1,4 @@
--- Rode no phpMyAdmin, com o banco ja selecionado: primeiro este arquivo, depois 2-dados.sql.
+-- Rode no phpMyAdmin, com o banco ja selecionado: primeiro este arquivo, depois 2-dados.sql, 3-contas.sql e 4-tentativas.sql.
 SET NAMES utf8mb4;
 
 CREATE TABLE clinicas (

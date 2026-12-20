@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="css/mapa.css">
-<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/base.css?v=20261220">
 <style>
   /* Só desta página */
   .controles { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
@@ -37,7 +37,7 @@
   }
 </style>
 </head>
-<body class="sistema">
+<body class="sistema" data-perfil="coordenacao">
 <aside class="lateral">
   <div class="marca">
     <svg width="36" height="14" viewBox="0 0 36 14" aria-hidden="true">
@@ -53,7 +53,7 @@
     <a href="pacientes.html">Pacientes</a>
     <a href="unidades.html">Unidades</a>
   </nav>
-  <div class="conta">Conta<strong>Coordenação regional</strong></div>
+  <div class="conta"></div>
 </aside>
 
 <div class="area">
@@ -129,6 +129,7 @@
   <footer class="faixa nota">Simulação com dados fictícios. Não substitui um profissional de saúde.</footer>
 </div>
 
+<script type="module" src="js/conta.js"></script>
 <script type="module" src="js/rede.js"></script>
 </body>
 </html>

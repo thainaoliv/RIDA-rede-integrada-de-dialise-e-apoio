@@ -107,6 +107,7 @@ Decisão de 19/12/2026: não há site público. O endereço principal abre o sis
 
 ### 4.7 Entrar (`sistema-1-entrar`)
 - Usuário e senha. Erro sempre com a mesma mensagem: "Usuário ou senha incorretos."
+- "Mostrar" deixa ver a senha digitada. "Lembrar meu usuário" guarda só o usuário no navegador, nunca a senha. "Esqueci minha senha" explica que a senha nova é pedida à coordenação regional (o sistema não tem e-mail).
 - Contas de demonstração na própria tela, com o botão "Usar esta conta", que preenche e entra.
 - Quem abre uma página do sistema sem login vai para esta tela.
 
@@ -138,6 +139,7 @@ Arquivos em `site/api/`. Resposta sempre em JSON. Cada visitante tem uma simula�
 |---|---|
 | `entrar.php` | Confere usuário e senha e abre a sessão |
 | `sair.php` | Fecha a sessão da conta |
+| `eu.php` | Diz quem está logado; as telas perguntam aqui antes de abrir |
 | `unidade.php` | Mostra chegadas e vagas da clínica da sessão, salva vagas e parada (com motivo), marca "não veio" e pede troca |
 | `rede.php` | Devolve clínicas, pacientes e vagas do banco |
 | `plano.php` | Salva o plano aprovado e devolve os códigos dos links |
@@ -148,7 +150,7 @@ Arquivos em `site/api/`. Resposta sempre em JSON. Cada visitante tem uma simula�
 
 - **Login:** `password_verify` para conferir a senha e `session_regenerate_id(true)` ao entrar. Cookie com `HttpOnly`, `Secure` e `SameSite=Lax`.
 - **Permissão:** cada arquivo confere o perfil no servidor. Esconder o botão na tela não basta. A clínica vem da sessão, nunca do que o navegador envia.
-- Depois de 5 erros seguidos, espera de 1 minuto.
+- Depois de 5 erros seguidos, espera de 1 minuto. Os erros ficam na tabela `tentativas` (`banco/4-tentativas.sql`).
 - Banco (etapa 5): coluna `motivo` em `planos` e `paradas_informadas`; em `pedidos`, a origem (paciente ou clínica) e os motivos novos "não veio" e "troca". O servidor confere que a clínica só marca "não veio" ou pede troca para paciente que vai chegar nela.
 - Ao salvar o plano, o servidor confere se a vaga existe, se não foi usada duas vezes e se a clínica não está parada.
 - Se o banco falhar, "Usar esta conta" abre o modo demonstração com `site/dados/rede.json` e avisa: "Modo sem banco: nada será salvo."

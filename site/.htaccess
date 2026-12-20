@@ -1,0 +1,7 @@
+# Pede ao navegador para conferir se há versão nova de páginas, estilos, scripts e dados
+# a cada visita. Se o arquivo não mudou, o servidor responde "igual" e nada é baixado de novo.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|css|js|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

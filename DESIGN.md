@@ -45,6 +45,7 @@ IBM Plex Sans, pesos 400, 500 e 600. Título da página 26 px, título de bloco 
 - Sistema: menu fixo à esquerda. Coordenação vê Rede, Pacientes, Unidades e Avisos. A clínica vê só Minha unidade. Embaixo, o nome da conta e Sair.
 - No alto de cada tela: título, uma linha de apoio e as ações à direita.
 - Conteúdo em tabelas e blocos brancos, com borda de 1 px e cantos de 8 px. Sem sombra e sem degradê.
+- Exceção, decisão de 20/12/2026: a tela Entrar segue o desenho "Login SIRA (nova versão)", feito no Canva. Painel azul com degradê à esquerda, cartão branco com sombra leve e efeito ao passar o mouse nas contas e no botão Entrar. No celular, o painel vira uma faixa no alto.
 - Botões com 44 px de altura e cantos de 6 px. Um botão azul principal por área; os outros são brancos com borda.
 
 ## Sessões da semana

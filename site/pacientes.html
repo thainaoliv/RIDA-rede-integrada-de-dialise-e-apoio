@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pacientes · SIRA</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/base.css?v=20261220">
 <style>
   /* Só desta página */
   #conteudo { display: flex; flex-direction: column; gap: 20px; }
@@ -89,7 +89,7 @@
   }
 </style>
 </head>
-<body class="sistema">
+<body class="sistema" data-perfil="coordenacao">
 <aside class="lateral">
   <div class="marca">
     <svg width="36" height="14" viewBox="0 0 36 14" aria-hidden="true">
@@ -105,7 +105,7 @@
     <a href="pacientes.html" aria-current="page">Pacientes</a>
     <a href="unidades.html">Unidades</a>
   </nav>
-  <div class="conta">Conta<strong>Coordenação regional</strong></div>
+  <div class="conta"></div>
 </aside>
 
 <div class="area">
@@ -180,6 +180,7 @@
   </form>
 </dialog>
 
+<script type="module" src="js/conta.js"></script>
 <script type="module" src="js/pacientes.js"></script>
 </body>
 </html>
