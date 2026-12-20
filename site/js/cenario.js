@@ -9,6 +9,7 @@ const CHAVE = "sira-cenario";
 export const vazio = (rel = relogio()) => ({
   paradas: [], de: rel.hoje, ate: somarDias(rel.hoje, 2), base: rel.base,
   extra: false, trocas: {}, motivo: "", motivoTexto: "",
+  transporte: [], // pacientes a quem a coordenação incluiu transporte
 });
 
 // sessionStorage: memória do navegador que dura enquanto a aba estiver aberta.
@@ -23,7 +24,8 @@ export function lerCenario(rel = relogio()) {
   }
   const { de, ate } = vazio(rel);
   const emAndamento = !erroNasDatas(cenario.de, cenario.ate, { ...rel, hoje: cenario.de }) && cenario.ate >= rel.hoje;
-  if (erroNasDatas(cenario.de, cenario.ate, rel) && !emAndamento) cenario = { ...cenario, de, ate, extra: false, trocas: {} };
+  if (!Array.isArray(cenario.transporte)) cenario = { ...cenario, transporte: [] };
+  if (erroNasDatas(cenario.de, cenario.ate, rel) && !emAndamento) cenario = { ...cenario, de, ate, extra: false, trocas: {}, transporte: [] };
   if (cenario.base !== rel.base) cenario = { ...cenario, base: rel.base, extra: false, trocas: {} };
   return cenario;
 }
@@ -52,6 +54,14 @@ export function calcular(rede, cenario, rel = relogio(), inicioFixo) {
   const clinicas = rede.clinicas;
   const porId = Object.fromEntries(clinicas.map((c) => [c.id, c]));
   const { inicio, duracao } = periodo(cenario.de, cenario.ate, rel, inicioFixo);
+
+  // Transporte incluído pela coordenação: o paciente passa a contar como quem precisa de transporte
+  // (mais tempo de preparo e hora de saída). A rede original não é alterada.
+  const pedidos = new Set(cenario.transporte ?? []);
+  const transporteIncluido = new Set(rede.pacientes.filter((p) => pedidos.has(p.id) && !p.transporte && cenario.paradas.includes(p.clinica)).map((p) => p.id));
+  if (transporteIncluido.size) {
+    rede = { ...rede, pacientes: rede.pacientes.map((p) => (transporteIncluido.has(p.id) ? { ...p, transporte: true } : p)) };
+  }
   const { afetados, vagas: base } = montarParada(rede, cenario.paradas, inicio, duracao);
 
   // Turno extra: só é oferecido se deixa menos gente atrasada.
@@ -79,7 +89,7 @@ export function calcular(rede, cenario, rel = relogio(), inicioFixo) {
   const recebem = {};
   for (const vid of Object.values(plano)) if (vid) recebem[vagaPorId[vid].clinica] = (recebem[vagaPorId[vid].clinica] || 0) + 1;
 
-  return { afetados, vagas, vagaPorId, porId, plano, medida, semExtra, extra, usarExtra, recebem, trocadas, inicio, duracao, rel };
+  return { afetados, vagas, vagaPorId, porId, plano, medida, semExtra, extra, usarExtra, recebem, trocadas, transporteIncluido, inicio, duracao, rel };
 }
 
 // Os dados de cada paciente que a tela mostra.
@@ -94,6 +104,7 @@ export function detalhar(r, p) {
     passou: r.rel.hora - p.ultima > REGRAS.limiteHoras, // já passou do prazo agora
     saida: v && p.transporte ? saida(v, av.viagem) : null,
     trocada: r.trocadas.has(p.id),
+    transporteIncluido: r.transporteIncluido.has(p.id),
   };
 }
 
@@ -156,13 +167,17 @@ export function sessoesDoPlano(r) {
   }));
 }
 
-// O plano da tela (com o motivo e as datas) é o mesmo que foi aprovado?
+// Pacientes com transporte incluído pela coordenação, em ordem, como o servidor guarda.
+export const transporteDoPlano = (r) => [...r.transporteIncluido].sort();
+
+// O plano da tela (com o motivo, as datas e o transporte incluído) é o mesmo que foi aprovado?
 export function mesmoPlano(r, cenario, aprovado) {
   if (!r || !aprovado || cenario.motivo !== aprovado.motivo) return false;
   if (cenario.motivo === "outro" && limparTexto(cenario.motivoTexto) !== aprovado.motivo_texto) return false;
   const iguais = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   if (!iguais([...cenario.paradas].sort(), [...aprovado.paradas].sort())) return false;
   if (cenario.de !== aprovado.de || cenario.ate !== aprovado.ate) return false;
+  if (!iguais(transporteDoPlano(r), [...(aprovado.transporte ?? [])].sort())) return false;
   const tela = sessoesDoPlano(r);
   return Object.keys(tela).length === Object.keys(aprovado.sessoes).length &&
     Object.entries(tela).every(([pid, s]) => {

@@ -199,13 +199,19 @@ function montarParada(array $rede, array $paradas, int $agora, int $duracao): ar
     return ['afetados' => $afetados, 'vagas' => $vagas];
 }
 
+// Pacientes com transporte incluído pela coordenação, guardados como "006,009".
+function listaDeTransporte(?string $texto): array
+{
+    return $texto === null || $texto === '' ? [] : explode(',', $texto);
+}
+
 // Último plano aprovado nesta simulação, com uma linha por paciente. null se não houver.
 // As horas guardadas contam a partir da base do dia da aprovação; aqui elas passam
 // para a base de hoje (a base muda toda segunda-feira).
 function ultimoPlano(PDO $db, string $simulacao): ?array
 {
     $consulta = $db->prepare(
-        'SELECT id, paradas, agora, duracao, base, inicio, fim, motivo, motivo_texto, afetados, atrasados, turno_extra,
+        'SELECT id, paradas, agora, duracao, base, inicio, fim, motivo, motivo_texto, afetados, atrasados, turno_extra, transporte,
                 UNIX_TIMESTAMP(aprovado_em) AS aprovado_em
          FROM planos WHERE simulacao = ? ORDER BY id DESC LIMIT 1'
     );
@@ -244,6 +250,7 @@ function ultimoPlano(PDO $db, string $simulacao): ?array
         'atrasados' => (int) $plano['atrasados'],
         'turno_extra' => $plano['turno_extra'] === null ? null
             : preg_replace_callback('/-(\d+)$/', fn ($m) => '-' . ((int) $m[1] + $desvio), $plano['turno_extra']),
+        'transporte' => listaDeTransporte($plano['transporte']),
         'aprovado_em' => (int) $plano['aprovado_em'],
         'sessoes' => $sessoes,
     ];

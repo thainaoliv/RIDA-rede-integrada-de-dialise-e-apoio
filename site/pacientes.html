@@ -42,6 +42,11 @@
   .etiqueta.ok { background: var(--fundo); color: var(--texto); border: 1px solid var(--linha); }
   .vermelho { color: var(--vermelho); }
   .item.destaque { background: var(--azul-claro); }
+  /* Pedido de ajuda: quem | o que pediu e de onde veio | ações */
+  .item.pedido { grid-template-columns: 150px minmax(0, 1fr) auto; }
+  .item.pedido.atendido { background: var(--fundo); }
+  .item.pedido .caminho strong { font-size: 18px; }
+  .pedidos-aviso { margin: 0; padding: 12px 16px; }
   .botoes { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
   .aviso-troca {
     grid-column: 1 / -1;
@@ -75,10 +80,11 @@
   @media (max-width: 900px) {
     .item { grid-template-columns: 130px minmax(0, 1fr) auto; }
     .item .semana { grid-column: 2 / 4; }
+    .item.pedido { grid-template-columns: 130px minmax(0, 1fr) auto; }
   }
   /* Celular: tudo um embaixo do outro */
   @media (max-width: 700px) {
-    .item { grid-template-columns: 1fr; padding: 14px; }
+    .item, .item.pedido { grid-template-columns: 1fr; padding: 14px; }
     .item .semana { grid-column: auto; }
     .quem { flex-direction: row; flex-wrap: wrap; align-items: center; }
     .de-para { grid-template-columns: 1fr; }
@@ -138,7 +144,9 @@
           <button type="button" data-aba="todos"></button>
           <button type="button" data-aba="atrasados"></button>
           <button type="button" data-aba="transporte"></button>
+          <button type="button" data-aba="pedidos"></button>
         </div>
+        <p id="pedidos-aviso" class="pedidos-aviso apoio" role="status" hidden></p>
         <ol class="pacientes" id="lista"></ol>
         <div class="paginas">
           <span id="contagem" class="apoio pequeno"></span>

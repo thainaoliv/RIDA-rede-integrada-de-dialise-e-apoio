@@ -160,3 +160,40 @@ test("mudou o motivo ou as datas: o plano volta a ser feito com a hora atual", (
   assert.equal(calcularTela(rede, { ...cenario, motivo: "obra" }, depois, aprovado).inicio, 252);
   assert.equal(calcularTela(rede, { ...cenario, ate: "2026-12-18" }, depois, aprovado).inicio, 252);
 });
+
+// ---------- Transporte incluído pela coordenação ----------
+import { transporteDoPlano } from "../site/js/cenario.js";
+
+test("incluir transporte: o paciente ganha hora de saída e a rede original não muda", () => {
+  const r0 = calcular(rede, santos());
+  const p = r0.afetados.find((x) => !x.transporte && r0.plano[x.id]);
+  assert.equal(detalhar(r0, p).saida, null);
+
+  const r = calcular(rede, santos({ transporte: [p.id] }));
+  const d = detalhar(r, r.afetados.find((x) => x.id === p.id));
+  assert.ok(d.transporteIncluido);
+  assert.equal(typeof d.saida, "number");
+  assert.ok(d.saida < d.v.hora * 60);
+  assert.ok(d.saida >= r.inicio * 60 + 59); // há pelo menos 60 minutos, desde o início, para conseguir o transporte
+  assert.deepEqual(transporteDoPlano(r), [p.id]);
+  assert.equal(rede.pacientes.find((x) => x.id === p.id).transporte, false);
+  assert.deepEqual(calcular(rede, santos({ transporte: [p.id] })).medida.erros, []);
+});
+
+test("incluir transporte só vale para paciente afetado e que ainda não tinha", () => {
+  const r0 = calcular(rede, santos());
+  const jaTem = r0.afetados.find((x) => x.transporte);
+  const deFora = rede.pacientes.find((x) => x.clinica !== "ipe");
+  const r = calcular(rede, santos({ transporte: [jaTem.id, deFora.id] }));
+  assert.deepEqual(transporteDoPlano(r), []);
+});
+
+test("o plano aprovado guarda o transporte incluído: sem ele, não é o mesmo plano", () => {
+  const p = calcular(rede, santos()).afetados.find((x) => !x.transporte);
+  const cenario = santos({ motivo: "agua", transporte: [p.id] });
+  const r = calcular(rede, cenario);
+  const aprovado = aprovar(r, cenario);
+  assert.equal(mesmoPlano(r, cenario, aprovado), false); // aprovado sem a lista de transporte
+  assert.ok(mesmoPlano(r, cenario, { ...aprovado, transporte: [p.id] }));
+  assert.equal(mesmoPlano(calcular(rede, { ...cenario, transporte: [] }), { ...cenario, transporte: [] }, { ...aprovado, transporte: [p.id] }), false);
+});

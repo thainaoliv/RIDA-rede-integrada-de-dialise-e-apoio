@@ -3,7 +3,7 @@ import { criarMapa } from "./mapa.js";
 import { vazio, lerCenario, salvarCenario, calcularTela, descrever } from "./cenario.js";
 import { quando, horario, agoraPorExtenso } from "./tela.js";
 import { relogio, somarDias, erroNasDatas, DIAS_ATE_INICIO, DIAS_DE_PARADA } from "./tempo.js";
-import { carregarRede, semBanco, MOTIVOS, nomeDoMotivo, limparTexto, planoAprovado, aprovarPlano, sessoesDoPlano, mesmoPlano } from "./dados.js";
+import { carregarRede, semBanco, MOTIVOS, nomeDoMotivo, limparTexto, planoAprovado, aprovarPlano, sessoesDoPlano, mesmoPlano, transporteDoPlano } from "./dados.js";
 
 const $ = (id) => document.getElementById(id);
 const pessoas = (n) => (n === 1 ? "1 paciente" : `${n} pacientes`);
@@ -136,6 +136,7 @@ async function aprovar() {
     motivo_texto: cenario.motivo === "outro" ? limparTexto(cenario.motivoTexto) : null,
     extra: r.usarExtra ? { clinica: r.extra.clinica, hora: r.extra.hora } : null,
     sessoes: sessoesDoPlano(r),
+    transporte: transporteDoPlano(r), // pacientes a quem a coordenação incluiu transporte
     atrasados: r.medida.atrasados,
   });
   enviando = false;

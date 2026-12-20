@@ -36,7 +36,7 @@ if ($metodo === 'POST') {
 try {
     $db = banco();
     $consulta = $db->prepare(
-        'SELECT s.paciente, s.clinica, s.hora, s.resposta, p.id AS plano, p.motivo, p.motivo_texto, p.agora, p.base, p.inicio, p.fim,
+        'SELECT s.paciente, s.clinica, s.hora, s.resposta, p.id AS plano, p.motivo, p.motivo_texto, p.agora, p.base, p.inicio, p.fim, p.transporte AS incluidos,
                 (SELECT MAX(id) FROM planos WHERE simulacao = p.simulacao) AS ultimo
          FROM sessoes_novas s JOIN planos p ON p.id = s.plano
          WHERE s.codigo = ?'
@@ -96,7 +96,8 @@ responder([
         'x' => (float) $p['x'],
         'y' => (float) $p['y'],
         'faltou' => (bool) $p['faltou'],
-        'transporte' => (bool) $p['transporte'],
+        // Precisa de transporte pelo cadastro ou porque a coordenação incluiu no plano.
+        'transporte' => (bool) $p['transporte'] || in_array($p['id'], listaDeTransporte($s['incluidos']), true),
     ],
     'origem' => $origem,
     'destino' => $destino,

@@ -2,7 +2,7 @@
 import { lerCenario, salvarCenario, calcularTela, detalhar, opcoesDeTroca, sessoes, quandoPara } from "./cenario.js";
 import { quando, horaMinuto, semana, horario } from "./tela.js";
 import { relogio } from "./tempo.js";
-import { carregarRede, semBanco, planoAprovado, mesmoPlano } from "./dados.js";
+import { carregarRede, semBanco, planoAprovado, mesmoPlano, pedidosDeAjuda, marcarAtendido } from "./dados.js";
 
 const $ = (id) => document.getElementById(id);
 const POR_PAGINA = 10;
@@ -19,6 +19,9 @@ let pagina = 0;
 let emTroca; // paciente da janela de troca
 let opcoesAbertas = []; // opções mostradas na janela de troca
 let aviso = null; // { pid, texto, trocasAntes }: mensagem depois de uma troca
+let pedidos = []; // pedidos de ajuda da simulação, vindos do servidor
+let erroPedidos = ""; // por que os pedidos não vieram
+let avisoPedido = null; // { id, texto, desfazer? }: mensagem dentro do pedido, depois de uma ação
 
 function novo(tag, texto, classe) {
   const e = document.createElement(tag);
@@ -48,6 +51,7 @@ const FILTROS = {
   todos: () => true,
   atrasados: (d) => d.atrasado,
   transporte: (d) => d.p.transporte,
+  pedidos: () => false, // a aba de pedidos mostra pedidos, não pacientes
 };
 
 // Pacientes da origem escolhida, já em ordem.
@@ -92,6 +96,7 @@ function item(d) {
   if (v) {
     para.append(novo("strong", `${c.cidade}, ${quando(v.hora, rel)}`), novo("span", `Clínica ${c.nome}`, "sub"));
     if (d.trocada) para.append(novo("span", "Trocada pela equipe", "etiqueta prioridade"));
+    if (d.transporteIncluido) para.append(novo("span", "Transporte incluído pela equipe", "etiqueta prioridade"));
   } else {
     para.append(novo("strong", "Nenhuma vaga serve", "vermelho"), novo("span", "A equipe precisa resolver este caso", "sub"));
   }
@@ -140,6 +145,132 @@ function item(d) {
   return li;
 }
 
+// ---------- Pedidos de ajuda ----------
+
+const NOME_DO_PEDIDO = {
+  transporte: "Transporte",
+  horario: "Horário",
+  distancia: "Distância",
+  outro: "Outro motivo",
+  nao_veio: "Não veio",
+  vaga_nao_serve: "Vaga não serve mais",
+};
+
+const clinicaDoPaciente = (pid) => rede.pacientes.find((p) => p.id === pid)?.clinica;
+
+// Pedidos da clínica de origem escolhida; os que esperam vêm primeiro (o servidor já ordena).
+const pedidosDaOrigem = () => pedidos.filter((pe) => !origem || clinicaDoPaciente(pe.paciente) === origem);
+const aguardando = () => pedidosDaOrigem().filter((pe) => pe.situacao === "aguardando").length;
+
+function itemPedido(pe) {
+  const atendido = pe.situacao === "atendido";
+  const li = novo("li", undefined, `item pedido${atendido ? " atendido" : ""}`);
+  li.dataset.pedido = pe.id;
+  li.tabIndex = -1;
+
+  const quem = novo("div", undefined, "quem");
+  quem.append(novo("span", `Paciente ${pe.paciente}`, "codigo"),
+    atendido ? novo("span", "✓ Atendido", "etiqueta ok") : novo("span", "Aguardando", "etiqueta atraso"));
+  if (pe.antigo) quem.append(novo("span", "Plano anterior", "etiqueta ok"));
+
+  // O que pediu, quem pediu, quando, e a sessão a que o pedido se refere
+  const chegada = r?.porId[pe.clinica];
+  const deQuem = pe.origem === "paciente"
+    ? "Pedido pelo paciente, nas Dúvidas"
+    : `Pedido pela clínica ${chegada?.nome ?? pe.clinica}${chegada ? `, em ${chegada.cidade}` : ""}`;
+  // A sessão do plano da tela (pode ter mudado depois do pedido); sem ela, a do pedido.
+  const naTela = r?.afetados.some((x) => x.id === pe.paciente) && detalhar(r, r.afetados.find((x) => x.id === pe.paciente));
+  const vaga = naTela ? naTela.v && { clinica: naTela.c, hora: naTela.v.hora } : pe.hora !== null && { clinica: chegada, hora: pe.hora };
+  const sessao = !vaga ? "Paciente sem vaga no plano"
+    : `Sessão: ${vaga.clinica ? `${vaga.clinica.cidade}, ` : ""}${quando(vaga.hora, rel)}${vaga.clinica ? ` (clínica ${vaga.clinica.nome})` : ""}`;
+  const caminho = novo("div", undefined, "caminho");
+  caminho.append(
+    novo("strong", NOME_DO_PEDIDO[pe.motivo] ?? pe.motivo),
+    novo("span", `${deQuem} · ${horario(pe.criado_em)}`, "sub"),
+    novo("span", sessao, "sub"),
+  );
+
+  const botoes = novo("div", undefined, "botoes");
+  const p = r?.afetados.find((x) => x.id === pe.paciente);
+  if (p && pe.motivo === "transporte") {
+    // Incluir transporte: o plano é refeito contando o transporte; depois a coordenação aprova de novo.
+    const incluido = r.transporteIncluido.has(p.id);
+    if (incluido) {
+      quem.append(novo("span", "Transporte incluído", "etiqueta prioridade"));
+      const tirar = botao("Tirar transporte", "botao", () => mudarTransporte(pe, p, false));
+      tirar.setAttribute("aria-label", `Tirar o transporte do paciente ${p.id}`);
+      botoes.append(tirar);
+    } else if (!p.transporte) {
+      const incluir = botao("Incluir transporte", "botao", () => mudarTransporte(pe, p, true));
+      incluir.setAttribute("aria-label", `Incluir transporte para o paciente ${p.id}`);
+      botoes.append(incluir);
+    } else {
+      caminho.append(novo("span", "Já tem transporte no plano.", "sub"));
+    }
+  }
+  if (p) {
+    const trocar = botao("Trocar", "botao", () => abrirTroca(p));
+    trocar.setAttribute("aria-label", `Trocar a vaga do paciente ${p.id}`);
+    botoes.append(trocar);
+  }
+  if (!atendido) {
+    const feito = botao("Atendido", "botao principal", () => atender(pe, feito));
+    feito.setAttribute("aria-label", `Marcar o pedido do paciente ${pe.paciente} como atendido`);
+    botoes.append(feito);
+  }
+  li.append(quem, caminho, botoes);
+
+  if (avisoPedido?.id === pe.id) {
+    const caixa = novo("div", undefined, "aviso-troca");
+    caixa.setAttribute("role", "status");
+    caixa.append(novo("span", avisoPedido.texto));
+    if (avisoPedido.desfazer) caixa.append(botao("Desfazer", "botao", avisoPedido.desfazer));
+    li.append(caixa);
+  }
+  return li;
+}
+
+// Inclui ou tira o transporte do paciente e refaz o plano. A mensagem fica dentro do pedido.
+function mudarTransporte(pe, p, incluir, comDesfazer = true) {
+  const antes = atrasadosAgora();
+  const lista = new Set(cenario.transporte);
+  if (incluir) lista.add(p.id); else lista.delete(p.id);
+  cenario = { ...cenario, transporte: [...lista].sort() };
+  salvarCenario(cenario);
+  r = calcularTela(rede, cenario, rel, aprovado);
+
+  const d = detalhar(r, r.afetados.find((x) => x.id === p.id));
+  let texto = !incluir ? `Transporte tirado do paciente ${p.id}.`
+    : d.v ? `Transporte incluído: o paciente ${p.id} sai de casa às ${horaMinuto(d.saida)} para ${onde(d.v)}.`
+    : `Transporte incluído, mas o paciente ${p.id} ficou sem vaga. Use Trocar.`;
+  const depois = atrasadosAgora();
+  texto += ` Atrasados no plano: ${antes === depois ? `continuam ${depois}` : `${antes} → ${depois}`}.`;
+  if (!mesmoPlano(r, cenario, aprovado)) texto += " Aprove o plano de novo na tela Rede para avisar o paciente.";
+  avisoPedido = { id: pe.id, texto, desfazer: comDesfazer ? () => mudarTransporte(pe, p, !incluir, false) : null };
+  desenhar();
+  document.querySelector(`[data-pedido="${pe.id}"]`)?.focus({ preventScroll: true });
+}
+
+async function atender(pe, b) {
+  b.disabled = true;
+  b.textContent = "Salvando…";
+  const resposta = await marcarAtendido(pe.id);
+  if (resposta.erro) {
+    avisoPedido = { id: pe.id, texto: `✕ ${resposta.erro}` };
+  } else {
+    pe.situacao = "atendido";
+    avisoPedido = { id: pe.id, texto: `✓ Pedido do paciente ${pe.paciente} marcado como atendido.` };
+  }
+  desenhar();
+  document.querySelector(`[data-pedido="${pe.id}"]`)?.focus({ preventScroll: true });
+}
+
+async function carregarPedidos() {
+  const resposta = await pedidosDeAjuda();
+  pedidos = resposta.pedidos ?? [];
+  erroPedidos = resposta.erro ?? "";
+}
+
 function desenharOrigens() {
   const varias = cenario.paradas.length > 1;
   $("origens").hidden = !varias;
@@ -182,20 +313,24 @@ function desenhar() {
 
   desenharOrigens();
   const todos = daOrigem();
-  const nomes = { todos: "Todos", atrasados: "Atrasados", transporte: "Com transporte" };
+  const nomes = { todos: "Todos", atrasados: "Atrasados", transporte: "Com transporte", pedidos: "Pedidos de ajuda" };
   for (const b of document.querySelectorAll("[data-aba]")) {
-    b.textContent = `${nomes[b.dataset.aba]} (${todos.filter(FILTROS[b.dataset.aba]).length})`;
+    const n = b.dataset.aba === "pedidos" ? aguardando() : todos.filter(FILTROS[b.dataset.aba]).length;
+    b.textContent = `${nomes[b.dataset.aba]} (${n})`;
     b.setAttribute("aria-pressed", String(b.dataset.aba === aba));
   }
 
-  const lista = todos.filter(FILTROS[aba]);
+  const ehPedidos = aba === "pedidos";
+  const lista = ehPedidos ? pedidosDaOrigem() : todos.filter(FILTROS[aba]);
+  $("pedidos-aviso").hidden = !ehPedidos || (Boolean(lista.length) && !erroPedidos);
+  $("pedidos-aviso").textContent = erroPedidos || "Nenhum pedido de ajuda.";
   const paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
   pagina = Math.min(pagina, paginas - 1);
   const inicio = pagina * POR_PAGINA;
   const mostrados = lista.slice(inicio, inicio + POR_PAGINA);
 
-  $("lista").replaceChildren(...mostrados.map(item));
-  $("contagem").textContent = lista.length ? `${inicio + 1} a ${inicio + mostrados.length} de ${lista.length}` : "Nenhum paciente nesta aba";
+  $("lista").replaceChildren(...mostrados.map(ehPedidos ? itemPedido : item));
+  $("contagem").textContent = lista.length ? `${inicio + 1} a ${inicio + mostrados.length} de ${lista.length}` : ehPedidos ? "" : "Nenhum paciente nesta aba";
   $("anterior").disabled = pagina === 0;
   $("seguinte").disabled = pagina >= paginas - 1;
 }
@@ -310,12 +445,16 @@ async function iniciar() {
     return;
   }
   for (const b of document.querySelectorAll("[data-aba]")) {
-    b.addEventListener("click", () => { aba = b.dataset.aba; pagina = 0; aviso = null; desenhar(); });
+    b.addEventListener("click", async () => {
+      aba = b.dataset.aba; pagina = 0; aviso = null; avisoPedido = null;
+      if (aba === "pedidos") await carregarPedidos(); // traz os pedidos novos
+      desenhar();
+    });
   }
-  $("anterior").addEventListener("click", () => { pagina--; aviso = null; desenhar(); });
-  $("seguinte").addEventListener("click", () => { pagina++; aviso = null; desenhar(); });
+  $("anterior").addEventListener("click", () => { pagina--; aviso = null; avisoPedido = null; desenhar(); });
+  $("seguinte").addEventListener("click", () => { pagina++; aviso = null; avisoPedido = null; desenhar(); });
   $("troca").addEventListener("close", fecharTroca);
-  aprovado = await planoAprovado();
+  [aprovado] = await Promise.all([planoAprovado(), carregarPedidos()]);
   r = calcularTela(rede, cenario, rel, aprovado);
   desenhar();
 }

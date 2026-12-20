@@ -128,6 +128,20 @@ foreach ($sessoes as $pid => $s) {
     $livres[$chave]--;
 }
 
+// Transporte incluído pela coordenação: só para pacientes afetados que ainda não tinham.
+$transporte = $d['transporte'] ?? [];
+if (!is_array($transporte) || !array_is_list($transporte)
+    || count($transporte) !== count(array_unique($transporte, SORT_REGULAR))) {
+    recusar('Lista de transporte inválida.');
+}
+$jaTem = array_column(array_filter($rede['pacientes'], fn ($p) => $p['transporte']), 'id');
+foreach ($transporte as $pid) {
+    if (!is_string($pid) || !in_array($pid, $esperados, true) || in_array($pid, $jaTem, true)) {
+        recusar('Transporte incluído para paciente que não está no plano ou que já tem transporte. Recarregue a página.');
+    }
+}
+sort($transporte);
+
 $atrasados = $d['atrasados'] ?? null;
 if (!is_int($atrasados) || $atrasados < $semVaga || $atrasados > count($esperados)) {
     recusar('Número de atrasados inválido.');
@@ -137,9 +151,10 @@ if (!is_int($atrasados) || $atrasados < $semVaga || $atrasados > count($esperado
 try {
     $db->beginTransaction(); // tudo ou nada: o plano e todas as linhas juntos
     $db->prepare(
-        'INSERT INTO planos (simulacao, paradas, agora, duracao, base, inicio, fim, motivo, motivo_texto, afetados, atrasados, turno_extra)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-    )->execute([$sim, implode(',', $paradas), $inicio, $duracao, $rel['base'], $de, $ate, $motivo, $motivoTexto, count($esperados), $atrasados, $turnoExtra]);
+        'INSERT INTO planos (simulacao, paradas, agora, duracao, base, inicio, fim, motivo, motivo_texto, afetados, atrasados, turno_extra, transporte)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    )->execute([$sim, implode(',', $paradas), $inicio, $duracao, $rel['base'], $de, $ate, $motivo, $motivoTexto, count($esperados), $atrasados, $turnoExtra,
+                $transporte === [] ? null : implode(',', $transporte)]);
     $plano = (int) $db->lastInsertId();
 
     $linha = $db->prepare('INSERT INTO sessoes_novas (codigo, plano, paciente, clinica, hora) VALUES (?, ?, ?, ?, ?)');

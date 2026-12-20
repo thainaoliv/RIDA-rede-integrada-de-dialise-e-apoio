@@ -74,6 +74,10 @@ Decisão de 19/12/2026: não há site público. O endereço principal abre o sis
 - Primeiro os que já passaram do prazo, depois prioridade, depois por horário. Mostrar 10 por página. Abas: Todos, Atrasados, Com transporte e Pedidos de ajuda.
 - A coordenação pode trocar a vaga por outra que sirva. Os números são recalculados.
 - "Pedidos de ajuda" abre a lista de pedidos, com a origem e o botão "Atendido": vindos do paciente (chatbot), "Não veio" e "Pedido de troca" vindos da clínica que recebe. A coordenação resolve trocando a vaga.
+  - Cada pedido mostra o paciente, o motivo, quem pediu (o paciente, nas Dúvidas, ou a clínica que recebe), quando e a sessão. Os que esperam vêm primeiro, do mais novo ao mais antigo; o número da aba conta só os que esperam.
+  - "Trocar" abre a mesma troca de vaga da lista de pacientes; "Atendido" tira o pedido da espera. A lista é lida de novo a cada vez que a aba é aberta.
+  - Pedido de transporte (decisão de 20/12/2026): "Incluir transporte" faz o paciente contar como quem precisa de transporte (60 minutos de preparo, viagem pesando mais e hora de saída) e refaz o plano; "Tirar transporte" e "Desfazer" voltam atrás. O plano precisa ser aprovado de novo na Rede; aí a página do paciente e o chatbot mostram a hora em que o transporte sai. O cadastro do paciente não muda: vale só para este plano.
+  - Pedido de um plano que já foi substituído aparece com a marca "Plano anterior". Cada coordenação só vê e marca os pedidos da própria simulação.
 - "Ver como paciente" abre, em outra aba, a mensagem simulada com o link daquele paciente. Só aparece quando o plano da tela é o aprovado, porque o código do link é sorteado na aprovação.
 
 ### 4.4 Avisos (`sistema-4-avisos`): só coordenação
@@ -155,7 +159,7 @@ Arquivos em `site/api/`. Resposta sempre em JSON. Cada visitante tem uma simula�
 - **Login:** `password_verify` para conferir a senha e `session_regenerate_id(true)` ao entrar. Cookie com `HttpOnly`, `Secure` e `SameSite=Lax`.
 - **Permissão:** cada arquivo confere o perfil no servidor. Esconder o botão na tela não basta. A clínica vem da sessão, nunca do que o navegador envia.
 - Depois de 5 erros seguidos, espera de 1 minuto. Os erros ficam na tabela `tentativas` (`banco/4-tentativas.sql`).
-- Banco (etapa 5, `banco/5-motivos-e-pedidos.sql`): coluna `ordem` em `clinicas` (mesma ordem de `rede.json`, para o cálculo dar o mesmo resultado); coluna `motivo` em `planos` e `paradas_informadas` (e `motivo_texto`, em `banco/6-motivo-outro.sql`); em `planos`, também `afetados`, `atrasados` e `turno_extra`; em `pedidos`, a origem (paciente ou clínica) e os motivos novos "não veio" e "troca". O servidor confere que a clínica só marca "não veio" ou pede troca para paciente que vai chegar nela.
+- Banco (etapa 5, `banco/5-motivos-e-pedidos.sql`): coluna `ordem` em `clinicas` (mesma ordem de `rede.json`, para o cálculo dar o mesmo resultado); coluna `motivo` em `planos` e `paradas_informadas` (e `motivo_texto`, em `banco/6-motivo-outro.sql`); em `planos`, também `afetados`, `atrasados` e `turno_extra`; em `pedidos`, a origem (paciente ou clínica) e os motivos novos "não veio" e "troca". Em `banco/8-transporte-no-plano.sql`, a coluna `transporte` em `planos`: os pacientes a quem a coordenação incluiu transporte. O servidor confere que a clínica só marca "não veio" ou pede troca para paciente que vai chegar nela.
 - Banco (`banco/7-datas-da-parada.sql`): colunas `inicio` e `fim` (datas da parada) em `planos` e `paradas_informadas`; em `planos`, também `base` (a segunda-feira de onde as horas do plano são contadas). Ao mostrar um plano de outra semana, o servidor passa as horas para a base de hoje.
 - Ao salvar o plano, o servidor confere se a vaga existe, se não foi usada duas vezes e se a clínica não está parada.
 - Se o banco falhar, "Usar esta conta" abre o modo demonstração com `site/dados/rede.json` e avisa: "Modo sem banco: nada será salvo."
