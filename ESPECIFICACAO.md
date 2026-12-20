@@ -40,7 +40,7 @@ Uma vaga só serve se:
 
 **Por que o item 3 existe.** Na primeira versão, o cálculo abandonava quem já tinha faltado, porque essa pessoa já contava como atrasada. Um paciente chegava a 211 horas de espera. A regra nova aumenta um pouco o total de atrasados, mas ninguém é deixado para o fim. Contar isso no README.
 
-Horas contadas a partir da segunda-feira, 0h, da semana anterior. "Agora" é sempre quinta, 10h (250). Função para a tela: 256 vira "quinta, 16h".
+Horas contadas a partir da segunda-feira, 0h, da semana anterior. Desde 20/12/2026, "agora" é a data e a hora de verdade (horário de Brasília), arredondada para a hora cheia de cima; a semana de pacientes de exemplo se repete toda semana. Nos testes, "agora" fica fixo em quinta, 10h (250). Função para a tela: 256 vira "quinta, 16h"; com o relógio, "quinta, 24/12, 16h". O relógio fica em `site/js/tempo.js` e, igual, em `site/api/dados.php`.
 
 ## 4. Telas
 
@@ -60,14 +60,14 @@ Decisão de 19/12/2026: não há site público. O endereço principal abre o sis
 - Decisão de 19/12/2026: as páginas Exemplo e Análise geral saíram. O SIRA é ferramenta de trabalho. `desafio.json` fica só para os testes do cálculo e `resultados.json` para o README.
 
 ### 4.2 Rede (`sistema-2-rede`): só coordenação
-- Começa com tudo funcionando. A pessoa toca em uma ou mais clínicas do mapa para parar, ou escolhe na lista, e define "só hoje" ou "3 dias".
+- Começa com tudo funcionando. A pessoa toca em uma ou mais clínicas do mapa para parar, ou escolhe na lista, e escolhe no calendário o período: **De** e **Até**, com o atalho "Só hoje". A parada começa de hoje até daqui a 3 dias e dura no máximo 3 dias (o cálculo só remaneja a próxima sessão de cada paciente). Se começa hoje, conta a partir de agora; se começa outro dia, a partir das 0h desse dia, e até lá tudo funciona normal. Sem campo de hora: a diálise é por turno (6h, 11h e 16h). O servidor confere as datas de novo.
 - Usa o mapa real de `site/js/mapa.js`. Se as ruas não carregarem, cidades e números continuam aparecendo.
 - Não pode haver `Referrer-Policy: no-referrer` no site: o OpenStreetMap recusa as imagens.
 - Mostra o plano: linhas até as clínicas que recebem, quantos vão para cada uma, quantos ficam no prazo e quantos atrasam. Quem ficar sem vaga aparece em vermelho, com destaque.
 - Turno extra: usa `turnosExtras`. Só aparece se melhorar o plano.
-- Ao parar uma clínica, a coordenação escolhe o motivo em uma lista: falta de água, falta de energia, máquina com defeito, chuva ou estrada, obra ou outro. Lista, sem texto livre, para ninguém escrever dado de paciente. (Etapa 5.)
+- Ao parar uma clínica, a coordenação escolhe o motivo em uma lista: falta de água, falta de energia, máquina com defeito, chuva ou estrada, obra ou outro. Decisão de 20/12/2026: "Outro" abre um campo de texto curto (até 120 letras), com o aviso "Não escreva nome, CPF, endereço ou sintoma de paciente." A equipe é orientada antes de usar o sistema. (Etapa 5.)
 - "Aprovar plano" salva no banco, com o motivo, e libera os avisos. "Recomeçar" volta ao início.
-- Cenário de exemplo: Santos parada por 3 dias, com 59 pacientes.
+- Cenário de exemplo: Santos parada por 3 dias a partir de hoje. Na quinta, 10h, são 59 pacientes (conferido nos testes); em outro dia e hora, o número muda.
 
 ### 4.3 Pacientes (`sistema-3-pacientes`): só coordenação
 - Uma linha por paciente: código, marca (prioridade ou já passou do prazo), semana, cidade, distância, viagem, horário e saída do transporte.
@@ -116,7 +116,7 @@ Decisão de 19/12/2026: não há site público. O endereço principal abre o sis
   - **"Não veio"**: depois do horário da sessão, a clínica marca o paciente. Vira pedido para a coordenação trocar a vaga.
   - **"Pedir troca"**: a clínica escolhe o motivo em uma lista (vaga não serve mais, transporte, horário, outro) e o pedido vai para a coordenação. A clínica não troca sozinha.
 - **Vagas que podemos oferecer:** a unidade muda a quantidade e salva. O próximo plano usa o número novo. Se já houver plano aprovado, as vagas usadas não podem ser retiradas.
-- **Informar parada:** escolhe "só hoje" ou "3 dias" e o motivo (falta de água, falta de energia, máquina com defeito, chuva ou estrada, obra ou outro) e confirma. Vira aviso para a coordenação, com o motivo.
+- **Informar parada:** escolhe o período no mesmo calendário da Rede (De, Até e "Só hoje") e o motivo (falta de água, falta de energia, máquina com defeito, chuva ou estrada, obra ou outro, com o mesmo campo de texto da Rede) e confirma. Vira aviso para a coordenação, com o motivo.
 
 ### 4.9 Quem pode o quê
 
@@ -141,8 +141,10 @@ Arquivos em `site/api/`. Resposta sempre em JSON. Cada visitante tem uma simula�
 | `sair.php` | Fecha a sessão da conta |
 | `eu.php` | Diz quem está logado; as telas perguntam aqui antes de abrir |
 | `unidade.php` | Mostra chegadas e vagas da clínica da sessão, salva vagas e parada (com motivo), marca "não veio" e pede troca |
-| `rede.php` | Devolve clínicas, pacientes e vagas do banco |
-| `plano.php` | Salva o plano aprovado e devolve os códigos dos links |
+| `rede.php` | Devolve clínicas, pacientes e vagas do banco, no formato de `rede.json` |
+| `simulacao.php` | Dá a cada visitante uma simulação própria (código sorteado em cookie) |
+| `dados.php` | Lê a rede do banco e confere a parada, numa cópia em PHP de parte de `montarParada` (testada contra o JavaScript em `tests/php.test.js`) |
+| `plano.php` | Salva o plano aprovado (com motivo) e devolve os códigos dos links; também devolve o último aprovado. Um plano novo passa a valer no lugar do anterior; os antigos ficam para o histórico |
 | `sessao.php` | Mostra uma sessão pelo código e salva a resposta |
 | `pedidos.php` | Cria, lista e marca pedidos |
 | `historico.php` | Lista as paradas aprovadas e informadas, só para a coordenação |
@@ -151,7 +153,8 @@ Arquivos em `site/api/`. Resposta sempre em JSON. Cada visitante tem uma simula�
 - **Login:** `password_verify` para conferir a senha e `session_regenerate_id(true)` ao entrar. Cookie com `HttpOnly`, `Secure` e `SameSite=Lax`.
 - **Permissão:** cada arquivo confere o perfil no servidor. Esconder o botão na tela não basta. A clínica vem da sessão, nunca do que o navegador envia.
 - Depois de 5 erros seguidos, espera de 1 minuto. Os erros ficam na tabela `tentativas` (`banco/4-tentativas.sql`).
-- Banco (etapa 5): coluna `motivo` em `planos` e `paradas_informadas`; em `pedidos`, a origem (paciente ou clínica) e os motivos novos "não veio" e "troca". O servidor confere que a clínica só marca "não veio" ou pede troca para paciente que vai chegar nela.
+- Banco (etapa 5, `banco/5-motivos-e-pedidos.sql`): coluna `ordem` em `clinicas` (mesma ordem de `rede.json`, para o cálculo dar o mesmo resultado); coluna `motivo` em `planos` e `paradas_informadas` (e `motivo_texto`, em `banco/6-motivo-outro.sql`); em `planos`, também `afetados`, `atrasados` e `turno_extra`; em `pedidos`, a origem (paciente ou clínica) e os motivos novos "não veio" e "troca". O servidor confere que a clínica só marca "não veio" ou pede troca para paciente que vai chegar nela.
+- Banco (`banco/7-datas-da-parada.sql`): colunas `inicio` e `fim` (datas da parada) em `planos` e `paradas_informadas`; em `planos`, também `base` (a segunda-feira de onde as horas do plano são contadas). Ao mostrar um plano de outra semana, o servidor passa as horas para a base de hoje.
 - Ao salvar o plano, o servidor confere se a vaga existe, se não foi usada duas vezes e se a clínica não está parada.
 - Se o banco falhar, "Usar esta conta" abre o modo demonstração com `site/dados/rede.json` e avisa: "Modo sem banco: nada será salvo."
 - `rede.json` é público de propósito, porque tudo nele é inventado. Em um sistema real esse arquivo não existiria. Dizer isso no README.

@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { resumo, diasDoGrupo } from "../site/js/unidades.js";
 import { calcular, vazio } from "../site/js/cenario.js";
+import { relogio } from "../site/js/tempo.js";
+
+const REL = relogio(new Date(2026, 11, 17, 10)); // quinta, 10h: o "agora" da especificação
 
 const rede = JSON.parse(fs.readFileSync(new URL("../site/dados/rede.json", import.meta.url), "utf8"));
 
@@ -20,8 +23,8 @@ test("as 9 clínicas somam todos os pacientes da rede", () => {
 });
 
 test("com Santos parada, a coluna situação mostra parada e quem recebe", () => {
-  const cenario = { ...vazio(), paradas: ["ipe"] };
-  const r = calcular(rede, cenario);
+  const cenario = { ...vazio(REL), paradas: ["ipe"] };
+  const r = calcular(rede, cenario, REL);
   const linhas = resumo(rede, r, cenario.paradas);
   assert.ok(linhas.find((u) => u.c.id === "ipe").parada);
   assert.equal(linhas.reduce((t, u) => t + u.recebe, 0), 59 - r.medida.semVaga);

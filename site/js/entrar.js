@@ -37,7 +37,7 @@ async function entrar(usuario, senha, demonstracao) {
   // O banco não respondeu: as contas de demonstração entram no modo sem banco.
   if (demonstracao) {
     guardarUsuario(usuario);
-    sessionStorage.setItem(SEM_BANCO, JSON.stringify({ ...DEMONSTRACAO[usuario], motivo: dados?.motivo ?? "O servidor não respondeu." }));
+    sessionStorage.setItem(SEM_BANCO, JSON.stringify({ ...DEMONSTRACAO[usuario], motivo: dados?.motivo ?? (resposta ? `o servidor respondeu com erro ${resposta.status} em api/entrar.php.` : "o servidor não respondeu.") }));
     location.replace(inicioDa(DEMONSTRACAO[usuario].perfil));
     return;
   }

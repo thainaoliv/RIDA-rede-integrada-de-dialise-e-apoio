@@ -19,7 +19,7 @@ Feita assim em 19/12/2026. Depois, no mesmo dia, o site público (Exemplo e Aná
 ## Etapa 2: rede e pacientes
 > Etapa 2: crie o menu lateral do sistema e faça as telas Rede e Pacientes (4.2 e 4.3), ainda sem banco, lendo site/dados/rede.json e usando o mapa pronto de site/js/mapa.js. Deixe login, aprovar e pedidos de ajuda para as etapas 4 e 5. Espere meu ok.
 
-**Pronta quando:** Santos parada por 3 dias mostra 59 pacientes, 54 no prazo e 5 atrasados.
+**Pronta quando:** Santos parada por 3 dias mostra 59 pacientes, 54 no prazo e 5 atrasados. (Com o calendário de 20/12/2026, isso vale na quinta, 10h, e é conferido nos testes.)
 
 ## Etapa 3: unidades
 > Etapa 3: faça a tela Unidades (4.5), só da coordenação, lendo site/dados/rede.json: os números de cada clínica e, ao tocar, a agenda da semana e os pacientes dela. Coloque Unidades no menu lateral. Espere meu ok.

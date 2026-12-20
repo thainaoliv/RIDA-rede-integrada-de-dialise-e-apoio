@@ -1,12 +1,16 @@
 // Tela Pacientes (ESPECIFICACAO 4.3): de onde cada paciente vem, para onde vai e a opção de trocar a vaga.
-import { lerCenario, salvarCenario, calcular, detalhar, opcoesDeTroca, sessoes } from "./cenario.js";
-import { quando, horaMinuto, semana } from "./tela.js";
+import { lerCenario, salvarCenario, calcular, detalhar, opcoesDeTroca, sessoes, quandoPara } from "./cenario.js";
+import { quando, horaMinuto, semana, horario } from "./tela.js";
+import { relogio } from "./tempo.js";
+import { carregarRede, semBanco, planoAprovado, mesmoPlano } from "./dados.js";
 
 const $ = (id) => document.getElementById(id);
 const POR_PAGINA = 10;
 
 let rede;
-let cenario = lerCenario();
+const rel = relogio(); // a página usa o relógio de quando foi aberta
+let cenario = lerCenario(rel);
+let aprovado = null; // último plano aprovado, vindo do servidor
 let r; // plano calculado
 let aba = "todos";
 let origem = null; // clínica de origem escolhida (só quando há mais de uma parada)
@@ -48,14 +52,14 @@ const FILTROS = {
 // Pacientes da origem escolhida, já em ordem.
 const daOrigem = () => ordenar(r.afetados.filter((p) => !origem || p.clinica === origem).map((p) => detalhar(r, p)));
 
-// "A clínica Ipê, em Santos, parou por 3 dias. Os 59 pacientes dela vão para 7 clínicas."
+// "A clínica Ipê, em Santos, fica parada de 21/12 a 23/12. Os 59 pacientes dela vão para 7 clínicas."
 function frase() {
   const paradas = rede.clinicas.filter((c) => cenario.paradas.includes(c.id));
   const varias = paradas.length > 1;
-  const tempo = cenario.duracao === "hoje" ? "só hoje" : "por 3 dias";
+  const tempo = quandoPara(cenario, rel);
   const quem = varias
-    ? `As clínicas ${paradas.map((c) => `${c.nome} (${c.cidade})`).join(", ").replace(/, ([^,]*)$/, " e $1")} pararam ${tempo}.`
-    : `A clínica ${paradas[0].nome}, em ${paradas[0].cidade}, parou ${tempo}.`;
+    ? `As clínicas ${paradas.map((c) => `${c.nome} (${c.cidade})`).join(", ").replace(/, ([^,]*)$/, " e $1")} ficam paradas ${tempo}.`
+    : `A clínica ${paradas[0].nome}, em ${paradas[0].cidade}, fica parada ${tempo}.`;
   const m = r.medida;
   const destinos = Object.keys(r.recebem).length;
   let para = `Os ${m.afetados} pacientes ${varias ? "delas" : "dela"} vão para ${plural(destinos, "clínica", "clínicas")}.`;
@@ -85,7 +89,7 @@ function item(d) {
   const para = novo("div", undefined, "para");
   para.append(novo("span", "Para", "rotulo"));
   if (v) {
-    para.append(novo("strong", `${c.cidade}, ${quando(v.hora)}`), novo("span", `Clínica ${c.nome}`, "sub"));
+    para.append(novo("strong", `${c.cidade}, ${quando(v.hora, rel)}`), novo("span", `Clínica ${c.nome}`, "sub"));
     if (d.trocada) para.append(novo("span", "Trocada pela equipe", "etiqueta prioridade"));
   } else {
     para.append(novo("strong", "Nenhuma vaga serve", "vermelho"), novo("span", "A equipe precisa resolver este caso", "sub"));
@@ -100,7 +104,7 @@ function item(d) {
   caminho.append(dePara, novo("p", viagem, "viagem"));
 
   const sem = novo("div", undefined, "semana");
-  sem.append(semana(sessoes(p, v)));
+  sem.append(semana(sessoes(r, p, v)));
 
   const botoes = novo("div", undefined, "botoes");
   const trocar = botao("Trocar", "botao", () => abrirTroca(p));
@@ -141,9 +145,18 @@ function desenharOrigens() {
   }
 }
 
+// Aviso no topo: o plano da tela já foi aprovado?
+function desenharSituacao() {
+  $("situacao-plano").textContent = !r ? ""
+    : semBanco() ? "Modo sem banco: o plano não pode ser aprovado."
+    : mesmoPlano(r, cenario, aprovado) ? `✓ Plano aprovado em ${horario(aprovado.aprovado_em)}.`
+    : "Plano ainda não aprovado. Aprove na tela Rede.";
+}
+
 function desenhar() {
   $("vazio").hidden = Boolean(r);
   $("conteudo").hidden = !r;
+  desenharSituacao();
   if (!r) return;
 
   const m = r.medida;
@@ -183,7 +196,7 @@ function mudarTrocas(pid, trocas, texto) {
   const trocasAntes = cenario.trocas;
   cenario = { ...cenario, trocas };
   salvarCenario(cenario);
-  r = calcular(rede, cenario);
+  r = calcular(rede, cenario, rel);
 
   let lista = daOrigem().filter(FILTROS[aba]);
   if (!lista.some((d) => d.p.id === pid)) {
@@ -200,11 +213,11 @@ function mudarTrocas(pid, trocas, texto) {
   bloco?.focus({ preventScroll: true });
 }
 
-const onde = (v) => `${r.porId[v.clinica].cidade}, ${quando(v.hora)}`;
+const onde = (v) => `${r.porId[v.clinica].cidade}, ${quando(v.hora, rel)}`;
 
 function voltarAoSistema(p) {
   const { [p.id]: _, ...resto } = cenario.trocas;
-  const semTroca = calcular(rede, { ...cenario, trocas: resto });
+  const semTroca = calcular(rede, { ...cenario, trocas: resto }, rel);
   const v = semTroca.vagaPorId[semTroca.plano[p.id]];
   mudarTrocas(p.id, resto, `Paciente ${p.id} voltou à vaga do sistema${v ? `: ${onde(v)}` : ""}.`);
 }
@@ -278,10 +291,9 @@ function fecharTroca() {
 
 async function iniciar() {
   try {
-    const resposta = await fetch("dados/rede.json");
-    if (!resposta.ok) throw new Error(resposta.status);
-    rede = await resposta.json();
-  } catch {
+    rede = await carregarRede();
+  } catch (e) {
+    if (e.message) $("erro").textContent = `Não foi possível carregar a rede. Motivo: ${e.message}`;
     $("erro").hidden = false;
     return;
   }
@@ -291,7 +303,8 @@ async function iniciar() {
   $("anterior").addEventListener("click", () => { pagina--; aviso = null; desenhar(); });
   $("seguinte").addEventListener("click", () => { pagina++; aviso = null; desenhar(); });
   $("troca").addEventListener("close", fecharTroca);
-  r = calcular(rede, cenario);
+  r = calcular(rede, cenario, rel);
+  aprovado = await planoAprovado();
   desenhar();
 }
 

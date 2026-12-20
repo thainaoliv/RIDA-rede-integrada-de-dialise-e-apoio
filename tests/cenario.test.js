@@ -1,10 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { calcular, detalhar, opcoesDeTroca, sessoes, descrever, vazio } from "../site/js/cenario.js";
+import { calcular as calcularAgora, detalhar, opcoesDeTroca, sessoes, descrever as descreverAgora, vazio as vazioAgora } from "../site/js/cenario.js";
+import { relogio } from "../site/js/tempo.js";
 
 const rede = JSON.parse(fs.readFileSync(new URL("../site/dados/rede.json", import.meta.url), "utf8"));
+// Relógio fixo: quinta-feira, 17/12/2026, 10h. É o "agora" da especificação (hora 250 do cálculo).
+const REL = relogio(new Date(2026, 11, 17, 10));
+const calcular = (rede, cenario) => calcularAgora(rede, cenario, REL);
+const descrever = (rede, cenario) => descreverAgora(rede, cenario, REL);
+const vazio = () => vazioAgora(REL);
 const santos = (mais = {}) => ({ ...vazio(), paradas: ["ipe"], ...mais });
+const soHoje = { de: "2026-12-17", ate: "2026-12-17" };
 
 test("Santos parada por 3 dias: 59 pacientes, 54 no prazo e 5 atrasados", () => {
   const { medida } = calcular(rede, santos());
@@ -26,7 +33,7 @@ test("Santos e Cubatão por 3 dias: turno extra no Guarujá derruba os atrasados
 
 test("sem melhora, o turno extra não é oferecido", () => {
   assert.equal(calcular(rede, santos()).extra, null);
-  assert.equal(calcular(rede, santos({ duracao: "hoje" })).extra, null);
+  assert.equal(calcular(rede, santos(soHoje)).extra, null);
 });
 
 test("Peruíbe faz parte da rede", () => {
@@ -66,12 +73,52 @@ test("troca para vaga já ocupada é ignorada", () => {
 test("semana do paciente: quem faltou aparece com falta", () => {
   const r = calcular(rede, santos());
   const p = r.afetados.find((x) => x.faltou);
-  assert.equal(sessoes(p, r.vagaPorId[r.plano[p.id]])[0].estado, "faltou");
+  assert.equal(sessoes(r, p, r.vagaPorId[r.plano[p.id]])[0].estado, "faltou");
 });
 
 test("descrever o cenário", () => {
-  assert.equal(descrever(rede, santos()), "Santos parada por 3 dias");
-  assert.equal(descrever(rede, santos({ paradas: ["ipe", "pitanga"], duracao: "hoje" })), "Santos e Cubatão paradas só hoje");
+  assert.equal(descrever(rede, santos()), "Santos parada de 17/12 a 19/12");
+  assert.equal(descrever(rede, santos({ paradas: ["ipe", "pitanga"], ...soHoje })), "Santos e Cubatão paradas hoje");
+  assert.equal(descrever(rede, santos({ de: "2026-12-18", ate: "2026-12-18" })), "Santos parada em 18/12");
+  assert.equal(descrever(rede, { paradas: ["ipe"] }), "Santos parada"); // plano antigo, sem datas
+});
+
+test("o padrão é 3 dias a partir de hoje, como antes", () => {
+  const r = calcular(rede, santos());
+  assert.equal(r.inicio, 250); // começa agora: quinta, 10h
+  assert.equal(r.inicio + r.duracao, 312); // até a meia-noite de sábado
+});
+
+test("só hoje: 22 pacientes de Santos têm sessão até a meia-noite", () => {
+  assert.equal(calcular(rede, santos(soHoje)).medida.afetados, 22);
+});
+
+test("parada que começa amanhã: hoje tudo funciona normal", () => {
+  const r = calcular(rede, santos({ de: "2026-12-18", ate: "2026-12-18" })); // só sexta
+  assert.equal(r.inicio, 264); // sexta, 0h
+  assert.ok(r.afetados.length > 0);
+  for (const p of r.afetados) {
+    assert.ok(p.perdida >= 264 && p.perdida < 288, p.id); // perde só a sessão de sexta
+    assert.equal(Math.floor(p.perdida / 24) % 7, 4);
+  }
+  // quem tem sessão quinta à tarde faz na própria clínica: a "última" é a de hoje
+  const quinta = r.afetados.filter((p) => p.ultima >= 250 && p.ultima < 264 && !p.faltou);
+  for (const p of quinta) assert.equal(sessoes(r, p, null)[0].estado, "marcada");
+  for (const v of r.vagas) assert.ok(v.hora > 264);
+});
+
+test("parada só no domingo: ninguém afetado, porque não há sessão", () => {
+  const r = calcular(rede, santos({ de: "2026-12-20", ate: "2026-12-20" }));
+  assert.equal(r.medida.afetados, 0);
+});
+
+test("datas fora do limite não calculam nada", () => {
+  assert.equal(calcular(rede, santos({ de: "2026-12-16", ate: "2026-12-17" })), null); // antes de hoje
+  assert.equal(calcular(rede, santos({ de: "2026-12-21", ate: "2026-12-21" })), null); // começa em 4 dias
+  assert.equal(calcular(rede, santos({ de: "2026-12-18", ate: "2026-12-21" })), null); // 4 dias de parada
+  assert.equal(calcular(rede, santos({ de: "2026-12-19", ate: "2026-12-18" })), null); // fim antes do início
+  assert.equal(calcular(rede, santos({ de: "2026-02-31", ate: "2026-02-31" })), null); // data que não existe
+  assert.ok(calcular(rede, santos({ de: "2026-12-20", ate: "2026-12-22" }))); // começa em 3 dias, dura 3
 });
 
 test("nada parado, nada calculado", () => {

@@ -1,12 +1,14 @@
 // Funções de tela usadas em todas as páginas.
 // Horas contadas a partir da segunda-feira, 0h, da semana anterior (igual ao calculo.js).
+import { diaMes } from "./tempo.js";
 
 const DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
 const CURTOS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
 
-// 256 vira "quinta, 16h".
-export function quando(hora) {
-  return `${DIAS[Math.floor(hora / 24) % 7]}, ${hora % 24}h`;
+// 256 vira "quinta, 16h". Com o relógio (site/js/tempo.js), vira "quinta, 24/12, 16h".
+export function quando(hora, rel) {
+  const data = rel ? `${diaMes(rel.dataDaHora(hora))}, ` : "";
+  return `${DIAS[Math.floor(hora / 24) % 7]}, ${data}${hora % 24}h`;
 }
 
 // 256 vira "quinta".
@@ -68,6 +70,14 @@ export function semana(sessoes) {
   svg.setAttribute("aria-label", `Semana: ${descricao.join("; ")}`);
   return svg;
 }
+
+// 1734700000 (segundos) → "20/12 às 14:32", no fuso do navegador
+export const horario = (s) =>
+  new Date(s * 1000).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(", ", " às ");
+
+// O momento de agora, para o topo das telas: "domingo, 20/12, 17:13"
+export const agoraPorExtenso = () =>
+  new Date().toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 // Minutos (contados como as horas) viram "15h12".
 export const horaMinuto = (minutos) => `${Math.floor(minutos / 60) % 24}h${String(minutos % 60).padStart(2, "0")}`;

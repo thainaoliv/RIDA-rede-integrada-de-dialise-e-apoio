@@ -28,6 +28,35 @@ function lerJson(): array
     return is_array($dados) ? $dados : [];
 }
 
+// Explica por que o banco falhou, para ajudar a corrigir.
+// Nunca mostra senha nem a mensagem original do banco.
+function motivoDoBanco(Throwable $e): string
+{
+    $codigo = (string) $e->getCode();
+    return match (true) {
+        $e instanceof ConfiguracaoInvalida => $e->getMessage(),
+        $e instanceof RuntimeException && !($e instanceof PDOException) => 'O arquivo sira-config.php não foi encontrado fora do public_html.',
+        $codigo === '1045' => 'O usuário ou a senha do banco no sira-config.php não conferem.',
+        $codigo === '1044', $codigo === '1049' => 'O nome do banco no sira-config.php está errado, ou o usuário não foi ligado ao banco.',
+        $codigo === '2002', $codigo === '2005' => 'O host no sira-config.php está errado (na HostGator é localhost).',
+        $codigo === '42S02' => 'Falta uma tabela no banco. Confira se todos os arquivos de banco/ foram importados.',
+        $codigo === '42S22' => 'Falta uma coluna no banco. Importe os arquivos de banco/ que ainda faltam (o mais novo é 7-datas-da-parada.sql).',
+        default => 'O banco não respondeu.',
+    };
+}
+
+// Responde que o banco falhou, com o motivo.
+function falhaDoBanco(Throwable $e): never
+{
+    responder(['erro' => 'banco', 'motivo' => motivoDoBanco($e)], 503);
+}
+
+// O site está sendo aberto com cadeado (HTTPS)?
+function usaHttps(): bool
+{
+    return ($_SERVER['HTTPS'] ?? '') !== '' && $_SERVER['HTTPS'] !== 'off';
+}
+
 // Abre a sessão: a memória do servidor que lembra quem entrou.
 // O cookie só leva um código; os dados da conta ficam no servidor.
 function iniciarSessao(): void
@@ -35,12 +64,11 @@ function iniciarSessao(): void
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
-    $https = ($_SERVER['HTTPS'] ?? '') !== '' && $_SERVER['HTTPS'] !== 'off';
     session_name('sira');
     session_set_cookie_params([
         'lifetime' => 0,          // some ao fechar o navegador
         'path' => '/',
-        'secure' => $https,       // só viaja por HTTPS (cadeado)
+        'secure' => usaHttps(),   // só viaja por HTTPS (cadeado)
         'httponly' => true,       // o JavaScript não consegue ler
         'samesite' => 'Lax',      // outro site não consegue usar
     ]);

@@ -1,5 +1,5 @@
 // Tela Unidades: números de cada clínica da rede e o detalhe de uma clínica.
-// Os números vêm de rede.json; a situação (parada ou recebe) vem do plano montado na Rede.
+// Os números vêm do banco (ou de rede.json no modo sem banco); a situação (parada ou recebe) vem do plano montado na Rede.
 import { lerCenario, calcular } from "./cenario.js";
 import { TURNOS, GRUPOS } from "./regras.js";
 
@@ -136,10 +136,11 @@ function desenhar() {
 
 async function iniciar() {
   try {
-    const resposta = await fetch("dados/rede.json");
-    if (!resposta.ok) throw new Error(resposta.status);
-    rede = await resposta.json();
-  } catch {
+    // Importado aqui dentro para os testes (sem navegador) conseguirem usar resumo().
+    const { carregarRede } = await import("./dados.js");
+    rede = await carregarRede();
+  } catch (e) {
+    if (e.message) $("erro").textContent = `Não foi possível carregar a rede. Motivo: ${e.message}`;
     $("erro").hidden = false;
     return;
   }

@@ -64,16 +64,7 @@ try {
 } catch (Throwable $e) {
     // Banco fora do ar ou sem sira-config.php. A tela oferece o modo sem banco
     // e mostra o motivo, para ajudar a corrigir. Nunca mostra senha nem a mensagem do banco.
-    $codigo = (string) $e->getCode();
-    $motivo = match (true) {
-        $e instanceof RuntimeException && !($e instanceof PDOException) => 'O arquivo sira-config.php não foi encontrado fora do public_html.',
-        $codigo === '1045' => 'O usuário ou a senha do banco no sira-config.php não conferem.',
-        $codigo === '1044', $codigo === '1049' => 'O nome do banco no sira-config.php está errado, ou o usuário não foi ligado ao banco.',
-        $codigo === '2002', $codigo === '2005' => 'O host no sira-config.php está errado (na HostGator é localhost).',
-        $codigo === '42S02' => 'Falta uma tabela no banco. Confira se os 4 arquivos de banco/ foram importados.',
-        default => 'O banco não respondeu.',
-    };
-    responder(['erro' => 'banco', 'motivo' => $motivo], 503);
+    falhaDoBanco($e);
 }
 
 // 3. Senha certa: código de sessão novo, para ninguém reaproveitar um antigo.

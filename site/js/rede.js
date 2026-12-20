@@ -1,16 +1,22 @@
 // Tela Rede (ESPECIFICACAO 4.2): a coordenação marca as clínicas paradas e vê o plano sugerido.
 import { criarMapa } from "./mapa.js";
-import { AGORA, vazio, lerCenario, salvarCenario, calcular, descrever } from "./cenario.js";
-import { quando } from "./tela.js";
+import { vazio, lerCenario, salvarCenario, calcular, descrever } from "./cenario.js";
+import { quando, horario, agoraPorExtenso } from "./tela.js";
+import { relogio, somarDias, erroNasDatas, DIAS_ATE_INICIO, DIAS_DE_PARADA } from "./tempo.js";
+import { carregarRede, semBanco, MOTIVOS, nomeDoMotivo, limparTexto, planoAprovado, aprovarPlano, sessoesDoPlano, mesmoPlano } from "./dados.js";
 
 const $ = (id) => document.getElementById(id);
 const pessoas = (n) => (n === 1 ? "1 paciente" : `${n} pacientes`);
 
 let rede;
 let mapa;
-let cenario = lerCenario();
+const rel = relogio(); // a página usa o relógio de quando foi aberta
+let cenario = lerCenario(rel);
+let r = null;          // plano calculado na tela
+let aprovado = null;   // último plano aprovado, vindo do servidor
+let enviando = false;
 
-// Toda mudança de parada ou duração desfaz o turno extra e as trocas, porque o plano muda inteiro.
+// Toda mudança de parada ou de datas desfaz o turno extra e as trocas, porque o plano muda inteiro.
 function mudar(novo) {
   cenario = { ...cenario, extra: false, trocas: {}, ...novo };
   salvarCenario(cenario);
@@ -28,18 +34,28 @@ function desenharControles() {
     b.setAttribute("aria-pressed", String(parada));
     b.firstChild.textContent = parada ? "✕ " : "";
   }
-  for (const b of document.querySelectorAll("[data-duracao]")) {
-    b.setAttribute("aria-pressed", String(b.dataset.duracao === cenario.duracao));
-  }
+  // Limites do calendário: começa de hoje até daqui a 3 dias; termina no máximo 3 dias depois.
+  $("de").min = rel.hoje;
+  $("de").max = somarDias(rel.hoje, DIAS_ATE_INICIO);
+  $("ate").min = cenario.de;
+  $("ate").max = somarDias(cenario.de, DIAS_DE_PARADA - 1);
+  $("de").value = cenario.de;
+  $("ate").value = cenario.ate;
+  $("so-hoje").setAttribute("aria-pressed", String(cenario.de === rel.hoje && cenario.ate === rel.hoje));
 }
 
 function desenharPlano(r) {
   $("nada").hidden = Boolean(r);
   $("plano").hidden = !r;
+  const erro = erroNasDatas(cenario.de, cenario.ate, rel);
+  $("nada").textContent = cenario.paradas.length && erro
+    ? erro
+    : "Nenhuma clínica parada. Toque em uma clínica no mapa ou na lista acima.";
   if (!r) return;
 
   const m = r.medida;
-  $("cenario").textContent = descrever(rede, cenario);
+  $("cenario").textContent = descrever(rede, cenario, rel) +
+    (m.afetados ? "" : ". Nenhum paciente tem sessão nesse período (domingo não há sessão).");
   $("n-afetados").textContent = m.afetados;
   $("n-prazo").textContent = m.afetados - m.atrasados;
   $("n-atrasados").textContent = m.atrasados - m.semVaga; // medir conta quem ficou sem vaga como atrasado
@@ -54,10 +70,10 @@ function desenharPlano(r) {
   $("extra").hidden = !r.extra;
   if (r.extra) {
     const c = r.porId[r.extra.clinica];
-    const hoje = Math.floor(r.extra.hora / 24) === Math.floor(AGORA / 24);
+    const hoje = Math.floor(r.extra.hora / 24) === Math.floor(rel.hora / 24);
     $("extra-titulo").textContent = `Turno extra em ${c.cidade}`;
     $("extra-texto").textContent =
-      `${r.extra.extra.length} vagas ${hoje ? `hoje, às ${r.extra.hora % 24}h` : quando(r.extra.hora)}, na clínica ${c.nome}. ` +
+      `${r.extra.extra.length} vagas ${hoje ? `hoje, às ${r.extra.hora % 24}h` : quando(r.extra.hora, rel)}, na clínica ${c.nome}. ` +
       `Atrasados caem de ${r.semExtra.atrasados} para ${r.extra.medida.atrasados}.` +
       (r.usarExtra ? " Incluído no plano." : "");
     $("extra-botao").textContent = r.usarExtra ? "Tirar do plano" : "Incluir no plano";
@@ -82,19 +98,69 @@ function desenharPlano(r) {
   }
 }
 
+// Motivo e botão "Aprovar plano". O servidor confere as vagas antes de salvar.
+function desenharAprovacao() {
+  const igual = mesmoPlano(r, cenario, aprovado);
+  $("ultimo").hidden = !aprovado || igual;
+  if (aprovado) $("ultimo").textContent = `Último plano aprovado: ${descrever(rede, aprovado, rel)}, em ${horario(aprovado.aprovado_em)}.`;
+  if (!r) return;
+
+  $("motivo").value = cenario.motivo; // a lista nunca fica desligada
+  const outro = cenario.motivo === "outro";
+  $("motivo-outro").hidden = !outro;
+  if ($("motivo-texto").value !== (cenario.motivoTexto ?? "")) $("motivo-texto").value = cenario.motivoTexto ?? "";
+  const faltaTexto = outro && limparTexto(cenario.motivoTexto).length < 3;
+  let texto = "";
+  if (semBanco()) texto = "Modo sem banco: o plano não pode ser aprovado.";
+  else if (igual) texto = `✓ Plano aprovado em ${horario(aprovado.aprovado_em)}. Motivo: ${nomeDoMotivo(aprovado.motivo, aprovado.motivo_texto)}.`;
+  else if (!cenario.motivo) texto = "Escolha o motivo para aprovar.";
+  else if (faltaTexto) texto = "Escreva o motivo para aprovar.";
+  else if (aprovado) texto = "Ao aprovar, este plano passa a valer no lugar do anterior.";
+  $("aprovacao").textContent = texto;
+  $("aprovacao").className = igual ? "apoio pequeno feito" : "apoio pequeno";
+  $("aprovar").disabled = semBanco() || igual || !cenario.motivo || faltaTexto || enviando;
+  $("aprovar").textContent = igual ? "Plano aprovado" : enviando ? "Aprovando…" : "Aprovar plano";
+}
+
+async function aprovar() {
+  if (!r || !cenario.motivo) return;
+  enviando = true;
+  desenharAprovacao();
+  const resposta = await aprovarPlano({
+    paradas: cenario.paradas,
+    de: cenario.de,
+    ate: cenario.ate,
+    base: rel.base,   // o servidor confere se o relógio dele e o deste computador combinam
+    agora: rel.hora,
+    motivo: cenario.motivo,
+    motivo_texto: cenario.motivo === "outro" ? limparTexto(cenario.motivoTexto) : null,
+    extra: r.usarExtra ? { clinica: r.extra.clinica, hora: r.extra.hora } : null,
+    sessoes: sessoesDoPlano(r),
+    atrasados: r.medida.atrasados,
+  });
+  enviando = false;
+  if (resposta.plano) aprovado = resposta.plano;
+  desenharAprovacao();
+  if (resposta.erro) {
+    $("aprovacao").textContent = `✕ ${resposta.erro}`;
+    $("aprovacao").className = "apoio pequeno falhou";
+  }
+}
+
 function desenhar() {
   desenharControles();
-  const r = calcular(rede, cenario);
+  r = calcular(rede, cenario, rel);
   mapa.mostrar({ paradas: cenario.paradas, recebem: r ? r.recebem : {} });
   desenharPlano(r);
+  desenharAprovacao();
 }
 
 async function iniciar() {
+  $("agora").textContent = `Agora: ${agoraPorExtenso()}`;
   try {
-    const resposta = await fetch("dados/rede.json");
-    if (!resposta.ok) throw new Error(resposta.status);
-    rede = await resposta.json();
-  } catch {
+    rede = await carregarRede();
+  } catch (e) {
+    if (e.message) $("erro").textContent = `Não foi possível carregar a rede. Motivo: ${e.message}`;
     $("erro").hidden = false;
     return;
   }
@@ -109,18 +175,38 @@ async function iniciar() {
     b.addEventListener("click", () => alternarClinica(c.id));
     $("clinicas").append(b);
   }
-  for (const b of document.querySelectorAll("[data-duracao]")) {
-    b.addEventListener("click", () => mudar({ duracao: b.dataset.duracao }));
-  }
-  $("exemplo").addEventListener("click", () => mudar({ ...vazio(), paradas: ["ipe"], duracao: "tres" }));
-  $("recomecar").addEventListener("click", () => mudar(vazio()));
+  // Ao mudar o início, o fim acompanha se sair do limite.
+  $("de").addEventListener("change", () => {
+    const de = $("de").value;
+    if (!de) return desenharControles(); // campo apagado: volta a mostrar a data escolhida
+    const ate = cenario.ate < de || cenario.ate > somarDias(de, DIAS_DE_PARADA - 1) ? de : cenario.ate;
+    mudar({ de, ate });
+  });
+  $("ate").addEventListener("change", () => ($("ate").value ? mudar({ ate: $("ate").value }) : desenharControles()));
+  $("so-hoje").addEventListener("click", () => mudar({ de: rel.hoje, ate: rel.hoje }));
+  $("exemplo").addEventListener("click", () => mudar({ ...vazio(rel), paradas: ["ipe"] }));
+  $("recomecar").addEventListener("click", () => mudar(vazio(rel)));
   $("extra-botao").addEventListener("click", () => {
     cenario = { ...cenario, extra: !cenario.extra, trocas: {} };
     salvarCenario(cenario);
     desenhar();
   });
 
+  for (const [valor, nome] of Object.entries(MOTIVOS)) $("motivo").append(new Option(nome, valor));
+  $("motivo").addEventListener("change", () => {
+    cenario = { ...cenario, motivo: $("motivo").value };
+    salvarCenario(cenario);
+    desenharAprovacao();
+  });
+  $("motivo-texto").addEventListener("input", () => {
+    cenario = { ...cenario, motivoTexto: $("motivo-texto").value };
+    salvarCenario(cenario);
+    desenharAprovacao();
+  });
+  $("aprovar").addEventListener("click", aprovar);
+
   mapa = criarMapa($("mapa"), rede.clinicas, alternarClinica);
+  aprovado = await planoAprovado();
   desenhar();
 }
 

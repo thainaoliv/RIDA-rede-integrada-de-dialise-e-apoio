@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+// Erro no conteúdo do sira-config.php. A mensagem explica o que corrigir.
+class ConfiguracaoInvalida extends RuntimeException
+{
+}
+
 // Abre a ligação com o banco. A senha fica em sira-config.php, fora do public_html.
 // O arquivo é procurado subindo de pasta em pasta a partir desta, então o site
 // funciona tanto em public_html quanto em uma subpasta.
@@ -28,7 +33,45 @@ function banco(): PDO
         throw new RuntimeException('sira-config.php não encontrado');
     }
 
-    $c = require $arquivo;
+    // Lê o arquivo segurando qualquer texto que ele escreva. Se faltar o <?php,
+    // o PHP mostraria o arquivo inteiro, com a senha, para quem abrisse o site.
+    ob_start();
+    try {
+        $c = require $arquivo;
+    } catch (ParseError $erro) {
+        // Lê o arquivo só para entender o erro; o conteúdo nunca é mostrado.
+        $bruto = (string) file_get_contents($arquivo);
+        $fim = strrpos($bruto, '];');
+        throw new ConfiguracaoInvalida(match (true) {
+            str_contains($bruto, '```') => 'O sira-config.php tem as linhas ```php ou ``` copiadas junto. Apague essas linhas: o arquivo começa em <?php e termina em ];',
+            $fim !== false && trim(substr($bruto, $fim + 2)) !== '' => 'O sira-config.php tem texto depois de ]; . Apague tudo o que estiver depois.',
+            default => 'O sira-config.php tem um erro de digitação. Confira as aspas, as vírgulas e o ]; do fim.',
+        });
+    } finally {
+        $sobra = ob_get_clean();
+    }
+    // Espaços, linhas em branco e o BOM (marca invisível que alguns editores põem no
+    // começo do arquivo) são inofensivos. Qualquer outro texto fora do código não é.
+    $sobra = trim((string) $sobra, " \t\n\r\0\x0B\xEF\xBB\xBF");
+    if ($sobra !== '' || !is_array($c)) {
+        // Explica o problema sem nunca mostrar o conteúdo do arquivo.
+        throw new ConfiguracaoInvalida(match (true) {
+            str_contains($sobra, '```') => 'O sira-config.php tem as linhas ```php ou ``` copiadas junto. Apague essas linhas: o arquivo começa em <?php e termina em ];',
+            str_contains($sobra, 'return') => 'O sira-config.php está sem a linha <?php no começo. A primeira linha do arquivo precisa ser exatamente <?php',
+            $sobra !== '' => 'O sira-config.php tem texto antes de <?php ou depois de ]; . Apague tudo o que estiver fora do modelo.',
+            default => 'O sira-config.php precisa ter return [ ... ]; com os 4 campos, igual ao modelo.',
+        });
+    }
+    foreach (['host', 'banco', 'usuario', 'senha'] as $campo) {
+        if (!isset($c[$campo]) || !is_string($c[$campo]) || $c[$campo] === '') {
+            throw new ConfiguracaoInvalida("O sira-config.php está sem o campo '$campo'.");
+        }
+    }
+    if (str_contains($c['banco'], 'seuusuario') || str_contains($c['usuario'], 'seuusuario')
+        || str_contains($c['senha'], 'senha que') || str_contains($c['senha'], 'cole-aqui')) {
+        throw new ConfiguracaoInvalida('O sira-config.php ainda tem os valores de exemplo. Troque pelo nome do banco, usuário e senha reais.');
+    }
+
     $pdo = new PDO(
         "mysql:host={$c['host']};dbname={$c['banco']};charset=utf8mb4",
         $c['usuario'],
