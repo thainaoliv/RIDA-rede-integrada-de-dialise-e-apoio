@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- O código do link não vai para outros sites -->
+<meta name="referrer" content="no-referrer">
+<title>Mensagem · SIRA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<style>
+  body { font-size: 17px; }
+  .topo-paciente { background: var(--marinho); color: #FFFFFF; }
+  .topo-paciente .faixa { display: flex; align-items: center; gap: 10px; padding-top: 16px; padding-bottom: 16px; font-weight: 600; }
+  .paciente { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; }
+  .cartao { background: #FFFFFF; border: 1px solid var(--linha); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .rotulo { font-size: 14px; color: var(--apoio); }
+  .grande { font-size: 24px; font-weight: 600; line-height: 1.25; }
+  .grande:focus { outline: none; }
+  .paciente .botao { min-height: 52px; font-size: 17px; width: 100%; justify-content: center; }
+  .botao[aria-pressed="true"] { background: var(--azul-claro); border-color: var(--azul); }
+  .botao.principal[aria-pressed="true"] { background: var(--marinho); border-color: var(--marinho); }
+  .respostas { display: flex; flex-direction: column; gap: 10px; }
+  .situacao { font-size: 15px; }
+  .situacao.falhou { color: var(--vermelho); }
+  .urgente { background: var(--vermelho-claro); border-radius: 6px; padding: 14px 16px; }
+  .urgente a { color: var(--vermelho); font-weight: 600; }
+  .rodape-paciente { padding: 12px 20px 20px; text-align: center; font-size: 14px; color: var(--apoio); }
+</style>
+</head>
+<body>
+<header class="topo-paciente">
+  <div class="faixa">
+    <svg width="36" height="14" viewBox="0 0 36 14" aria-hidden="true">
+      <line x1="5" y1="7" x2="27" y2="7" stroke="currentColor" stroke-width="2"/>
+      <circle cx="5" cy="7" r="4" fill="currentColor"/>
+      <circle cx="18" cy="7" r="4" fill="currentColor"/>
+      <circle cx="31" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+    </svg>
+    SIRA
+  </div>
+</header>
+
+<main class="paciente">
+  <p id="carregando" class="apoio">Abrindo…</p>
+  <p id="falha" class="atencao" role="alert" hidden></p>
+
+  <!-- 1. A mensagem que o paciente receberia no celular -->
+  <section id="mensagem" aria-labelledby="msg-titulo" hidden>
+    <div class="cartao">
+      <span class="rotulo">Mensagem simulada</span>
+      <h1 id="msg-titulo" class="grande"></h1>
+      <p id="msg-texto"></p>
+      <button type="button" class="botao principal" id="ver-detalhes">Ver detalhes</button>
+    </div>
+    <p class="apoio pequeno" style="margin-top: 10px">Nada é enviado de verdade.</p>
+  </section>
+
+  <!-- 2. A sessão -->
+  <section id="sessao" aria-labelledby="titulo-sessao" hidden>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <p id="antigo" class="atencao" role="alert" hidden>Este link é de um plano que foi substituído. Espere a nova mensagem.</p>
+
+      <div class="cartao">
+        <span class="rotulo">Nova sessão</span>
+        <h1 id="titulo-sessao" class="grande" tabindex="-1"></h1>
+        <div id="sessao-vaga">
+          <p id="clinica"></p>
+          <p id="cidade"></p>
+          <p id="transporte"></p>
+        </div>
+        <p id="sessao-sem-vaga" hidden>A equipe da clínica vai entrar em contato para remarcar.</p>
+        <p id="motivo" class="apoio pequeno"></p>
+      </div>
+
+      <div class="cartao">
+        <span class="rotulo">Sua semana</span>
+        <div id="semana"></div>
+      </div>
+
+      <div id="responder" class="respostas">
+        <button type="button" class="botao principal" data-resposta="vou">Vou conseguir ir</button>
+        <button type="button" class="botao" data-resposta="preciso_de_ajuda">Preciso de ajuda</button>
+        <p id="resposta" class="situacao" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <p class="urgente">Está passando mal? Ligue <a href="tel:192">192</a>.</p>
+</main>
+
+<footer class="rodape-paciente">Simulação com dados fictícios. Não substitui um profissional de saúde.</footer>
+
+<script type="module" src="js/paciente.js"></script>
+</body>
+</html>

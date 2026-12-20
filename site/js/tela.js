@@ -11,6 +11,16 @@ export function quando(hora, rel) {
   return `${DIAS[Math.floor(hora / 24) % 7]}, ${data}${hora % 24}h`;
 }
 
+// Para o paciente: "hoje, às 16h", "amanhã, às 6h" ou "segunda, 21/12, às 6h".
+export function diaEHora(hora, rel) {
+  const dias = Math.floor(hora / 24) - rel.horaDoDia(rel.hoje) / 24;
+  const nome = dias === 0 ? "hoje" : dias === 1 ? "amanhã" : `${DIAS[Math.floor(hora / 24) % 7]}, ${diaMes(rel.dataDaHora(hora))}`;
+  return `${nome}, às ${hora % 24}h`;
+}
+
+// "hoje, às 16h" vira "Hoje, às 16h"
+export const maiuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
+
 // 256 vira "quinta".
 export const dia = (hora) => DIAS[Math.floor(hora / 24) % 7];
 

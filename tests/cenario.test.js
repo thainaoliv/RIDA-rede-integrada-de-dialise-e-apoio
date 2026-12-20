@@ -124,3 +124,39 @@ test("datas fora do limite não calculam nada", () => {
 test("nada parado, nada calculado", () => {
   assert.equal(calcular(rede, vazio()), null);
 });
+
+// ---------- Plano aprovado fica congelado ----------
+import { calcularTela, sessoesDoPlano, mesmoPlano } from "../site/js/cenario.js";
+
+// O que api/plano.php devolve depois de aprovar o plano r.
+const aprovar = (r, cenario) => ({
+  paradas: cenario.paradas, de: cenario.de, ate: cenario.ate, motivo: cenario.motivo, motivo_texto: null,
+  inicio: r.inicio,
+  sessoes: Object.fromEntries(Object.entries(sessoesDoPlano(r)).map(([pid, s]) => [pid, s ?? { clinica: null, hora: null }])),
+});
+
+test("plano aprovado continua igual 1 hora depois (antes, o botão Ver como paciente sumia)", () => {
+  const cenario = santos({ motivo: "agua" });
+  const aprovado = aprovar(calcular(rede, cenario), cenario);
+  const depois = relogio(new Date(2026, 11, 17, 11, 5));
+  assert.equal(mesmoPlano(calcularAgora(rede, cenario, depois), cenario, aprovado), false); // refeito agora, muda
+  const r = calcularTela(rede, cenario, depois, aprovado);
+  assert.ok(mesmoPlano(r, cenario, aprovado));
+  assert.equal(r.inicio, 250);
+});
+
+test("plano aprovado continua valendo no dia seguinte, com a parada em andamento", () => {
+  const cenario = santos({ motivo: "agua" });
+  const aprovado = aprovar(calcular(rede, cenario), cenario);
+  const amanha = relogio(new Date(2026, 11, 18, 9));
+  assert.equal(calcularAgora(rede, cenario, amanha), null); // começou ontem: não dá para montar de novo
+  assert.ok(mesmoPlano(calcularTela(rede, cenario, amanha, aprovado), cenario, aprovado));
+});
+
+test("mudou o motivo ou as datas: o plano volta a ser feito com a hora atual", () => {
+  const cenario = santos({ motivo: "agua" });
+  const aprovado = aprovar(calcular(rede, cenario), cenario);
+  const depois = relogio(new Date(2026, 11, 17, 11, 5));
+  assert.equal(calcularTela(rede, { ...cenario, motivo: "obra" }, depois, aprovado).inicio, 252);
+  assert.equal(calcularTela(rede, { ...cenario, ate: "2026-12-18" }, depois, aprovado).inicio, 252);
+});

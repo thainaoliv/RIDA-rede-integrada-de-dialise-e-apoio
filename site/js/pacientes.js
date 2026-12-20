@@ -1,5 +1,5 @@
 // Tela Pacientes (ESPECIFICACAO 4.3): de onde cada paciente vem, para onde vai e a opção de trocar a vaga.
-import { lerCenario, salvarCenario, calcular, detalhar, opcoesDeTroca, sessoes, quandoPara } from "./cenario.js";
+import { lerCenario, salvarCenario, calcularTela, detalhar, opcoesDeTroca, sessoes, quandoPara } from "./cenario.js";
 import { quando, horaMinuto, semana, horario } from "./tela.js";
 import { relogio } from "./tempo.js";
 import { carregarRede, semBanco, planoAprovado, mesmoPlano } from "./dados.js";
@@ -11,6 +11,7 @@ let rede;
 const rel = relogio(); // a página usa o relógio de quando foi aberta
 let cenario = lerCenario(rel);
 let aprovado = null; // último plano aprovado, vindo do servidor
+let codigos = null;  // códigos dos links dos pacientes, só quando o plano da tela é o aprovado
 let r; // plano calculado
 let aba = "todos";
 let origem = null; // clínica de origem escolhida (só quando há mais de uma parada)
@@ -110,6 +111,16 @@ function item(d) {
   const trocar = botao("Trocar", "botao", () => abrirTroca(p));
   trocar.setAttribute("aria-label", `Trocar a vaga do paciente ${p.id}`);
   botoes.append(trocar);
+  // "Ver como paciente": abre, em outra aba, a mensagem simulada com o link deste paciente.
+  const codigo = codigos?.[p.id]?.codigo;
+  if (codigo) {
+    const ver = novo("a", "Ver como paciente", "botao");
+    ver.href = `paciente.html?c=${encodeURIComponent(codigo)}`;
+    ver.target = "_blank";
+    ver.rel = "noopener";
+    ver.setAttribute("aria-label", `Ver como o paciente ${p.id} (abre em outra aba)`);
+    botoes.append(ver);
+  }
   if (d.trocada) {
     const voltar = botao("Voltar à vaga do sistema", "botao", () => voltarAoSistema(p));
     voltar.setAttribute("aria-label", `Voltar o paciente ${p.id} à vaga do sistema`);
@@ -147,6 +158,7 @@ function desenharOrigens() {
 
 // Aviso no topo: o plano da tela já foi aprovado?
 function desenharSituacao() {
+  codigos = r && !semBanco() && mesmoPlano(r, cenario, aprovado) ? aprovado.sessoes : null;
   $("situacao-plano").textContent = !r ? ""
     : semBanco() ? "Modo sem banco: o plano não pode ser aprovado."
     : mesmoPlano(r, cenario, aprovado) ? `✓ Plano aprovado em ${horario(aprovado.aprovado_em)}.`
@@ -196,7 +208,7 @@ function mudarTrocas(pid, trocas, texto) {
   const trocasAntes = cenario.trocas;
   cenario = { ...cenario, trocas };
   salvarCenario(cenario);
-  r = calcular(rede, cenario, rel);
+  r = calcularTela(rede, cenario, rel, aprovado);
 
   let lista = daOrigem().filter(FILTROS[aba]);
   if (!lista.some((d) => d.p.id === pid)) {
@@ -217,7 +229,7 @@ const onde = (v) => `${r.porId[v.clinica].cidade}, ${quando(v.hora, rel)}`;
 
 function voltarAoSistema(p) {
   const { [p.id]: _, ...resto } = cenario.trocas;
-  const semTroca = calcular(rede, { ...cenario, trocas: resto }, rel);
+  const semTroca = calcularTela(rede, { ...cenario, trocas: resto }, rel, aprovado);
   const v = semTroca.vagaPorId[semTroca.plano[p.id]];
   mudarTrocas(p.id, resto, `Paciente ${p.id} voltou à vaga do sistema${v ? `: ${onde(v)}` : ""}.`);
 }
@@ -303,8 +315,8 @@ async function iniciar() {
   $("anterior").addEventListener("click", () => { pagina--; aviso = null; desenhar(); });
   $("seguinte").addEventListener("click", () => { pagina++; aviso = null; desenhar(); });
   $("troca").addEventListener("close", fecharTroca);
-  r = calcular(rede, cenario, rel);
   aprovado = await planoAprovado();
+  r = calcularTela(rede, cenario, rel, aprovado);
   desenhar();
 }
 

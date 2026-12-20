@@ -12,7 +12,8 @@ export const vazio = (rel = relogio()) => ({
 });
 
 // sessionStorage: memória do navegador que dura enquanto a aba estiver aberta.
-// Datas que já passaram voltam para o padrão; trocas de outra semana são descartadas.
+// Datas de parada que já terminou voltam para o padrão (a que ainda está em andamento fica,
+// porque pode ser a do plano aprovado); trocas de outra semana são descartadas.
 export function lerCenario(rel = relogio()) {
   let cenario;
   try {
@@ -21,7 +22,8 @@ export function lerCenario(rel = relogio()) {
     return vazio(rel);
   }
   const { de, ate } = vazio(rel);
-  if (erroNasDatas(cenario.de, cenario.ate, rel)) cenario = { ...cenario, de, ate, extra: false, trocas: {} };
+  const emAndamento = !erroNasDatas(cenario.de, cenario.ate, { ...rel, hoje: cenario.de }) && cenario.ate >= rel.hoje;
+  if (erroNasDatas(cenario.de, cenario.ate, rel) && !emAndamento) cenario = { ...cenario, de, ate, extra: false, trocas: {} };
   if (cenario.base !== rel.base) cenario = { ...cenario, base: rel.base, extra: false, trocas: {} };
   return cenario;
 }
@@ -43,11 +45,13 @@ export function descrever(rede, cenario, rel = relogio()) {
 
 // Refaz o plano a partir das escolhas. Devolve null se nenhuma clínica parou ou se as datas não valem.
 // O cálculo é feito "como se o agora fosse o início da parada": até lá, tudo funciona normal.
-export function calcular(rede, cenario, rel = relogio()) {
-  if (!cenario.paradas.length || erroNasDatas(cenario.de, cenario.ate, rel)) return null;
+// inicioFixo: começar o cálculo numa hora dada (a da aprovação), em vez de agora.
+export function calcular(rede, cenario, rel = relogio(), inicioFixo) {
+  // Com inicioFixo as datas já foram conferidas na aprovação (e a parada pode ter começado ontem).
+  if (!cenario.paradas.length || (inicioFixo == null && erroNasDatas(cenario.de, cenario.ate, rel))) return null;
   const clinicas = rede.clinicas;
   const porId = Object.fromEntries(clinicas.map((c) => [c.id, c]));
-  const { inicio, duracao } = periodo(cenario.de, cenario.ate, rel);
+  const { inicio, duracao } = periodo(cenario.de, cenario.ate, rel, inicioFixo);
   const { afetados, vagas: base } = montarParada(rede, cenario.paradas, inicio, duracao);
 
   // Turno extra: só é oferecido se deixa menos gente atrasada.
@@ -126,4 +130,40 @@ export function sessoes(r, p, v) {
   const proxima = agenda.find((h) => h > p.perdida && (!v || h > v.hora));
   if (proxima) lista.push({ hora: proxima, estado: "marcada" });
   return lista;
+}
+
+// Texto do "Outro" como o servidor guarda: sem espaços a mais.
+export const limparTexto = (texto) => (texto ?? "").replace(/\s+/g, " ").trim();
+
+// O plano da tela, no formato que o servidor guarda: paciente → clínica e hora (ou null).
+export function sessoesDoPlano(r) {
+  return Object.fromEntries(r.afetados.map((p) => {
+    const v = r.vagaPorId[r.plano[p.id]];
+    return [p.id, v ? { clinica: v.clinica, hora: v.hora } : null];
+  }));
+}
+
+// O plano da tela (com o motivo e as datas) é o mesmo que foi aprovado?
+export function mesmoPlano(r, cenario, aprovado) {
+  if (!r || !aprovado || cenario.motivo !== aprovado.motivo) return false;
+  if (cenario.motivo === "outro" && limparTexto(cenario.motivoTexto) !== aprovado.motivo_texto) return false;
+  const iguais = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (!iguais([...cenario.paradas].sort(), [...aprovado.paradas].sort())) return false;
+  if (cenario.de !== aprovado.de || cenario.ate !== aprovado.ate) return false;
+  const tela = sessoesDoPlano(r);
+  return Object.keys(tela).length === Object.keys(aprovado.sessoes).length &&
+    Object.entries(tela).every(([pid, s]) => {
+      const a = aprovado.sessoes[pid];
+      return a && (s ? a.clinica === s.clinica && a.hora === s.hora : a.clinica === null);
+    });
+}
+
+// O plano da tela. Se a parada (clínicas, datas e motivo) é a do plano aprovado, o plano é refeito
+// com o "agora" da aprovação: assim continua igual ao aprovado, mesmo horas depois.
+// Qualquer mudança (outra data, outro motivo, uma troca) volta a usar a hora atual.
+export function calcularTela(rede, cenario, rel, aprovado) {
+  const agora = calcular(rede, cenario, rel);
+  if (!aprovado?.de || aprovado.inicio == null || (agora && mesmoPlano(agora, cenario, aprovado))) return agora;
+  const congelado = calcular(rede, cenario, rel, aprovado.inicio);
+  return mesmoPlano(congelado, cenario, aprovado) ? congelado : agora;
 }

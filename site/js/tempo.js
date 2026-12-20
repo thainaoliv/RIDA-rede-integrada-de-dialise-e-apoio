@@ -57,8 +57,8 @@ export function erroNasDatas(de, ate, rel) {
 }
 
 // O período da parada em horas do cálculo: começa agora (se for hoje) ou às 0h do dia escolhido,
-// e vai até a meia-noite do último dia.
-export function periodo(de, ate, rel) {
-  const inicio = de === rel.hoje ? rel.hora : rel.horaDoDia(de);
+// e vai até a meia-noite do último dia. inicioFixo: a hora em que o plano foi aprovado.
+export function periodo(de, ate, rel, inicioFixo) {
+  const inicio = inicioFixo ?? (de === rel.hoje ? rel.hora : rel.horaDoDia(de));
   return { inicio, duracao: rel.horaDoDia(ate) + 24 - inicio };
 }

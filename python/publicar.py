@@ -37,19 +37,22 @@ def guardar(z: zipfile.ZipFile, nome: str, conteudo: bytes, data: tuple) -> None
 
 def main() -> None:
     versao = time.strftime("%Y%m%d%H%M")
+    # Todos os arquivos com a hora desta montagem. O servidor diz ao navegador se a página
+    # mudou pela data do arquivo; com a data antiga da edição, ele respondia "não mudou" e o
+    # navegador ficava com a página velha, que chamava os scripts velhos.
+    agora = time.localtime()[:6]
     with zipfile.ZipFile(SAIDA, "w", zipfile.ZIP_DEFLATED) as z:
         for arquivo in sorted(SITE.rglob("*")):
             if not arquivo.is_file():
                 continue
             nome = arquivo.relative_to(SITE).as_posix()  # barra normal, como a HostGator espera
-            data = time.localtime(arquivo.stat().st_mtime)[:6]
             if arquivo.suffix == ".html":
                 conteudo = com_versao(arquivo.read_text(encoding="utf-8"), versao, NA_PAGINA).encode("utf-8")
             elif arquivo.suffix == ".js" and nome.startswith("js/"):
                 conteudo = com_versao(arquivo.read_text(encoding="utf-8"), versao, NO_SCRIPT).encode("utf-8")
             else:
                 conteudo = arquivo.read_bytes()
-            guardar(z, nome, conteudo, data)
+            guardar(z, nome, conteudo, agora)
     print(f"{SAIDA.name}: {len(zipfile.ZipFile(SAIDA).namelist())} arquivos, versão {versao}")
 
 

@@ -1,6 +1,6 @@
 // Tela Rede (ESPECIFICACAO 4.2): a coordenação marca as clínicas paradas e vê o plano sugerido.
 import { criarMapa } from "./mapa.js";
-import { vazio, lerCenario, salvarCenario, calcular, descrever } from "./cenario.js";
+import { vazio, lerCenario, salvarCenario, calcularTela, descrever } from "./cenario.js";
 import { quando, horario, agoraPorExtenso } from "./tela.js";
 import { relogio, somarDias, erroNasDatas, DIAS_ATE_INICIO, DIAS_DE_PARADA } from "./tempo.js";
 import { carregarRede, semBanco, MOTIVOS, nomeDoMotivo, limparTexto, planoAprovado, aprovarPlano, sessoesDoPlano, mesmoPlano } from "./dados.js";
@@ -149,7 +149,7 @@ async function aprovar() {
 
 function desenhar() {
   desenharControles();
-  r = calcular(rede, cenario, rel);
+  r = calcularTela(rede, cenario, rel, aprovado);
   mapa.mostrar({ paradas: cenario.paradas, recebem: r ? r.recebem : {} });
   desenharPlano(r);
   desenharAprovacao();

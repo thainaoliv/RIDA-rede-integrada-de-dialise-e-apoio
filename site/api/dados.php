@@ -205,7 +205,7 @@ function montarParada(array $rede, array $paradas, int $agora, int $duracao): ar
 function ultimoPlano(PDO $db, string $simulacao): ?array
 {
     $consulta = $db->prepare(
-        'SELECT id, paradas, duracao, base, inicio, fim, motivo, motivo_texto, afetados, atrasados, turno_extra,
+        'SELECT id, paradas, agora, duracao, base, inicio, fim, motivo, motivo_texto, afetados, atrasados, turno_extra,
                 UNIX_TIMESTAMP(aprovado_em) AS aprovado_em
          FROM planos WHERE simulacao = ? ORDER BY id DESC LIMIT 1'
     );
@@ -237,6 +237,7 @@ function ultimoPlano(PDO $db, string $simulacao): ?array
         'de' => $plano['inicio'],   // null nos planos antigos, de antes do calendário
         'ate' => $plano['fim'],
         'duracao' => (int) $plano['duracao'],
+        'inicio' => (int) $plano['agora'] + $desvio,   // hora em que o cálculo começou, na base de hoje
         'motivo' => $plano['motivo'],
         'motivo_texto' => $plano['motivo_texto'],
         'afetados' => (int) $plano['afetados'],

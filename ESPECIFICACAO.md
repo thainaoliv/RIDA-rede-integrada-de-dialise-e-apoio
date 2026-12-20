@@ -74,7 +74,7 @@ Decisão de 19/12/2026: não há site público. O endereço principal abre o sis
 - Primeiro os que já passaram do prazo, depois prioridade, depois por horário. Mostrar 10 por página. Abas: Todos, Atrasados, Com transporte e Pedidos de ajuda.
 - A coordenação pode trocar a vaga por outra que sirva. Os números são recalculados.
 - "Pedidos de ajuda" abre a lista de pedidos, com a origem e o botão "Atendido": vindos do paciente (chatbot), "Não veio" e "Pedido de troca" vindos da clínica que recebe. A coordenação resolve trocando a vaga.
-- "Ver como paciente" abre a mensagem simulada.
+- "Ver como paciente" abre, em outra aba, a mensagem simulada com o link daquele paciente. Só aparece quando o plano da tela é o aprovado, porque o código do link é sorteado na aprovação.
 
 ### 4.4 Avisos (`sistema-4-avisos`): só coordenação
 - Os avisos chegam sozinhos. "Receber outro aviso" traz o próximo de `site/dados/avisos.json`. Ninguém digita texto.
@@ -94,7 +94,8 @@ Decisão de 19/12/2026: não há site público. O endereço principal abre o sis
 
 ### 4.6 Paciente (`paciente-1` a `paciente-3`)
 - Abre por um link com código sorteado. Mostra hora, cidade, clínica, semana e saída do transporte.
-- "Vou conseguir ir" e "Preciso de ajuda" salvam a resposta.
+- "Vou conseguir ir" e "Preciso de ajuda" salvam a resposta. Paciente sem vaga vê que a equipe vai entrar em contato.
+- Se a coordenação aprovar um plano novo, o link antigo avisa que foi substituído e não aceita mais resposta.
 - **Chatbot:**
   - Formato de conversa, aberto pela página do paciente. A pessoa toca em uma pergunta pronta e a resposta aparece como mensagem. Não há campo de texto livre e não usa IA.
   - Perguntas: "Onde vai ser a minha sessão?", "Que horas preciso chegar?", "Como funciona o transporte?", "O que preciso levar?", "E se eu não puder ir?".
