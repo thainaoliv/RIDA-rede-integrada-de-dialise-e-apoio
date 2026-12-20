@@ -1,22 +1,9 @@
 // De onde vêm os dados: do banco (api/) ou, no modo sem banco, de dados/rede.json.
 import { SEM_BANCO } from "./conta.js";
 // Ficam em cenario.js, que os testes conseguem carregar; repassadas aqui para as telas.
-export { limparTexto, sessoesDoPlano, mesmoPlano } from "./cenario.js";
+export { MOTIVOS, nomeDoMotivo, limparTexto, sessoesDoPlano, mesmoPlano } from "./cenario.js";
 
 export const semBanco = () => Boolean(sessionStorage.getItem(SEM_BANCO));
-
-// Iguais a MOTIVOS_PARADA em api/dados.php.
-export const MOTIVOS = {
-  agua: "Falta de água",
-  energia: "Falta de energia",
-  maquina: "Máquina com defeito",
-  chuva_estrada: "Chuva ou estrada",
-  obra: "Obra",
-  outro: "Outro",
-};
-
-// "Falta de água" ou, para Outro, o texto escrito pela equipe.
-export const nomeDoMotivo = (motivo, texto) => (motivo === "outro" && texto ? `Outro: ${texto}` : MOTIVOS[motivo] ?? "");
 
 export async function carregarRede() {
   const resposta = await fetch(semBanco() ? "dados/rede.json" : "api/rede.php");

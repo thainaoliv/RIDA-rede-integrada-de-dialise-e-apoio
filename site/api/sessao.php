@@ -36,7 +36,7 @@ if ($metodo === 'POST') {
 try {
     $db = banco();
     $consulta = $db->prepare(
-        'SELECT s.paciente, s.clinica, s.hora, s.resposta, p.id AS plano, p.agora, p.base, p.inicio, p.fim,
+        'SELECT s.paciente, s.clinica, s.hora, s.resposta, p.id AS plano, p.motivo, p.motivo_texto, p.agora, p.base, p.inicio, p.fim,
                 (SELECT MAX(id) FROM planos WHERE simulacao = p.simulacao) AS ultimo
          FROM sessoes_novas s JOIN planos p ON p.id = s.plano
          WHERE s.codigo = ?'
@@ -84,6 +84,8 @@ responder([
     'antigo' => $antigo,
     'resposta' => $s['resposta'],
     'base' => $rel['base'],
+    'motivo' => $s['motivo'],             // por que a clínica parou
+    'motivo_texto' => $s['motivo_texto'],
     'de' => $s['inicio'],
     'ate' => $s['fim'],
     'inicio' => (int) $s['agora'] + $desvio,   // quando a parada começou a contar

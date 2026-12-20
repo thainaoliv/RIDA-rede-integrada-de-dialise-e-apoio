@@ -4,6 +4,7 @@ import { montarParada, avaliar, saida } from "./calculo.js";
 import { sessoes, quandoPara } from "./cenario.js";
 import { semana, horaMinuto, diaEHora, maiuscula } from "./tela.js";
 import { relogio } from "./tempo.js";
+import { PERGUNTAS, MOTIVOS_PEDIDO, responder as responderPergunta } from "./conversa.js";
 
 // Monta o que a página mostra com o calculo.js, como na tela Pacientes:
 // a última sessão, a viagem, a saída do transporte e a semana.
@@ -20,7 +21,9 @@ export function montarSessao(d, rel) {
   const v = d.destino && hora !== null ? { clinica: d.destino.id, hora } : null;
   const av = v && avaliar(p, v, d.destino, inicio);
   return {
-    p, v,
+    p, v, inicio,
+    // meia-noite do último dia da parada (null nos planos antigos, sem datas)
+    fim: d.ate ? rel.horaDoDia(d.ate) + 24 : null,
     viagem: av ? Math.round(av.viagem) : null,
     saida: v && p.transporte ? saida(v, av.viagem) : null,
     semana: sessoes({ inicio, rel }, p, v),
@@ -31,6 +34,7 @@ const $ = (id) => document.getElementById(id);
 let codigo;
 let enviando = false;
 let atual = null; // resposta já salva
+let dados, sessao, rel; // a sessão aberta, para a conversa
 
 const TEXTO_RESPOSTA = {
   vou: "✓ Resposta salva: você vai conseguir ir.",
@@ -76,8 +80,10 @@ async function responder(resposta) {
 }
 
 function desenhar(d) {
-  const rel = relogio();
+  rel = relogio();
   const s = montarSessao(d, rel);
+  dados = d;
+  sessao = s;
   const parada = `A clínica ${d.origem.nome}, em ${d.origem.cidade}, fica parada ${quandoPara(d, rel)}`.trim() + ".";
 
   // 1. Mensagem simulada
@@ -110,14 +116,117 @@ function desenhar(d) {
   $("mensagem").hidden = false;
 }
 
+// ---------- Dúvidas (chatbot) ----------
+
+function elemento(tag, texto, classe) {
+  const e = document.createElement(tag);
+  if (texto !== undefined) e.textContent = texto;
+  if (classe) e.className = classe;
+  return e;
+}
+
+function botaoAcao(texto, aoClicar, classe = "botao") {
+  const b = elemento("button", texto, classe);
+  b.type = "button";
+  b.addEventListener("click", aoClicar);
+  return b;
+}
+
+// Põe uma mensagem na conversa e rola até ela. quem: "pessoa" ou "sira".
+function mensagem(quem, texto, extras = [], classe = "") {
+  const m = elemento("div", undefined, `msg ${quem} ${classe}`.trim());
+  m.append(elemento("p", texto), ...extras);
+  $("conversa").append(m);
+  m.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  return m;
+}
+
+function acoes(...botoes) {
+  const caixa = elemento("div", undefined, "acoes");
+  caixa.append(...botoes);
+  return caixa;
+}
+
+function perguntar(id) {
+  const pergunta = PERGUNTAS.find((p) => p.id === id);
+  mensagem("pessoa", pergunta.texto);
+  const r = responderPergunta(id, sessao, dados, rel);
+  const extras = [];
+  if (r.fonte) {
+    const link = elemento("a", `Fonte: ${r.fonte.nome}`);
+    link.href = r.fonte.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    const p = elemento("p", undefined, "fonte");
+    p.append(link);
+    extras.push(p);
+  }
+  if (r.acao === "transporte") extras.push(acoes(botaoAcao("Pedir transporte", () => pedir("transporte"))));
+  if (r.acao === "equipe") extras.push(acoes(botaoAcao("Falar com a equipe", escolherMotivo)));
+  mensagem("sira", r.texto, extras);
+}
+
+// "Falar com a equipe": o motivo é escolhido numa lista, sem texto livre.
+function escolherMotivo() {
+  mensagem("pessoa", "Quero falar com a equipe.");
+  const botoes = Object.entries(MOTIVOS_PEDIDO).map(([motivo, nome]) => botaoAcao(nome, () => pedir(motivo)));
+  mensagem("sira", "Sobre o que você quer falar?", [acoes(...botoes)]);
+}
+
+async function pedir(motivo) {
+  mensagem("pessoa", motivo === "transporte" ? "Preciso de transporte." : `Motivo: ${MOTIVOS_PEDIDO[motivo]}.`);
+  try {
+    const r = await fetch("api/pedidos.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ codigo, motivo }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro === "banco" ? "" : d.erro);
+    mensagem("sira", d.novo
+      ? "Pedido enviado. A equipe vai entrar em contato com você."
+      : `Você já tem um pedido esperando a equipe (${MOTIVOS_PEDIDO[d.motivo].toLowerCase()}). Ela vai entrar em contato com você.`);
+  } catch (e) {
+    mensagem("sira", `✕ ${e.message || "Não foi possível enviar o pedido. Tente de novo."}`, [], "alerta");
+  }
+}
+
+function passandoMal() {
+  mensagem("pessoa", "Estou passando mal.");
+  const ligar = elemento("a", "Ligar para o 192", "botao ligar");
+  ligar.href = "tel:192";
+  mensagem("sira", "Ligue agora para o 192 (SAMU).", [acoes(ligar)], "alerta");
+}
+
+function mostrar(tela) {
+  for (const id of ["mensagem", "sessao", "duvidas"]) $(id).hidden = id !== tela;
+}
+
+function abrirDuvidas() {
+  mostrar("duvidas");
+  document.title = "Dúvidas · SIRA";
+  $("titulo-duvidas").focus();
+}
+
 async function iniciar() {
   codigo = new URLSearchParams(location.search).get("c") ?? "";
   for (const b of document.querySelectorAll("[data-resposta]")) {
-    b.addEventListener("click", () => responder(b.dataset.resposta));
+    b.addEventListener("click", async () => {
+      await responder(b.dataset.resposta);
+      if (b.dataset.resposta === "preciso_de_ajuda") abrirDuvidas();
+    });
   }
+  for (const p of PERGUNTAS) $("perguntas").append(botaoAcao(p.texto, () => perguntar(p.id)));
+  $("tirar-duvidas").addEventListener("click", abrirDuvidas);
+  $("falar").addEventListener("click", escolherMotivo);
+  $("mal").addEventListener("click", passandoMal);
+  $("voltar").addEventListener("click", () => {
+    mostrar("sessao");
+    document.title = "Minha sessão · SIRA";
+    $("titulo-sessao").focus();
+  });
   $("ver-detalhes").addEventListener("click", () => {
-    $("mensagem").hidden = true;
-    $("sessao").hidden = false;
+    mostrar("sessao");
     document.title = "Minha sessão · SIRA";
     $("titulo-sessao").focus();
   });

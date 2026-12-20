@@ -29,25 +29,41 @@ function lerJson(): array
 }
 
 // Explica por que o banco falhou, para ajudar a corrigir.
-// Nunca mostra senha nem a mensagem original do banco.
+// Nunca mostra senha nem a mensagem original do banco: só o número do erro.
+// Erro ao conectar traz o número do MySQL em getCode(); erro numa consulta traz o código
+// geral (SQLSTATE, como 42S02) em getCode() e o número do MySQL em errorInfo[1].
 function motivoDoBanco(Throwable $e): string
 {
-    $codigo = (string) $e->getCode();
+    if ($e instanceof ConfiguracaoInvalida) {
+        return $e->getMessage();
+    }
+    if (!($e instanceof PDOException)) {
+        return $e instanceof RuntimeException
+            ? 'O arquivo sira-config.php não foi encontrado fora do public_html.'
+            : 'Erro no servidor. Tente de novo em alguns instantes.';
+    }
+    $geral = (string) ($e->errorInfo[0] ?? $e->getCode());
+    $numero = (string) ($e->errorInfo[1] ?? $e->getCode());
     return match (true) {
-        $e instanceof ConfiguracaoInvalida => $e->getMessage(),
-        $e instanceof RuntimeException && !($e instanceof PDOException) => 'O arquivo sira-config.php não foi encontrado fora do public_html.',
-        $codigo === '1045' => 'O usuário ou a senha do banco no sira-config.php não conferem.',
-        $codigo === '1044', $codigo === '1049' => 'O nome do banco no sira-config.php está errado, ou o usuário não foi ligado ao banco.',
-        $codigo === '2002', $codigo === '2005' => 'O host no sira-config.php está errado (na HostGator é localhost).',
-        $codigo === '42S02' => 'Falta uma tabela no banco. Confira se todos os arquivos de banco/ foram importados.',
-        $codigo === '42S22' => 'Falta uma coluna no banco. Importe os arquivos de banco/ que ainda faltam (o mais novo é 7-datas-da-parada.sql).',
-        default => 'O banco não respondeu.',
+        $numero === '1045' => 'O usuário ou a senha do banco no sira-config.php não conferem.',
+        $numero === '1044', $numero === '1049' => 'O nome do banco no sira-config.php está errado, ou o usuário não foi ligado ao banco.',
+        $numero === '2002', $numero === '2005' => 'O host no sira-config.php está errado (na HostGator é localhost).',
+        $numero === '1040', $numero === '1203', $numero === '1226' => 'O banco está com muitas conexões agora. Espere um minuto e tente de novo.',
+        $numero === '2006', $numero === '2013', $numero === '4031' => 'A conexão com o banco caiu. Tente de novo.',
+        $numero === '1205', $numero === '1213' => 'O banco estava ocupado com outro pedido. Tente de novo.',
+        $geral === '42S02', $numero === '1146' => 'Falta uma tabela no banco. Confira se todos os arquivos de banco/ foram importados.',
+        $geral === '42S22', $numero === '1054' => 'Falta uma coluna no banco. Importe os arquivos de banco/ que ainda faltam (o mais novo é 7-datas-da-parada.sql).',
+        default => "O banco não respondeu (erro $numero). Tente de novo em alguns instantes.",
     };
 }
 
-// Responde que o banco falhou, com o motivo.
+// Responde que o banco falhou, com o motivo. A mensagem completa vai só para o registro
+// de erros do servidor (cPanel → Métricas → Erros), nunca para o navegador.
 function falhaDoBanco(Throwable $e): never
 {
+    if (!($e instanceof ConfiguracaoInvalida)) { // essa já é nossa e não traz nada do arquivo
+        error_log(sprintf('SIRA %s: %s %s', $_SERVER['SCRIPT_NAME'] ?? '', get_class($e), $e->getMessage()));
+    }
     responder(['erro' => 'banco', 'motivo' => motivoDoBanco($e)], 503);
 }
 

@@ -98,10 +98,11 @@ Decisão de 19/12/2026: não há site público. O endereço principal abre o sis
 - Se a coordenação aprovar um plano novo, o link antigo avisa que foi substituído e não aceita mais resposta.
 - **Chatbot:**
   - Formato de conversa, aberto pela página do paciente. A pessoa toca em uma pergunta pronta e a resposta aparece como mensagem. Não há campo de texto livre e não usa IA.
-  - Perguntas: "Onde vai ser a minha sessão?", "Que horas preciso chegar?", "Como funciona o transporte?", "O que preciso levar?", "E se eu não puder ir?".
-  - Onde, horário e transporte são respondidos com os dados da sessão daquele paciente.
-  - "O que preciso levar?" e "E se eu não puder ir?" usam orientações de fontes oficiais de saúde, com o link da fonte na resposta. Sem fonte, a resposta manda confirmar com a equipe da clínica.
-  - "Falar com a equipe" pede o motivo em uma lista (transporte, horário, distância, outro) e cria um pedido na tela Pacientes da coordenação.
+  - Abre pelo botão "Tirar dúvidas" e também depois de "Preciso de ajuda".
+  - Perguntas (decisão de 20/12/2026): "Onde vai ser a minha sessão?", "Que horas preciso chegar?", "Preciso de transporte. Como peço?", "Por que a minha sessão mudou?", "Quando volto para a minha clínica?", "O que preciso levar?", "E se eu não puder ir?".
+  - Onde, horário, transporte, por que mudou (clínica, datas e motivo da parada) e quando volta (primeira sessão na clínica de origem depois do fim da parada) são respondidos com os dados da sessão daquele paciente. Sem transporte combinado, a resposta oferece "Pedir transporte", que cria um pedido com o motivo transporte.
+  - "O que preciso levar?" e "E se eu não puder ir?" usam orientações de fontes oficiais de saúde, com o link da fonte na resposta. Sem fonte, a resposta manda confirmar com a equipe da clínica. Fontes conferidas em 20/12/2026 (lista em `site/js/conversa.js`): para "E se eu não puder ir?", a página "Hemodiálise" do Ministério da Saúde (bvsms.saude.gov.br/hemodialise), que diz "no mínimo 3 vezes por semana" e "aproximadamente 3-4 horas". Para "O que preciso levar?" não foi achada fonte oficial: a resposta manda confirmar com a equipe.
+  - "Falar com a equipe" pede o motivo em uma lista (transporte, horário, distância, outro) e cria um pedido na tela Pacientes da coordenação. Um pedido aberto por paciente: se já há um esperando, a conversa avisa e não cria outro. Link de plano substituído não cria pedido.
   - "Estou passando mal" mostra na hora para ligar 192 e não cria pedido.
   - Sempre visível: "Não substitui um profissional de saúde."
 - A mensagem de celular é uma simulação. Nada é enviado.

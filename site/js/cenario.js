@@ -132,6 +132,19 @@ export function sessoes(r, p, v) {
   return lista;
 }
 
+// Iguais a MOTIVOS_PARADA em api/dados.php.
+export const MOTIVOS = {
+  agua: "Falta de água",
+  energia: "Falta de energia",
+  maquina: "Máquina com defeito",
+  chuva_estrada: "Chuva ou estrada",
+  obra: "Obra",
+  outro: "Outro",
+};
+
+// "Falta de água" ou, para Outro, o texto escrito pela equipe.
+export const nomeDoMotivo = (motivo, texto) => (motivo === "outro" && texto ? `Outro: ${texto}` : MOTIVOS[motivo] ?? "");
+
 // Texto do "Outro" como o servidor guarda: sem espaços a mais.
 export const limparTexto = (texto) => (texto ?? "").replace(/\s+/g, " ").trim();
 

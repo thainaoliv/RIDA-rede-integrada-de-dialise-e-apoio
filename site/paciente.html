@@ -25,6 +25,22 @@
   .situacao.falhou { color: var(--vermelho); }
   .urgente { background: var(--vermelho-claro); border-radius: 6px; padding: 14px 16px; }
   .urgente a { color: var(--vermelho); font-weight: 600; }
+  .coluna { display: flex; flex-direction: column; gap: 16px; }
+  .voltar { align-self: flex-start; background: none; border: 0; padding: 8px 0; font: inherit; font-size: 16px; color: var(--azul); cursor: pointer; text-decoration: underline; }
+  /* Conversa: a pergunta da pessoa à direita, a resposta do SIRA à esquerda */
+  .conversa { display: flex; flex-direction: column; gap: 10px; }
+  .conversa:empty { display: none; }
+  .msg { max-width: 88%; padding: 12px 14px; border-radius: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .msg.pessoa { align-self: flex-end; background: var(--azul); color: #FFFFFF; border-bottom-right-radius: 4px; }
+  .msg.sira { align-self: flex-start; background: #FFFFFF; border: 1px solid var(--linha); border-bottom-left-radius: 4px; }
+  .msg.alerta { background: var(--vermelho-claro); border-color: var(--vermelho); }
+  .msg .fonte { font-size: 14px; }
+  .msg .acoes { display: flex; flex-direction: column; gap: 8px; }
+  .msg .botao { min-height: 48px; font-size: 16px; }
+  .ligar { background: var(--vermelho) !important; border-color: var(--vermelho) !important; color: #FFFFFF !important; }
+  .perguntas { display: flex; flex-direction: column; gap: 8px; }
+  .perguntas .botao { justify-content: flex-start; text-align: left; font-weight: 500; min-height: 48px; padding: 8px 14px; }
+  .fixos { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; border-top: 1px solid var(--linha); }
   .rodape-paciente { padding: 12px 20px 20px; text-align: center; font-size: 14px; color: var(--apoio); }
 </style>
 </head>
@@ -82,6 +98,24 @@
         <button type="button" class="botao principal" data-resposta="vou">Vou conseguir ir</button>
         <button type="button" class="botao" data-resposta="preciso_de_ajuda">Preciso de ajuda</button>
         <p id="resposta" class="situacao" role="status"></p>
+      </div>
+      <button type="button" class="botao" id="tirar-duvidas">Tirar dúvidas</button>
+    </div>
+  </section>
+
+  <!-- 3. Dúvidas: perguntas prontas, sem campo de texto e sem IA -->
+  <section id="duvidas" aria-labelledby="titulo-duvidas" hidden>
+    <div class="coluna">
+      <button type="button" class="voltar" id="voltar">← Voltar para a minha sessão</button>
+      <div>
+        <h1 id="titulo-duvidas" class="grande" tabindex="-1">Dúvidas</h1>
+        <p class="apoio pequeno">Toque em uma pergunta. Não substitui um profissional de saúde.</p>
+      </div>
+      <div id="conversa" class="conversa" role="log" aria-live="polite" aria-label="Conversa"></div>
+      <div id="perguntas" class="perguntas" role="group" aria-label="Perguntas"></div>
+      <div class="fixos">
+        <button type="button" class="botao" id="falar">Falar com a equipe</button>
+        <button type="button" class="botao" id="mal">Estou passando mal</button>
       </div>
     </div>
   </section>
