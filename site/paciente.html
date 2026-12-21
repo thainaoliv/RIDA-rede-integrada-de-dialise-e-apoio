@@ -5,43 +5,85 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- O código do link não vai para outros sites -->
 <meta name="referrer" content="no-referrer">
-<title>Mensagem · SIRA</title>
+<title>Mensagem · RIDA</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/base.css">
 <style>
   body { font-size: 17px; }
   .topo-paciente { background: var(--marinho); color: #FFFFFF; }
   .topo-paciente .faixa { display: flex; align-items: center; gap: 12px; padding-top: 16px; padding-bottom: 16px; font-size: 20px; font-weight: 700; letter-spacing: 0.08em; }
-  .paciente { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; }
-  .cartao { background: #FFFFFF; border: 1px solid var(--linha); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-  .rotulo { font-size: 14px; color: var(--apoio); }
-  .grande { font-size: 24px; font-weight: 600; line-height: 1.25; }
+  .paciente { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; }
+  .cartao { background: #FFFFFF; border: 1px solid var(--linha); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  /* Rótulo curto em maiúsculas, como "PRÓXIMA SESSÃO" */
+  .rotulo-mai { font-size: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--apoio); }
+  .grande { font-size: 28px; font-weight: 700; line-height: 1.2; }
   .grande:focus { outline: none; }
-  .paciente .botao { min-height: 52px; font-size: 17px; width: 100%; justify-content: center; }
-  .botao[aria-pressed="true"] { background: var(--azul-claro); border-color: var(--azul); }
-  .botao.principal[aria-pressed="true"] { background: var(--marinho); border-color: var(--marinho); }
+  .sub { display: block; font-size: 15px; color: var(--apoio); }
+  .coluna { display: flex; flex-direction: column; gap: 14px; }
+
+  /* 1. Mensagem simulada, com cara de notificação de celular */
+  .notificacao { background: #FFFFFF; border: 1px solid var(--linha); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+  .notif-topo { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--apoio); }
+  .notif-app { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: 0.06em; color: var(--marinho); }
+  .notif-app svg { width: 26px; height: 10px; }
+  .notificacao strong { font-size: 18px; }
+
+  /* 2. A sessão: clínica e transporte em linhas com ícone */
+  .linha-info { display: flex; gap: 14px; align-items: center; }
+  .icone-info { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--azul-claro); color: var(--azul); }
+  .linha-info strong { display: block; font-size: 18px; }
+  .linha-info.caixa { padding: 14px; border: 1px solid #DCE6F2; border-radius: 12px; background: #F4F8FD; }
+  .linha-info.caixa .icone-info { background: #FFFFFF; }
+  #sessao-vaga { display: flex; flex-direction: column; gap: 12px; }
+  #motivo { font-size: 15px; }
+  #semana { display: flex; justify-content: center; }
+
+  /* Botões de resposta */
   .respostas { display: flex; flex-direction: column; gap: 10px; }
+  .paciente .botao { min-height: 52px; font-size: 17px; width: 100%; justify-content: center; border-radius: 12px; }
+  .paciente .botao:not(.principal) { color: var(--texto); border-color: #C3CFDD; }
+  .paciente .botao:not(.principal):hover { background: var(--fundo); }
+  .botao[aria-pressed="true"]:not(.principal) { background: var(--azul-claro); border-color: var(--azul); }
+  .botao.principal[aria-pressed="true"] { background: var(--marinho); border-color: var(--marinho); }
   .situacao { font-size: 15px; }
   .situacao.falhou { color: var(--vermelho); }
-  .urgente { background: var(--vermelho-claro); border-radius: 6px; padding: 14px 16px; }
-  .urgente a { color: var(--vermelho); font-weight: 600; }
-  .coluna { display: flex; flex-direction: column; gap: 16px; }
-  .voltar { align-self: flex-start; background: none; border: 0; padding: 8px 0; font: inherit; font-size: 16px; color: var(--azul); cursor: pointer; text-decoration: underline; }
-  /* Conversa: a pergunta da pessoa à direita, a resposta do SIRA à esquerda */
+
+  /* 192: sempre visível */
+  .caixa-192 { background: var(--vermelho-claro); border: 1px solid #F0C2BD; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; color: var(--vermelho); }
+  .caixa-192 strong { font-size: 18px; }
+  .paciente .botao.ligar-192 { background: var(--vermelho); border-color: var(--vermelho); color: #FFFFFF; }
+  .paciente .botao.ligar-192:hover { background: #8F1C13; border-color: #8F1C13; color: #FFFFFF; }
+
+  /* 3. Dúvidas: conversa com cara de aplicativo de mensagens */
+  .voltar { align-self: flex-start; background: none; border: 0; padding: 8px 0; font: inherit; font-size: 16px; font-weight: 600; color: var(--azul); cursor: pointer; }
+  .chat { padding: 0; gap: 0; overflow: hidden; }
+  .chat-topo { display: flex; gap: 12px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--linha); }
+  .avatar { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--marinho); color: #FFFFFF; }
+  .avatar svg { width: 24px; height: 10px; }
+  .chat-topo h1 { font-size: 18px; font-weight: 700; }
+  .chat-topo h1:focus { outline: none; }
+  .chat-corpo { padding: 16px; display: flex; flex-direction: column; gap: 14px; background: var(--fundo); }
   .conversa { display: flex; flex-direction: column; gap: 10px; }
-  .conversa:empty { display: none; }
-  .msg { max-width: 88%; padding: 12px 14px; border-radius: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 86%; padding: 12px 14px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; line-height: 1.45; }
   .msg.pessoa { align-self: flex-end; background: var(--azul); color: #FFFFFF; border-bottom-right-radius: 4px; }
   .msg.sira { align-self: flex-start; background: #FFFFFF; border: 1px solid var(--linha); border-bottom-left-radius: 4px; }
-  .msg.alerta { background: var(--vermelho-claro); border-color: var(--vermelho); }
+  .msg.alerta { background: var(--vermelho-claro); border-color: #F0C2BD; color: var(--vermelho); }
   .msg .fonte { font-size: 14px; }
   .msg .acoes { display: flex; flex-direction: column; gap: 8px; }
-  .msg .botao { min-height: 48px; font-size: 16px; }
-  .ligar { background: var(--vermelho) !important; border-color: var(--vermelho) !important; color: #FFFFFF !important; }
-  .perguntas { display: flex; flex-direction: column; gap: 8px; }
-  .perguntas .botao { justify-content: flex-start; text-align: left; font-weight: 500; min-height: 48px; padding: 8px 14px; }
-  .fixos { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; border-top: 1px solid var(--linha); }
+  .msg .botao { min-height: 46px; font-size: 16px; }
+  .msg .botao.ligar-192 { color: #FFFFFF; }
+  /* Perguntas prontas em botões arredondados, logo abaixo da última resposta */
+  .sugestoes-titulo { font-size: 14px; color: var(--apoio); }
+  .sugestoes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { min-height: 44px; padding: 8px 16px; border: 1px solid #A9C2E0; border-radius: 999px; background: #FFFFFF; color: var(--azul); font: inherit; font-size: 16px; font-weight: 500; text-align: left; cursor: pointer; }
+  .chip:hover { background: var(--azul-claro); }
+  .chip.feita { color: var(--apoio); border-color: var(--linha); }
+  .fixos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 16px 16px; border-top: 1px solid var(--linha); }
+  .fixos .botao { min-height: 48px; font-size: 16px; }
+  .paciente .fixos .perigo { color: var(--vermelho); border-color: #F0C2BD; }
+
   .rodape-paciente { padding: 12px 20px 20px; text-align: center; font-size: 14px; color: var(--apoio); }
+  @media (max-width: 440px) { .fixos { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -53,7 +95,7 @@
       <circle cx="18" cy="7" r="4" fill="currentColor"/>
       <circle cx="31" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
     </svg>
-    SIRA
+    RIDA
   </div>
 </header>
 
@@ -62,65 +104,83 @@
   <p id="falha" class="atencao" role="alert" hidden></p>
 
   <!-- 1. A mensagem que o paciente receberia no celular -->
-  <section id="mensagem" aria-labelledby="msg-titulo" hidden>
-    <div class="cartao">
-      <span class="rotulo">Mensagem simulada</span>
-      <h1 id="msg-titulo" class="grande"></h1>
+  <section id="mensagem" class="coluna" aria-labelledby="msg-titulo" hidden>
+    <span class="rotulo-mai">Mensagem simulada</span>
+    <div class="notificacao">
+      <div class="notif-topo">
+        <span class="notif-app"><svg width="36" height="14" viewBox="0 0 36 14" aria-hidden="true"> <line x1="5" y1="7" x2="27" y2="7" stroke="currentColor" stroke-width="2"/> <circle cx="5" cy="7" r="4" fill="currentColor"/> <circle cx="18" cy="7" r="4" fill="currentColor"/> <circle cx="31" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/> </svg> RIDA</span>
+        <span>agora</span>
+      </div>
+      <strong id="msg-titulo"></strong>
       <p id="msg-texto"></p>
-      <button type="button" class="botao principal" id="ver-detalhes">Ver detalhes</button>
     </div>
-    <p class="apoio pequeno" style="margin-top: 10px">Nada é enviado de verdade.</p>
+    <button type="button" class="botao principal" id="ver-detalhes">Ver detalhes</button>
+    <p class="apoio pequeno">Nada é enviado de verdade.</p>
   </section>
 
   <!-- 2. A sessão -->
-  <section id="sessao" aria-labelledby="titulo-sessao" hidden>
-    <div style="display: flex; flex-direction: column; gap: 16px">
-      <p id="antigo" class="atencao" role="alert" hidden>Este link é de um plano que foi substituído. Espere a nova mensagem.</p>
+  <section id="sessao" class="coluna" aria-labelledby="titulo-sessao" hidden>
+    <p id="antigo" class="atencao" role="alert" hidden>Este link é de um plano que foi substituído. Espere a nova mensagem.</p>
 
-      <div class="cartao">
-        <span class="rotulo">Nova sessão</span>
-        <h1 id="titulo-sessao" class="grande" tabindex="-1"></h1>
-        <div id="sessao-vaga">
-          <p id="clinica"></p>
-          <p id="cidade"></p>
-          <p id="transporte"></p>
+    <div class="cartao">
+      <span class="rotulo-mai">Próxima sessão</span>
+      <h1 id="titulo-sessao" class="grande" tabindex="-1"></h1>
+      <div id="sessao-vaga">
+        <div class="linha-info">
+          <span class="icone-info"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9.5 21v-6h5v6"/></svg></span>
+          <div><strong id="clinica"></strong><span id="cidade" class="sub"></span></div>
         </div>
-        <p id="sessao-sem-vaga" hidden>A equipe da clínica vai entrar em contato para remarcar.</p>
-        <p id="motivo" class="apoio pequeno"></p>
+        <div class="linha-info caixa">
+          <span class="icone-info"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8.5" cy="14.5" r="0.6"/><circle cx="15.5" cy="14.5" r="0.6"/></svg></span>
+          <div><strong id="transporte"></strong><span id="transporte-sub" class="sub"></span></div>
+        </div>
       </div>
-
-      <div class="cartao">
-        <span class="rotulo">Sua semana</span>
-        <div id="semana"></div>
-      </div>
-
-      <div id="responder" class="respostas">
-        <button type="button" class="botao principal" data-resposta="vou">Vou conseguir ir</button>
-        <button type="button" class="botao" data-resposta="preciso_de_ajuda">Preciso de ajuda</button>
-        <p id="resposta" class="situacao" role="status"></p>
-      </div>
-      <button type="button" class="botao" id="tirar-duvidas">Tirar dúvidas</button>
+      <p id="sessao-sem-vaga" hidden>A equipe da clínica vai entrar em contato para remarcar.</p>
+      <p id="motivo" class="apoio"></p>
     </div>
+
+    <div class="cartao">
+      <span class="rotulo-mai">Sua semana</span>
+      <div id="semana"></div>
+    </div>
+
+    <div id="responder" class="respostas">
+      <button type="button" class="botao principal" data-resposta="vou">Vou conseguir ir</button>
+      <button type="button" class="botao" data-resposta="preciso_de_ajuda">Preciso de ajuda</button>
+      <p id="resposta" class="situacao" role="status"></p>
+    </div>
+    <button type="button" class="botao" id="tirar-duvidas">Tirar dúvidas</button>
   </section>
 
   <!-- 3. Dúvidas: perguntas prontas, sem campo de texto e sem IA -->
-  <section id="duvidas" aria-labelledby="titulo-duvidas" hidden>
-    <div class="coluna">
-      <button type="button" class="voltar" id="voltar">← Voltar para a minha sessão</button>
-      <div>
-        <h1 id="titulo-duvidas" class="grande" tabindex="-1">Dúvidas</h1>
-        <p class="apoio pequeno">Toque em uma pergunta. Não substitui um profissional de saúde.</p>
+  <section id="duvidas" class="coluna" aria-labelledby="titulo-duvidas" hidden>
+    <button type="button" class="voltar" id="voltar">← Voltar para a minha sessão</button>
+    <div class="cartao chat">
+      <div class="chat-topo">
+        <span class="avatar"><svg width="36" height="14" viewBox="0 0 36 14" aria-hidden="true"> <line x1="5" y1="7" x2="27" y2="7" stroke="currentColor" stroke-width="2"/> <circle cx="5" cy="7" r="4" fill="currentColor"/> <circle cx="18" cy="7" r="4" fill="currentColor"/> <circle cx="31" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/> </svg></span>
+        <div>
+          <h1 id="titulo-duvidas" tabindex="-1">Dúvidas</h1>
+          <span class="sub">Respostas prontas. Não substitui um profissional de saúde.</span>
+        </div>
       </div>
-      <div id="conversa" class="conversa" role="log" aria-live="polite" aria-label="Conversa"></div>
-      <div id="perguntas" class="perguntas" role="group" aria-label="Perguntas"></div>
+      <div class="chat-corpo">
+        <div id="conversa" class="conversa" role="log" aria-live="polite" aria-label="Conversa">
+          <div class="msg sira"><p>Olá! Toque em uma pergunta para ver a resposta sobre a sua sessão.</p></div>
+        </div>
+        <p class="sugestoes-titulo" id="titulo-perguntas">Perguntas</p>
+        <div id="perguntas" class="sugestoes" role="group" aria-labelledby="titulo-perguntas"></div>
+      </div>
       <div class="fixos">
         <button type="button" class="botao" id="falar">Falar com a equipe</button>
-        <button type="button" class="botao" id="mal">Estou passando mal</button>
+        <button type="button" class="botao perigo" id="mal">Estou passando mal</button>
       </div>
     </div>
   </section>
 
-  <p class="urgente">Está passando mal? Ligue <a href="tel:192">192</a>.</p>
+  <div class="caixa-192">
+    <p>Está passando mal? <strong>Ligue 192.</strong></p>
+    <a class="botao ligar-192" href="tel:192">Ligar para o 192</a>
+  </div>
 </main>
 
 <footer class="rodape-paciente">Simulação com dados fictícios. Não substitui um profissional de saúde.</footer>

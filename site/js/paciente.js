@@ -96,14 +96,16 @@ function desenhar(d) {
   }
 
   // 2. A sessão
-  $("motivo").textContent = parada;
+  $("motivo").textContent = s.v ? `${parada} Por isso a sua sessão foi marcada nesta clínica.` : parada;
   $("sessao-vaga").hidden = !s.v;
   $("sessao-sem-vaga").hidden = Boolean(s.v);
   $("titulo-sessao").textContent = s.v ? maiuscula(diaEHora(s.v.hora, rel)) : "Ainda sem vaga";
   if (s.v) {
     $("clinica").textContent = `Clínica ${d.destino.nome}`;
-    $("cidade").textContent = `${d.destino.cidade}, ${s.viagem} min de viagem`;
-    $("transporte").textContent = s.saida !== null ? `O transporte sai às ${horaMinuto(s.saida)}` : "Sem transporte combinado";
+    $("cidade").textContent = `${d.destino.cidade} · ${s.viagem} min de viagem`;
+    const comTransporte = s.saida !== null;
+    $("transporte").textContent = comTransporte ? `Transporte sai às ${horaMinuto(s.saida)}` : "Sem transporte combinado";
+    $("transporte-sub").textContent = comTransporte ? "Esteja pronto nesse horário." : "Se precisar, peça em Tirar dúvidas.";
   }
   $("semana").replaceChildren(semana(s.semana));
 
@@ -149,6 +151,7 @@ function acoes(...botoes) {
 
 function perguntar(id) {
   const pergunta = PERGUNTAS.find((p) => p.id === id);
+  document.querySelector(`#perguntas [data-id="${id}"]`)?.classList.add("feita"); // já perguntada: fica mais clara
   mensagem("pessoa", pergunta.texto);
   const r = responderPergunta(id, sessao, dados, rel);
   const extras = [];
@@ -193,7 +196,7 @@ async function pedir(motivo) {
 
 function passandoMal() {
   mensagem("pessoa", "Estou passando mal.");
-  const ligar = elemento("a", "Ligar para o 192", "botao ligar");
+  const ligar = elemento("a", "Ligar para o 192", "botao ligar-192");
   ligar.href = "tel:192";
   mensagem("sira", "Ligue agora para o 192 (SAMU).", [acoes(ligar)], "alerta");
 }
@@ -204,7 +207,7 @@ function mostrar(tela) {
 
 function abrirDuvidas() {
   mostrar("duvidas");
-  document.title = "Dúvidas · SIRA";
+  document.title = "Dúvidas · RIDA";
   $("titulo-duvidas").focus();
 }
 
@@ -216,18 +219,23 @@ async function iniciar() {
       if (b.dataset.resposta === "preciso_de_ajuda") abrirDuvidas();
     });
   }
-  for (const p of PERGUNTAS) $("perguntas").append(botaoAcao(p.texto, () => perguntar(p.id)));
+  // Perguntas prontas em botões arredondados (sem campo de texto)
+  for (const p of PERGUNTAS) {
+    const b = botaoAcao(p.texto, () => perguntar(p.id), "chip");
+    b.dataset.id = p.id;
+    $("perguntas").append(b);
+  }
   $("tirar-duvidas").addEventListener("click", abrirDuvidas);
   $("falar").addEventListener("click", escolherMotivo);
   $("mal").addEventListener("click", passandoMal);
   $("voltar").addEventListener("click", () => {
     mostrar("sessao");
-    document.title = "Minha sessão · SIRA";
+    document.title = "Minha sessão · RIDA";
     $("titulo-sessao").focus();
   });
   $("ver-detalhes").addEventListener("click", () => {
     mostrar("sessao");
-    document.title = "Minha sessão · SIRA";
+    document.title = "Minha sessão · RIDA";
     $("titulo-sessao").focus();
   });
 

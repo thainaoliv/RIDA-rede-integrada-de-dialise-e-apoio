@@ -29,11 +29,11 @@ export const diaCurto = (hora) => CURTOS[Math.floor(hora / 24) % 7];
 
 // Desenho de cada estado. A palavra embaixo do quadrado garante que a cor não é o único sinal.
 const ESTADOS = {
-  feita: { nome: "feita", fundo: "#0B57A4", borda: "#0B57A4", sinal: "certo", corSinal: "#FFFFFF" },
-  faltou: { nome: "faltou", fundo: "#FFFFFF", borda: "#B42318", sinal: "x", corSinal: "#B42318" },
-  nova: { nome: "nova vaga", fundo: "#D99A00", borda: "#D99A00" },
-  semvaga: { nome: "sem vaga", fundo: "#B42318", borda: "#B42318", sinal: "x", corSinal: "#FFFFFF" },
-  marcada: { nome: "marcada", fundo: "#FFFFFF", borda: "#A9B6C5" },
+  feita: { nome: "feita", fundo: "#0B57A4", borda: "#0B57A4", sinal: "certo", corSinal: "#FFFFFF", corNome: "#0B57A4" },
+  faltou: { nome: "faltou", fundo: "#FFFFFF", borda: "#B42318", sinal: "x", corSinal: "#B42318", corNome: "#B42318" },
+  nova: { nome: "nova vaga", fundo: "#D99A00", borda: "#D99A00", corNome: "#8A5A00" }, // âmbar escuro: o claro some no branco
+  semvaga: { nome: "sem vaga", fundo: "#B42318", borda: "#B42318", sinal: "x", corSinal: "#FFFFFF", corNome: "#B42318" },
+  marcada: { nome: "marcada", fundo: "#FFFFFF", borda: "#A9B6C5", corNome: "#526277" },
 };
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -70,7 +70,7 @@ export function semana(sessoes) {
     }
     const nomeDia = el("text", { x: cx, y: 46, "text-anchor": "middle", "font-size": 14, "font-weight": 500, fill: "#14233A" });
     nomeDia.textContent = diaCurto(s.hora);
-    const nomeEstado = el("text", { x: cx, y: 64, "text-anchor": "middle", "font-size": 14, fill: "#526277" });
+    const nomeEstado = el("text", { x: cx, y: 64, "text-anchor": "middle", "font-size": 14, "font-weight": 500, fill: e.corNome });
     nomeEstado.textContent = e.nome;
     svg.append(nomeDia, nomeEstado);
     descricao.push(`${dia(s.hora)}, ${s.hora % 24}h, ${e.nome}`);
