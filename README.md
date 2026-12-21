@@ -67,7 +67,7 @@ Quando isso acontece, alguém precisa decidir em poucas horas **para onde vai ca
 |---|---|
 | **Coordenação regional** | Vê a rede inteira (**Rede**, **Pacientes**, **Unidades**, **Avisos**). Monta e aprova o plano, troca vagas e atende pedidos de ajuda. |
 | **Clínica** | Vê só a própria unidade (**Minha unidade**): quem vai chegar, marca "não veio", pede troca, informa interrupção e diz quantas vagas pode oferecer. |
-| **Paciente** | Abre um link, sem senha. Vê hora, clínica, cidade e saída do transporte, responde "Vou conseguir ir" ou "Preciso de ajuda" e tira dúvidas em uma conversa de perguntas prontas. |
+| **Paciente** | Abre um link, sem senha. Vê hora, clínica, cidade e saída do transporte, responde "Vou conseguir ir" ou "Preciso de ajuda" e tira dúvidas em uma conversa. |
 
 A decisão é sempre da equipe: **o sistema sugere, a coordenação aprova**. Uma clínica nunca troca um paciente sozinha. Ela pede à coordenação, e assim duas clínicas nunca disputam a mesma vaga.
 
@@ -175,7 +175,6 @@ A IA (Google Gemini) tem **uma tarefa só**: ler o texto de um aviso (da companh
 - **Só o texto do aviso vai para a IA.** Nenhum dado de paciente.
 - **Cada aviso é lido uma vez** e fica guardado no banco. Isso limita o custo. A espera máxima é de 15 segundos.
 - **Plano B:** sem chave, sem internet ou com erro, a tela usa uma leitura gravada antes pela mesma IA e diz isso na tela.
-- A conversa de dúvidas do paciente **não usa IA**: são perguntas prontas, respondidas com os dados da sessão dele.
 
 **Quantos avisos ela leu certo:** **12 de 12** (risco, cidades, início e fim iguais ao gabarito), com o modelo `gemini-3.5-flash-lite`, cerca de 1 segundo por aviso. São 12 avisos fictícios escritos por nós, uma amostra pequena: isso não prova que a IA acerta avisos reais. Antes, o modelo `gemini-3.8-flash` respondia "muita demanda" ou passava de 15 segundos, e por isso trocamos.
 
@@ -183,8 +182,6 @@ A IA (Google Gemini) tem **uma tarefa só**: ler o texto de um aviso (da companh
 python python/medir_ia.py          # compara as leituras gravadas com o gabarito
 python python/medir_ia.py --ler    # pede leituras novas à IA (a chave é pedida na hora, sem aparecer)
 ```
-
-**IA no desenvolvimento:** usamos o **Claude Code** (Anthropic) como ferramenta de apoio para escrever e revisar o código, rodar os testes e pesquisar as fontes. As decisões sobre o sistema e as regras foram nossas.
 
 ---
 
