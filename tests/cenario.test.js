@@ -247,6 +247,16 @@ test("a clínica informa de novo: a mais recente substitui a anterior (Rede e Av
   assert.deepEqual(pendentes.map((i) => i.id), [3, 2]);
 });
 
+test("clínica corrige depois da aprovação: a correção volta a pedir plano", () => {
+  const aprovado = { paradas: ["cedro"], de: "2026-12-17", ate: "2026-12-19", aprovado_em: 100 };
+  const antes = { ...informada, id: 1, de: "2026-12-17", ate: "2026-12-19", informada_em: 50 };
+  assert.equal(paradasPendentes([antes], aprovado, REL).length, 0); // o plano já cobre
+  const soHoje = { ...informada, id: 2, de: "2026-12-17", ate: "2026-12-17", informada_em: 150 };
+  assert.deepEqual(paradasPendentes([soHoje, antes], aprovado, REL).map((i) => i.id), [2]);
+  const mesmasDatas = { ...antes, id: 3, informada_em: 150 };
+  assert.equal(paradasPendentes([mesmasDatas], aprovado, REL).length, 0); // nada mudou
+});
+
 test("Preparar plano marca a clínica, as datas e o motivo; parada já começada conta de hoje", () => {
   const c = cenarioDaInformada(informada, REL);
   assert.deepEqual([c.paradas, c.de, c.ate, c.motivo, c.motivoTexto], [["cedro"], "2026-12-18", "2026-12-19", "outro", "Reforma elétrica"]);

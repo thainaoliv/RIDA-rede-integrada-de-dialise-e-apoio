@@ -18,11 +18,18 @@ export const NOME_DO_PEDIDO = {
 // A frase do topo: parada no plano aprovado, parada informada que ainda vale, ou funcionando.
 export function situacao(d, rel) {
   const base = `${d.clinica.cidade}, ${d.clinica.maquinas} máquinas.`;
-  if (d.parada) {
-    return { parada: true, texto: `${base} Interrupção ${quandoPara(d.parada, rel)} no plano aprovado. Motivo: ${(d.parada.motivo === "outro" && d.parada.motivo_texto ? d.parada.motivo_texto : MOTIVOS[d.parada.motivo] ?? "").toLowerCase()}.` };
-  }
   // A lista vem da mais recente para a mais antiga; a mais recente substitui as outras.
   const informada = d.paradas_informadas[0];
+  if (d.parada) {
+    // Informada depois da aprovação, com outras datas: a coordenação ainda precisa aprovar um plano novo.
+    const mudanca = informada && informada.ate >= rel.hoje && informada.informada_em > (d.plano?.aprovado_em ?? Infinity)
+      && (informada.de !== d.parada.de || informada.ate !== d.parada.ate);
+    // Com mudança, mostra só a atual (datas e motivo novos), sem repetir o plano antigo.
+    const vale = mudanca ? informada : d.parada;
+    const motivo = (vale.motivo === "outro" && vale.motivo_texto ? vale.motivo_texto : MOTIVOS[vale.motivo] ?? "").toLowerCase();
+    return { parada: true, texto: `${base} Interrupção ${quandoPara(vale, rel)}${mudanca ? "" : " no plano aprovado"}. Motivo: ${motivo}.`
+      + (mudanca ? " Mudança informada à coordenação, que ainda vai aprovar o plano novo." : "") };
+  }
   if (informada && informada.ate >= rel.hoje) return { parada: true, texto: `${base} Interrupção informada à coordenação, ${quandoPara(informada, rel)}.` };
   return { parada: false, texto: `${base} Funcionando.` };
 }

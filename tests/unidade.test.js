@@ -24,6 +24,16 @@ test("parada informada só conta enquanto não acabou", () => {
   assert.equal(situacao({ ...base, paradas_informadas: [acabou] }, REL).parada, false);
 });
 
+test("plano aprovado e depois a clínica corrige: mostra só a interrupção atual, com o motivo novo", () => {
+  const parada = { de: "2026-12-17", ate: "2026-12-19", motivo: "maquina", motivo_texto: null };
+  const soHoje = { de: "2026-12-17", ate: "2026-12-17", motivo: "agua", motivo_texto: null, informada_em: 200 };
+  const d = { ...base, parada, plano: { aprovado_em: 100, chegadas: [] }, paradas_informadas: [soHoje] };
+  assert.equal(situacao(d, REL).texto, "São Vicente, 12 máquinas. Interrupção hoje. Motivo: falta de água."
+    + " Mudança informada à coordenação, que ainda vai aprovar o plano novo.");
+  const antes = { ...soHoje, informada_em: 50 };
+  assert.doesNotMatch(situacao({ ...d, paradas_informadas: [antes] }, REL).texto, /Mudança/);
+});
+
 test("informada de novo: vale a mais recente (a primeira da lista), mesmo que a antiga fosse mais longa", () => {
   const antiga = { de: "2026-12-17", ate: "2026-12-19", motivo: "agua", motivo_texto: null, informada_em: 0 };
   const soHoje = { ...antiga, ate: "2026-12-17", informada_em: 1 };

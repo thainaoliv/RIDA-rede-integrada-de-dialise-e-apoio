@@ -235,9 +235,13 @@ export function substituida(i, informadas) {
 }
 
 // As que ainda pedem plano: são as mais recentes de cada clínica, não acabaram
-// e nenhum plano aprovado já cobre essa clínica nessas datas.
+// e o plano aprovado ainda não cobre. Cobre quando inclui a clínica e foi aprovado depois
+// de a clínica informar (com datas que se cruzam), ou quando tem exatamente as mesmas datas.
+// Informada depois da aprovação, com outras datas, é uma correção: pede plano novo.
 export function paradasPendentes(informadas, aprovado, rel = relogio()) {
-  const coberta = (i) => aprovado?.de && aprovado.paradas.includes(i.clinica) && aprovado.de <= i.ate && aprovado.ate >= i.de;
+  const coberta = (i) => aprovado?.de && aprovado.paradas.includes(i.clinica) && (
+    (aprovado.de === i.de && aprovado.ate === i.ate)
+    || (!(i.informada_em > aprovado.aprovado_em) && aprovado.de <= i.ate && aprovado.ate >= i.de));
   return informadas.filter((i) => i.de && i.ate >= rel.hoje && !coberta(i) && !substituida(i, informadas));
 }
 
