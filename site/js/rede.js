@@ -31,11 +31,10 @@ function alternarClinica(id) {
 }
 
 function desenharControles() {
-  for (const b of $("clinicas").children) {
-    const parada = cenario.paradas.includes(b.dataset.id);
-    b.setAttribute("aria-pressed", String(parada));
-    b.firstChild.textContent = parada ? "✕ " : "";
-  }
+  // O ✕ da clínica parada vem do CSS, pelo aria-pressed.
+  for (const b of $("clinicas").children) b.setAttribute("aria-pressed", String(cenario.paradas.includes(b.dataset.id)));
+  const n = cenario.paradas.length;
+  $("mapa-estado").textContent = n === 0 ? "Nenhuma clínica parada" : n === 1 ? "1 clínica parada" : `${n} clínicas paradas`;
   // Limites do calendário: começa de hoje até daqui a 3 dias; termina no máximo 3 dias depois.
   $("de").min = rel.hoje;
   $("de").max = somarDias(rel.hoje, DIAS_ATE_INICIO);
@@ -44,26 +43,39 @@ function desenharControles() {
   $("de").value = cenario.de;
   $("ate").value = cenario.ate;
   $("so-hoje").setAttribute("aria-pressed", String(cenario.de === rel.hoje && cenario.ate === rel.hoje));
+  $("limite-datas").textContent = `${frasePeriodo(cenario.de, cenario.ate)} Começa em até 3 dias e dura no máximo 3.`;
+}
+
+// "Período de 3 dias, de 20/12/2026 a 22/12/2026." As datas vêm como "2026-12-20".
+function frasePeriodo(de, ate) {
+  if (!de || !ate || ate < de) return "";
+  const data = (d) => d.split("-").reverse().join("/");
+  const dias = Math.round((Date.parse(ate) - Date.parse(de)) / 86400000) + 1;
+  return dias === 1 ? `Período de 1 dia: ${data(de)}.` : `Período de ${dias} dias, de ${data(de)} a ${data(ate)}.`;
 }
 
 function desenharPlano(r) {
   $("nada").hidden = Boolean(r);
   $("plano").hidden = !r;
+  $("cenario").hidden = !r;
   const erro = erroNasDatas(cenario.de, cenario.ate, rel);
   $("nada").textContent = cenario.paradas.length && erro
     ? erro
-    : "Nenhuma clínica parada. Toque em uma clínica no mapa ou na lista acima.";
+    : "Nenhuma clínica parada. Toque em uma clínica no mapa ou nas opções acima.";
+
+  // Os cartões aparecem sempre: zero sem clínica parada, "–" quando as datas não valem.
+  const m = r ? r.medida : null;
+  const valor = (n) => (m ? n : cenario.paradas.length ? "–" : 0);
+  $("n-afetados").textContent = valor(m?.afetados);
+  $("n-prazo").textContent = valor(m && m.afetados - m.atrasados);
+  $("n-atrasados").textContent = valor(m && m.atrasados - m.semVaga); // medir conta quem ficou sem vaga como atrasado
+  $("n-semvaga").textContent = valor(m?.semVaga);
+  $("linha-atrasados").className = m && m.atrasados - m.semVaga ? "cartao ruim" : "cartao";
+  $("linha-semvaga").className = m && m.semVaga ? "cartao ruim" : "cartao";
   if (!r) return;
 
-  const m = r.medida;
   $("cenario").textContent = descrever(rede, cenario, rel) +
     (m.afetados ? "" : ". Nenhum paciente tem sessão nesse período (domingo não há sessão).");
-  $("n-afetados").textContent = m.afetados;
-  $("n-prazo").textContent = m.afetados - m.atrasados;
-  $("n-atrasados").textContent = m.atrasados - m.semVaga; // medir conta quem ficou sem vaga como atrasado
-  $("n-semvaga").textContent = m.semVaga;
-  $("linha-atrasados").className = m.atrasados - m.semVaga ? "ruim" : "";
-  $("linha-semvaga").className = m.semVaga ? "ruim" : "";
 
   $("alerta-semvaga").hidden = !m.semVaga;
   $("alerta-semvaga").textContent = `✕ ${pessoas(m.semVaga)} sem vaga. Veja quem são na tela Pacientes.`;
@@ -81,23 +93,34 @@ function desenharPlano(r) {
     $("extra-botao").textContent = r.usarExtra ? "Tirar do plano" : "Incluir no plano";
   }
 
-  // Para onde vão: da cidade que mais recebe para a que menos recebe
-  const lista = $("destinos");
-  lista.replaceChildren();
+  // Para onde vão: da cidade que mais recebe para a que menos recebe.
+  // A barra mostra a quantidade em relação à cidade que mais recebe.
   const ordem = Object.entries(r.recebem).sort((a, b) => b[1] - a[1]);
-  for (const [id, n] of ordem) {
-    const li = document.createElement("li");
-    const nome = document.createElement("span");
-    nome.textContent = `Clínica ${r.porId[id].nome}`;
+  const maior = ordem.length ? ordem[0][1] : 1;
+  $("destinos").replaceChildren(...ordem.map(([id, n]) => {
     const cidade = document.createElement("strong");
     cidade.textContent = r.porId[id].cidade;
-    const esquerda = document.createElement("div");
-    esquerda.append(cidade, document.createElement("br"), nome);
+    const nome = document.createElement("span");
+    nome.className = "nome";
+    nome.textContent = ` · Clínica ${r.porId[id].nome}`;
+    const esquerda = document.createElement("span");
+    esquerda.append(cidade, nome);
     const qtd = document.createElement("strong");
-    qtd.textContent = pessoas(n);
-    li.append(esquerda, qtd);
-    lista.append(li);
-  }
+    qtd.textContent = n; // o título da lista diz "pacientes"
+    const linha = document.createElement("div");
+    linha.className = "linha";
+    linha.append(esquerda, qtd);
+    const barra = document.createElement("div");
+    barra.className = "barra";
+    barra.style.width = `${(n / maior) * 100}%`;
+    const fundo = document.createElement("div");
+    fundo.className = "fundo-barra";
+    fundo.setAttribute("aria-hidden", "true");
+    fundo.append(barra);
+    const li = document.createElement("li");
+    li.append(linha, fundo);
+    return li;
+  }));
 }
 
 // Motivo e botão "Aprovar plano". O servidor confere as vagas antes de salvar.
@@ -189,7 +212,7 @@ function desenhar() {
 }
 
 async function iniciar() {
-  $("agora").textContent = `Agora: ${agoraPorExtenso()}`;
+  $("agora").textContent = `Agenda de hoje · ${agoraPorExtenso()}`;
   try {
     rede = await carregarRede();
   } catch (e) {
@@ -204,7 +227,10 @@ async function iniciar() {
     b.type = "button";
     b.className = "alternar clinica-btn";
     b.dataset.id = c.id;
-    b.append(document.createTextNode(""), `${c.cidade} (${c.nome})`);
+    const nome = document.createElement("span");
+    nome.className = "nome";
+    nome.textContent = `(${c.nome})`;
+    b.append(c.cidade, nome);
     b.addEventListener("click", () => alternarClinica(c.id));
     $("clinicas").append(b);
   }

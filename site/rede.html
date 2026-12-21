@@ -10,47 +10,71 @@
 <link rel="stylesheet" href="css/base.css">
 <style>
   /* Só desta página */
-  .controles { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-  .grupo { display: flex; flex-direction: column; gap: 6px; }
-  .grupo > span { font-size: 14px; color: var(--apoio); }
+  /* Clínicas e período */
+  .controles { padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+  .controles-topo { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; }
+  .controles-topo h2 { font-size: 16px; }
   .opcoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .clinica-btn[aria-pressed="true"] { background: var(--vermelho-claro); border-color: var(--vermelho); color: var(--vermelho); }
-  .linha-controles { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: flex-end; }
+  /* Botão de clínica: ponto cinza quando aberta, ✕ vermelho quando parada */
+  .clinica-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; font-weight: 500; }
+  .clinica-btn::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8A98AA; }
+  .clinica-btn .nome { font-size: 14px; color: var(--apoio); font-weight: 400; }
+  .clinica-btn[aria-pressed="true"] { background: var(--vermelho-claro); border-color: var(--vermelho); color: var(--vermelho); font-weight: 600; }
+  .clinica-btn[aria-pressed="true"]::before { content: "✕"; width: auto; height: auto; background: none; }
+  .clinica-btn[aria-pressed="true"] .nome { color: var(--vermelho); }
+  .periodo { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; justify-content: space-between; margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--linha); }
+  .datas label { color: var(--texto); }
+  #so-hoje { color: var(--azul); font-weight: 600; }
 
+  /* Mapa e plano lado a lado. No computador o mapa acompanha a rolagem do plano. */
   .grade { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
   .mapa-bloco { flex: 999 1 520px; min-width: 0; overflow: hidden; }
+  .mapa-topo { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; padding: 12px 16px; font-size: 14px; color: var(--apoio); }
+  .legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .legenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .legenda i { display: inline-block; box-sizing: border-box; }
+  .legenda .aberta { width: 12px; height: 12px; border: 2px solid var(--marinho); border-radius: 50%; }
+  .legenda .parada { width: 12px; height: 12px; border: 2px solid var(--vermelho); border-radius: 50%; background: radial-gradient(var(--vermelho) 0 2.5px, #FFFFFF 3px); }
+  .legenda .recebe { width: 18px; height: 3px; background: var(--azul); border-radius: 2px; }
   #mapa { height: 560px; }
-  .painel { flex: 1 1 290px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-  #plano { display: flex; flex-direction: column; gap: 16px; }
-  .numeros { margin: 0; }
-  .numeros div { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--linha); }
-  .numeros dd { margin: 0; font-size: 20px; font-weight: 600; }
-  .numeros .ruim dd { color: var(--vermelho); }
-  .semvaga { background: var(--vermelho-claro); color: var(--vermelho); border-radius: 6px; padding: 14px 16px; font-weight: 600; }
+  .painel { flex: 1 1 320px; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+  #plano { display: flex; flex-direction: column; gap: 18px; }
+  #nada { padding: 14px 16px; border: 1px dashed #B9CDE5; border-radius: 10px; background: #F5F9FE; }
+  .semvaga { background: var(--vermelho-claro); color: var(--vermelho); border-radius: 8px; padding: 14px 16px; font-weight: 600; }
   .atencao { display: flex; flex-direction: column; gap: 10px; }
+  /* Para onde vão: barra azul do tamanho da quantidade, como as linhas do mapa */
+  .destinos-topo { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
   .destinos { margin: 0; padding: 0; list-style: none; }
-  .destinos li { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--linha); }
-  .destinos li span { color: var(--apoio); font-size: 14px; }
-  .aprovar { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--linha); }
-  .aprovar select { min-height: 44px; padding: 0 10px; border: 1px solid var(--borda-botao); border-radius: 6px; font: inherit; color: var(--texto); background: #FFFFFF; }
+  .destinos li { padding: 8px 0; border-top: 1px solid var(--linha); }
+  .destinos .linha { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .destinos .nome { color: var(--apoio); font-size: 14px; }
+  .destinos .fundo-barra { margin-top: 6px; height: 6px; border-radius: 3px; background: var(--azul-claro); }
+  .destinos .barra { height: 100%; border-radius: 3px; background: var(--azul); }
+  .aprovar { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; border-top: 1px solid var(--linha); }
+  .aprovar select { min-height: 44px; padding: 0 10px; border: 1px solid var(--borda-botao); border-radius: 8px; font: inherit; color: var(--texto); background: #FFFFFF; }
   .motivo-outro { display: flex; flex-direction: column; gap: 4px; }
   .motivo-outro[hidden] { display: none; }
-  .motivo-outro input { min-height: 44px; padding: 0 10px; border: 1px solid var(--borda-botao); border-radius: 6px; font: inherit; color: var(--texto); }
+  .motivo-outro input { min-height: 44px; padding: 0 10px; border: 1px solid var(--borda-botao); border-radius: 8px; font: inherit; color: var(--texto); }
   .motivo-outro p { margin: 0; }
   .opcoes.datas { align-items: flex-end; }
   /* Paradas informadas pelas clínicas, esperando plano */
   .informadas { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
   .informada { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
   .informada p { margin: 0; }
-  .datas label { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14px; color: var(--apoio); }
-  .datas input { min-height: 44px; padding: 0 10px; border: 1px solid var(--borda-botao); border-radius: 6px; font: inherit; color: var(--texto); background: #FFFFFF; }
-  .grupo p { margin: 0; }
+  .datas label { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 14px; }
+  .datas input { min-height: 44px; padding: 0 10px; border: 1px solid var(--borda-botao); border-radius: 8px; font: inherit; color: var(--texto); background: #FFFFFF; }
   #aprovacao:empty { display: none; }
   #aprovacao.feito { color: var(--azul); font-weight: 600; }
   #aprovacao.falhou { color: var(--vermelho); font-weight: 600; }
 
+  @media (min-width: 701px) {
+    .mapa-bloco { position: sticky; top: 20px; }
+  }
   @media (max-width: 700px) {
     #mapa { height: 340px; }
+    .controles { padding: 16px; }
+    /* No celular o botão mostra só a cidade, para caberem vários por linha */
+    .clinica-btn .nome { display: none; }
   }
 </style>
 </head>
@@ -78,11 +102,12 @@
   <main class="faixa">
     <div class="cabeca">
       <div>
+        <p class="sobretitulo">Rede · Baixada Santista</p>
         <h1>Rede da Baixada Santista</h1>
         <p class="apoio" id="agora"></p>
       </div>
       <div class="acoes">
-        <button type="button" class="botao" id="recomecar">Recomeçar</button>
+        <button type="button" class="botao principal" id="recomecar">Recomeçar</button>
       </div>
     </div>
 
@@ -95,42 +120,48 @@
     </section>
 
     <section class="bloco controles" aria-label="Parada">
-      <div class="grupo">
-        <span id="rotulo-clinicas">Clínicas paradas: toque aqui ou no mapa</span>
-        <div class="opcoes" id="clinicas" role="group" aria-labelledby="rotulo-clinicas"></div>
+      <div class="controles-topo">
+        <h2 id="rotulo-clinicas">Clínicas paradas no período</h2>
+        <p class="apoio pequeno">Toque para marcar uma clínica parada. Ou toque no mapa.</p>
       </div>
-      <div class="linha-controles">
-        <div class="grupo">
-          <span id="rotulo-datas">Período da parada</span>
-          <div class="opcoes datas" role="group" aria-labelledby="rotulo-datas" aria-describedby="limite-datas">
-            <label>De <input type="date" id="de" required></label>
-            <label>Até <input type="date" id="ate" required></label>
-            <button type="button" class="alternar" id="so-hoje">Só hoje</button>
-          </div>
-          <p id="limite-datas" class="apoio pequeno">Começa em até 3 dias e dura no máximo 3 dias.</p>
+      <div class="opcoes" id="clinicas" role="group" aria-labelledby="rotulo-clinicas"></div>
+      <div class="periodo">
+        <div class="opcoes datas" role="group" aria-label="Período da parada" aria-describedby="limite-datas">
+          <label>De <input type="date" id="de" required></label>
+          <label>Até <input type="date" id="ate" required></label>
+          <button type="button" class="alternar" id="so-hoje">Só hoje</button>
         </div>
         <button type="button" class="botao" id="exemplo">Ver exemplo: Santos por 3 dias</button>
       </div>
+      <p id="limite-datas" class="apoio pequeno" style="margin-top: -4px"></p>
     </section>
 
     <div class="grade">
       <section class="bloco mapa-bloco" aria-label="Mapa da rede">
+        <div class="mapa-topo">
+          <span id="mapa-estado">Nenhuma clínica parada</span>
+          <span class="legenda" aria-hidden="true">
+            <span><i class="aberta"></i>Unidade aberta</span>
+            <span><i class="parada"></i>Parada</span>
+            <span><i class="recebe"></i>Para onde vão</span>
+          </span>
+        </div>
         <div id="mapa"></div>
       </section>
 
       <section class="bloco painel" aria-labelledby="titulo-plano" aria-live="polite">
         <h2 id="titulo-plano">Plano sugerido</h2>
         <p id="ultimo" class="apoio pequeno" hidden></p>
-        <p id="nada" class="apoio">Nenhuma clínica parada. Toque em uma clínica no mapa ou na lista acima.</p>
+        <p id="nada">Nenhuma clínica parada. Toque em uma clínica no mapa ou nas opções acima.</p>
+        <p id="cenario" class="apoio" hidden></p>
+        <dl class="cartoes">
+          <div class="cartao"><dt>Pacientes afetados</dt><dd id="n-afetados">0</dd></div>
+          <div class="cartao bom"><dt>Com vaga no prazo</dt><dd id="n-prazo">0</dd></div>
+          <div class="cartao" id="linha-atrasados"><dt>Atrasados</dt><dd id="n-atrasados">0</dd></div>
+          <div class="cartao" id="linha-semvaga"><dt>Sem vaga</dt><dd id="n-semvaga">0</dd></div>
+        </dl>
 
         <div id="plano" hidden>
-            <p id="cenario" class="apoio"></p>
-            <dl class="numeros">
-              <div><dt>Pacientes afetados</dt><dd id="n-afetados"></dd></div>
-              <div><dt>Com vaga no prazo</dt><dd id="n-prazo"></dd></div>
-              <div id="linha-atrasados"><dt>Atrasados</dt><dd id="n-atrasados"></dd></div>
-              <div id="linha-semvaga"><dt>Sem vaga</dt><dd id="n-semvaga"></dd></div>
-            </dl>
 
             <p id="alerta-semvaga" class="semvaga" hidden></p>
 
@@ -143,7 +174,10 @@
             </div>
 
             <div>
-              <h2>Para onde vão</h2>
+              <div class="destinos-topo">
+                <h2>Para onde vão</h2>
+                <span class="apoio pequeno">pacientes</span>
+              </div>
               <ul class="destinos" id="destinos"></ul>
             </div>
 
