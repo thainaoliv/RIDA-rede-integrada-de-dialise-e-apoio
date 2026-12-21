@@ -51,7 +51,7 @@ function motivoDoBanco(Throwable $e): string
         $numero === '1040', $numero === '1203', $numero === '1226' => 'O banco está com muitas conexões agora. Espere um minuto e tente de novo.',
         $numero === '2006', $numero === '2013', $numero === '4031' => 'A conexão com o banco caiu. Tente de novo.',
         $numero === '1205', $numero === '1213' => 'O banco estava ocupado com outro pedido. Tente de novo.',
-        $geral === '42S02', $numero === '1146' => 'Falta uma tabela no banco. Confira se todos os arquivos de banco/ foram importados.',
+        $geral === '42S02', $numero === '1146' => 'Falta uma tabela no banco. Importe os arquivos de banco/ que ainda faltam (o mais novo é 9-avisos.sql).',
         $geral === '42S22', $numero === '1054' => 'Falta uma coluna no banco. Importe os arquivos de banco/ que ainda faltam (o mais novo é 8-transporte-no-plano.sql).',
         default => "O banco não respondeu (erro $numero). Tente de novo em alguns instantes.",
     };

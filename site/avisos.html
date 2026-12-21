@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avisos · SIRA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<style>
+  /* Só desta página */
+  #conteudo { display: flex; flex-direction: column; gap: 12px; }
+  #caixa { display: flex; flex-wrap: wrap; overflow: hidden; }
+  .lista { flex: 1 1 250px; margin: 0; padding: 0; list-style: none; border-right: 1px solid var(--linha); }
+  .lista .item {
+    display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 44px; text-align: left;
+    border: 0; border-left: 3px solid transparent; border-bottom: 1px solid var(--linha);
+    background: #FFFFFF; color: var(--texto); font: inherit; padding: 14px 16px; cursor: pointer;
+  }
+  .lista .item:hover { background: var(--fundo); }
+  .lista .item[aria-current="true"] { border-left-color: var(--azul); background: var(--azul-claro); }
+  .lista .clinica { color: var(--vermelho); font-weight: 600; }
+  #detalhe { flex: 999 1 520px; min-width: 0; box-sizing: border-box; padding: 24px 28px; display: flex; flex-direction: column; gap: 24px; }
+  .texto-aviso { font-size: 18px; line-height: 1.6; max-width: 720px; margin-top: 6px; }
+  mark { background: #FFE9A8; color: var(--texto); padding: 1px 3px; border-radius: 3px; }
+  .campos { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px 16px; background: var(--fundo); border-radius: 6px; margin-top: 10px; }
+  .campo { flex: 1 1 130px; display: flex; flex-direction: column; }
+  .afetadas { display: flex; flex-direction: column; gap: 10px; }
+  .clinicas-afetadas { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .horarios { display: block; }
+  #status:empty { display: none; }
+
+  @media (max-width: 700px) {
+    .lista { border-right: 0; border-bottom: 1px solid var(--linha); }
+    #detalhe { padding: 18px 16px; }
+    .texto-aviso { font-size: 17px; }
+  }
+</style>
+</head>
+<body class="sistema" data-perfil="coordenacao">
+<aside class="lateral">
+  <div class="marca">
+    <svg width="36" height="14" viewBox="0 0 36 14" aria-hidden="true">
+      <line x1="5" y1="7" x2="27" y2="7" stroke="currentColor" stroke-width="2"/>
+      <circle cx="5" cy="7" r="4" fill="currentColor"/>
+      <circle cx="18" cy="7" r="4" fill="currentColor"/>
+      <circle cx="31" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+    </svg>
+    SIRA
+  </div>
+  <nav class="menu-lado" aria-label="Telas">
+    <a href="rede.html">Rede</a>
+    <a href="pacientes.html">Pacientes</a>
+    <a href="unidades.html">Unidades</a>
+    <a href="avisos.html" aria-current="page">Avisos</a>
+  </nav>
+  <div class="conta"></div>
+</aside>
+
+<div class="area">
+  <main class="faixa">
+    <div class="cabeca">
+      <div>
+        <h1>Avisos</h1>
+        <p class="apoio">Água, energia, chuva e estradas. Os avisos são fictícios e chegam um por vez.</p>
+      </div>
+      <button type="button" class="botao" id="receber" hidden>Receber outro aviso</button>
+    </div>
+
+    <p id="erro" class="atencao" hidden></p>
+
+    <div id="conteudo" hidden>
+      <p class="pequeno apoio" id="restantes"></p>
+      <p class="atencao" id="status" role="status"></p>
+      <p class="apoio" id="vazio" hidden>Nenhum aviso ainda. Toque em "Receber outro aviso". As paradas informadas pelas clínicas também aparecem aqui.</p>
+      <div class="bloco" id="caixa" hidden>
+        <ul class="lista" id="lista" aria-label="Avisos recebidos"></ul>
+        <section id="detalhe" aria-live="polite"></section>
+      </div>
+    </div>
+  </main>
+  <footer class="faixa nota">Simulação com dados fictícios. Não substitui um profissional de saúde.</footer>
+</div>
+
+<script type="module" src="js/conta.js"></script>
+<script type="module" src="js/avisos.js"></script>
+</body>
+</html>

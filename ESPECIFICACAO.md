@@ -89,6 +89,13 @@ Decisão de 19/12/2026: não há site público. O endereço principal abre o sis
 - Avisos de estrada mostram as clínicas com acesso difícil, sem dizer que pararam.
 - Parada informada por uma unidade também aparece aqui, marcada como "Informado pela clínica". Não passa pela IA.
 - "Preparar plano" abre a Rede com essa clínica marcada. "Descartar" arquiva.
+- Como ficou (20/12/2026):
+  - Tela `avisos.html`, no menu da coordenação. Os avisos chegam na ordem de `avisos.json` e ficam por simulação (`banco/9-avisos.sql`, tabela `avisos_recebidos`), via `api/avisos.php`. O gabarito nunca sai do servidor.
+  - Os avisos dizem só o dia da semana: vale o próximo dia com esse nome, a contar de hoje, e a tela mostra a data. Sem previsão de fim, conta até o fim do dia em que começa.
+  - A contagem vem do cadastro de cada clínica (`sessoesNoAviso` em `site/js/avisos.js`). O exemplo da quinta, 10h, dá 22 sessões na Ipê (teste em `tests/avisos.test.js`).
+  - "Preparar plano" leva as clínicas das cidades, as datas e o motivo (chuva e estrada viram "Chuva ou estrada"). Se as datas não cabem nas regras da Rede (começar em até 3 dias), o botão fica desligado e a tela diz por quê.
+  - A leitura gravada aparece como "Leitura gravada, feita antes pela mesma IA", com o motivo de a IA não ter sido usada.
+  - Parada informada pela clínica: aparece enquanto nenhum plano aprovado a cobre. Não tem "Descartar".
 
 ### 4.5 Unidades: só coordenação
 - Uma linha por clínica: cidade e nome, situação (funcionando, parada ou recebe N pacientes, pelo plano montado na Rede), pacientes, máquinas, lotação, lugares livres, quantos precisam de transporte, quantos têm prioridade e quantos faltaram na última sessão.
@@ -168,6 +175,7 @@ Arquivos em `site/api/`. Resposta sempre em JSON. Cada visitante tem uma simula�
 - **Permissão:** cada arquivo confere o perfil no servidor. Esconder o botão na tela não basta. A clínica vem da sessão, nunca do que o navegador envia.
 - Depois de 5 erros seguidos, espera de 1 minuto. Os erros ficam na tabela `tentativas` (`banco/4-tentativas.sql`).
 - Banco (etapa 5, `banco/5-motivos-e-pedidos.sql`): coluna `ordem` em `clinicas` (mesma ordem de `rede.json`, para o cálculo dar o mesmo resultado); coluna `motivo` em `planos` e `paradas_informadas` (e `motivo_texto`, em `banco/6-motivo-outro.sql`); em `planos`, também `afetados`, `atrasados` e `turno_extra`; em `pedidos`, a origem (paciente ou clínica) e os motivos novos "não veio" e "troca". Em `banco/8-transporte-no-plano.sql`, a coluna `transporte` em `planos`: os pacientes a quem a coordenação incluiu transporte. O servidor confere que a clínica só marca "não veio" ou pede troca para paciente que vai chegar nela.
+- Banco (etapa 6, `banco/9-avisos.sql`): tabela `avisos_recebidos`, com os avisos que chegaram em cada simulação e se foram descartados.
 - Banco (`banco/7-datas-da-parada.sql`): colunas `inicio` e `fim` (datas da parada) em `planos` e `paradas_informadas`; em `planos`, também `base` (a segunda-feira de onde as horas do plano são contadas). Ao mostrar um plano de outra semana, o servidor passa as horas para a base de hoje.
 - Ao salvar o plano, o servidor confere se a vaga existe, se não foi usada duas vezes e se a clínica não está parada.
 - Se o banco falhar, "Usar esta conta" abre o modo demonstração com `site/dados/rede.json` e avisa: "Modo sem banco: nada será salvo."
