@@ -109,9 +109,9 @@ main.faixa {
   box-sizing: border-box;
 }
 
-/* Cartões de números: nome em cima no código, número em destaque em cima na tela */
-.cartoes { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.cartao {
+/* Cartões de números (nome próprio, para não pegar o .cartao de outras telas): nome em cima no código, número em destaque em cima na tela */
+.resumo-cartoes { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.resumo-cartao {
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
@@ -121,12 +121,12 @@ main.faixa {
   border-radius: 10px;
   background: #F4F8FD;
 }
-.cartao dt { font-size: 14px; color: var(--apoio); }
-.cartao dd { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.2; color: var(--marinho); }
-.cartao.bom dd { color: var(--azul); }
-.cartao.ruim { background: var(--vermelho-claro); border-color: #F0C2BD; }
-.cartao.ruim dt,
-.cartao.ruim dd { color: var(--vermelho); }
+.resumo-cartao dt { font-size: 14px; color: var(--apoio); }
+.resumo-cartao dd { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.2; color: var(--marinho); }
+.resumo-cartao.bom dd { color: var(--azul); }
+.resumo-cartao.ruim { background: var(--vermelho-claro); border-color: #F0C2BD; }
+.resumo-cartao.ruim dt,
+.resumo-cartao.ruim dd { color: var(--vermelho); }
 
 .acoes { display: flex; flex-wrap: wrap; gap: 10px; }
 
@@ -157,14 +157,24 @@ main.faixa {
 /* Etiquetas */
 .etiqueta {
   display: inline-block;
-  padding: 2px 8px;
-  border-radius: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
 }
 .etiqueta.atraso { background: var(--vermelho-claro); color: var(--vermelho); }
 .etiqueta.prioridade { background: var(--azul-claro); color: var(--azul); }
+.etiqueta.bom { background: var(--azul-claro); color: var(--azul); }
+.etiqueta.neutra { background: var(--fundo); color: var(--apoio); border: 1px solid var(--linha); }
+
+/* Indicadores em linha: número grande em cima, nome embaixo (o <dt> vem antes no código) */
+.indicadores { margin: 0; display: flex; flex-wrap: wrap; gap: 14px 40px; }
+.indicadores div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.indicadores dt { font-size: 14px; color: var(--apoio); }
+.indicadores dd { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.25; color: var(--marinho); }
+.indicadores .bom dd { color: var(--azul); }
+.indicadores .ruim dd { color: var(--vermelho); }
 
 .atencao { background: var(--ambar-claro); border-radius: 8px; padding: 14px 16px; }
 
@@ -302,6 +312,14 @@ body.sistema { flex-direction: row; }
 }
 .abas button:hover { color: var(--texto); }
 .abas button[aria-pressed="true"] { color: var(--azul); font-weight: 600; border-bottom-color: var(--azul); }
+/* Abas em botões, fora do bloco da lista; a quantidade fica em cinza ao lado */
+.abas.pilulas { padding: 0; border: 0; gap: 6px; }
+.abas.pilulas button { min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 8px; color: var(--texto); font-weight: 500; }
+.abas.pilulas button:hover { background: #FFFFFF; border-color: var(--linha); }
+.abas.pilulas button[aria-pressed="true"] { background: #FFFFFF; border-color: var(--azul); color: var(--texto); font-weight: 600; }
+.abas .conta-aba { margin-left: 4px; font-size: 14px; font-weight: 400; color: var(--apoio); }
+.abas .conta-aba.ruim { color: var(--vermelho); font-weight: 600; }
+.abas .conta-aba.forte { color: var(--texto); font-weight: 600; }
 
 /* Paginação */
 .paginas {
@@ -321,7 +339,7 @@ dialog {
   box-sizing: border-box;
   padding: 20px;
   border: 1px solid var(--linha);
-  border-radius: 8px;
+  border-radius: 14px;
   color: var(--texto);
 }
 dialog::backdrop { background: rgba(20, 35, 58, 0.4); }

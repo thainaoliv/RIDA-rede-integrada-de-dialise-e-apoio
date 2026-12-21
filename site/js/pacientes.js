@@ -40,7 +40,7 @@ function botao(texto, classe, aoClicar) {
 
 const plural = (n, um, varios) => (n === 1 ? `1 ${um}` : `${n} ${varios}`);
 const atrasadosAgora = () => r.medida.atrasados - r.medida.semVaga; // medir conta quem ficou sem vaga como atrasado
-const situacao = (excesso) => (excesso > 0 ? novo("span", `✕ Atrasa ${excesso} h`, "etiqueta atraso") : novo("span", "✓ No prazo", "etiqueta ok"));
+const situacao = (excesso) => (excesso > 0 ? novo("span", `✕ Atrasa ${excesso} h`, "etiqueta atraso") : novo("span", "✓ No prazo", "etiqueta bom"));
 
 // Ordem: sem vaga, já passou do prazo, prazo em até 12 h, prioridade, depois pelo horário da nova vaga.
 function ordenar(lista) {
@@ -58,7 +58,7 @@ const FILTROS = {
 // Pacientes da origem escolhida, já em ordem.
 const daOrigem = () => ordenar(r.afetados.filter((p) => !origem || p.clinica === origem).map((p) => detalhar(r, p)));
 
-// "A clínica Ipê, em Santos, fica parada de 21/12 a 23/12. Os 59 pacientes dela vão para 7 clínicas."
+// ["A clínica Ipê, em Santos, fica parada de 21/12 a 23/12.", "Os 59 pacientes dela vão para 7 clínicas."]
 function frase() {
   const paradas = rede.clinicas.filter((c) => cenario.paradas.includes(c.id));
   const varias = paradas.length > 1;
@@ -70,7 +70,7 @@ function frase() {
   const destinos = Object.keys(r.recebem).length;
   let para = `Os ${m.afetados} pacientes ${varias ? "delas" : "dela"} vão para ${plural(destinos, "clínica", "clínicas")}.`;
   if (m.semVaga) para = `${m.afetados - m.semVaga} dos ${m.afetados} pacientes vão para ${plural(destinos, "clínica", "clínicas")}. ${plural(m.semVaga, "ficou", "ficaram")} sem vaga.`;
-  return `${quem} ${para}`;
+  return [quem, para];
 }
 
 function item(d) {
@@ -80,35 +80,30 @@ function item(d) {
   li.tabIndex = -1;
   const casa = r.porId[p.clinica];
 
-  // Quem é: código, situação e marcas
+  // Quem é: código, marcas e a viagem
+  const marcas = novo("div", undefined, "marcas");
+  marcas.append(v ? situacao(excesso) : novo("span", "✕ Sem vaga", "etiqueta atraso"));
+  if (d.passou) marcas.append(novo("span", "Passou do prazo", "etiqueta atraso"));
+  else if (p.vencido) marcas.append(novo("span", "Vence em até 12 h", "etiqueta atraso"));
+  if (p.prioridade) marcas.append(novo("span", "Prioridade", "etiqueta prioridade"));
+  const viagem = v
+    ? `${Math.round(av.viagem)} min de viagem (${Math.round(av.km)} km da casa) · ${d.saida !== null ? `Transporte sai às ${horaMinuto(d.saida)}` : "Sem transporte"}`
+    : p.transporte ? "Precisa de transporte" : "Sem transporte";
   const quem = novo("div", undefined, "quem");
-  quem.append(novo("span", `Paciente ${p.id}`, "codigo"), v ? situacao(excesso) : novo("span", "✕ Sem vaga", "etiqueta atraso"));
-  if (d.passou) quem.append(novo("span", "Passou do prazo", "etiqueta atraso"));
-  else if (p.vencido) quem.append(novo("span", "Vence em até 12 h", "etiqueta atraso"));
-  if (p.prioridade) quem.append(novo("span", "Prioridade", "etiqueta prioridade"));
+  quem.append(novo("span", `Paciente ${p.id}`, "codigo"), marcas, novo("p", viagem, "viagem"));
 
-  // De onde vem → para onde vai
+  // De onde vem e para onde vai
   const de = novo("div", undefined, "de");
-  de.append(novo("span", "De", "rotulo"), novo("strong", casa.cidade), novo("span", `Clínica ${casa.nome}`, "sub"), novo("span", "✕ parada", "etiqueta atraso"));
-  const seta = novo("span", "→", "seta");
-  seta.setAttribute("aria-hidden", "true");
+  de.append(novo("span", "De", "rotulo"), novo("strong", casa.cidade), novo("span", `Clínica ${casa.nome}`, "sub"), novo("span", "parada", "parada-marca"));
   const para = novo("div", undefined, "para");
   para.append(novo("span", "Para", "rotulo"));
   if (v) {
-    para.append(novo("strong", `${c.cidade}, ${quando(v.hora, rel)}`), novo("span", `Clínica ${c.nome}`, "sub"));
+    para.append(novo("strong", c.cidade), novo("span", `Clínica ${c.nome} · ${quando(v.hora, rel)}`, "sub"));
     if (d.trocada) para.append(novo("span", "Trocada pela equipe", "etiqueta prioridade"));
     if (d.transporteIncluido) para.append(novo("span", "Transporte incluído pela equipe", "etiqueta prioridade"));
   } else {
     para.append(novo("strong", "Nenhuma vaga serve", "vermelho"), novo("span", "A equipe precisa resolver este caso", "sub"));
   }
-  const dePara = novo("div", undefined, "de-para");
-  dePara.append(de, seta, para);
-
-  const viagem = v
-    ? `${Math.round(av.viagem)} min de viagem (${Math.round(av.km)} km da casa) · ${d.saida !== null ? `Transporte sai às ${horaMinuto(d.saida)}` : "Sem transporte"}`
-    : p.transporte ? "Precisa de transporte" : "Sem transporte";
-  const caminho = novo("div", undefined, "caminho");
-  caminho.append(dePara, novo("p", viagem, "viagem"));
 
   const sem = novo("div", undefined, "semana");
   sem.append(semana(sessoes(r, p, v)));
@@ -133,7 +128,7 @@ function item(d) {
     botoes.append(voltar);
   }
 
-  li.append(quem, caminho, sem, botoes);
+  li.append(quem, de, para, sem, botoes);
 
   // Mensagem logo depois de uma troca, dentro do próprio bloco do paciente
   if (aviso?.pid === p.id) {
@@ -171,8 +166,8 @@ function itemPedido(pe) {
 
   const quem = novo("div", undefined, "quem");
   quem.append(novo("span", `Paciente ${pe.paciente}`, "codigo"),
-    atendido ? novo("span", "✓ Atendido", "etiqueta ok") : novo("span", "Aguardando", "etiqueta atraso"));
-  if (pe.antigo) quem.append(novo("span", "Plano anterior", "etiqueta ok"));
+    atendido ? novo("span", "✓ Atendido", "etiqueta bom") : novo("span", "Aguardando", "etiqueta atraso"));
+  if (pe.antigo) quem.append(novo("span", "Plano anterior", "etiqueta neutra"));
 
   // O que pediu, quem pediu, quando, e a sessão a que o pedido se refere
   const chegada = r?.porId[pe.clinica];
@@ -304,12 +299,20 @@ function desenhar() {
   if (!r) return;
 
   const m = r.medida;
-  $("frase").textContent = frase();
+  const [quem, para] = frase();
+  $("frase").textContent = quem;
+  $("frase-sub").textContent = para;
+  // Número grande em cima e o nome embaixo; vermelho só quando há gente atrasada ou sem vaga.
+  const indicador = (n, nome, classe = "") => {
+    const grupo = novo("div", undefined, classe);
+    grupo.append(novo("dt", nome), novo("dd", String(n)));
+    return grupo;
+  };
   $("resumo").replaceChildren(
-    novo("span", `${m.afetados - m.atrasados} no prazo`),
-    novo("span", `${atrasadosAgora()} atrasados`, atrasadosAgora() ? "ruim" : ""),
-    novo("span", `${m.semVaga} sem vaga`, m.semVaga ? "ruim" : ""),
-    novo("span", `${r.afetados.filter((p) => p.transporte).length} precisam de transporte`),
+    indicador(m.afetados - m.atrasados, "no prazo", "bom"),
+    indicador(atrasadosAgora(), "atrasados", atrasadosAgora() ? "ruim" : ""),
+    indicador(m.semVaga, "sem vaga", m.semVaga ? "ruim" : ""),
+    indicador(r.afetados.filter((p) => p.transporte).length, "precisam de transporte"),
   );
 
   desenharOrigens();
@@ -317,7 +320,9 @@ function desenhar() {
   const nomes = { todos: "Todos", atrasados: "Atrasados", transporte: "Com transporte", pedidos: "Pedidos de ajuda" };
   for (const b of document.querySelectorAll("[data-aba]")) {
     const n = b.dataset.aba === "pedidos" ? aguardando() : todos.filter(FILTROS[b.dataset.aba]).length;
-    b.textContent = `${nomes[b.dataset.aba]} (${n})`;
+    // Atrasados em vermelho; pedidos esperando em negrito.
+    const destaque = n > 0 && b.dataset.aba === "atrasados" ? " ruim" : n > 0 && b.dataset.aba === "pedidos" ? " forte" : "";
+    b.replaceChildren(nomes[b.dataset.aba], novo("span", `(${n})`, `conta-aba${destaque}`));
     b.setAttribute("aria-pressed", String(b.dataset.aba === aba));
   }
 

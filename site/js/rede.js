@@ -70,8 +70,8 @@ function desenharPlano(r) {
   $("n-prazo").textContent = valor(m && m.afetados - m.atrasados);
   $("n-atrasados").textContent = valor(m && m.atrasados - m.semVaga); // medir conta quem ficou sem vaga como atrasado
   $("n-semvaga").textContent = valor(m?.semVaga);
-  $("linha-atrasados").className = m && m.atrasados - m.semVaga ? "cartao ruim" : "cartao";
-  $("linha-semvaga").className = m && m.semVaga ? "cartao ruim" : "cartao";
+  $("linha-atrasados").className = m && m.atrasados - m.semVaga ? "resumo-cartao ruim" : "resumo-cartao";
+  $("linha-semvaga").className = m && m.semVaga ? "resumo-cartao ruim" : "resumo-cartao";
   if (!r) return;
 
   $("cenario").textContent = descrever(rede, cenario, rel) +
