@@ -84,7 +84,7 @@ function desenhar(d) {
   const s = montarSessao(d, rel);
   dados = d;
   sessao = s;
-  const parada = `A clínica ${d.origem.nome}, em ${d.origem.cidade}, fica parada ${quandoPara(d, rel)}`.trim() + ".";
+  const parada = `A clínica ${d.origem.nome}, em ${d.origem.cidade}, tem interrupção ${quandoPara(d, rel)}`.trim() + ".";
 
   // 1. Mensagem simulada
   if (s.v) {

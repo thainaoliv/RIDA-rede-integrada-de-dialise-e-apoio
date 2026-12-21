@@ -69,11 +69,11 @@ export function quandoPara({ de, ate }, rel = relogio()) {
   return `de ${diaMes(de)} a ${diaMes(ate)}`;
 }
 
-// "Santos parada de 21/12 a 23/12", "Santos e Cubatão paradas hoje"
+// "Santos com interrupção de 21/12 a 23/12", "Santos e Cubatão com interrupção hoje"
 export function descrever(rede, cenario, rel = relogio()) {
   const cidades = rede.clinicas.filter((c) => cenario.paradas.includes(c.id)).map((c) => c.cidade);
   const nomes = cidades.length > 1 ? `${cidades.slice(0, -1).join(", ")} e ${cidades.at(-1)}` : cidades[0];
-  return `${nomes} ${cidades.length > 1 ? "paradas" : "parada"} ${quandoPara(cenario, rel)}`.trim();
+  return `${nomes} com interrupção ${quandoPara(cenario, rel)}`.trim();
 }
 
 // Refaz o plano a partir das escolhas. Devolve null se nenhuma clínica parou ou se as datas não valem.

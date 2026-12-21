@@ -41,7 +41,7 @@ export function criarMapa(elemento, clinicas, aoTocar = () => {}) {
       const n = recebem[c.id] || 0;
       const ponto = document.createElement("span");
       ponto.textContent = parou ? "×" : n || "";
-      const estado = parou ? "parada" : n ? `recebe ${n}` : "funcionando";
+      const estado = parou ? "com interrupção" : n ? `recebe ${n}` : "funcionando";
       const marca = L.marker(posicao(c), {
         icon: L.divIcon({ html: ponto, className: parou ? "clinica parada" : n ? "clinica recebe" : "clinica", iconSize: [tamanho, tamanho] }),
         title: `${c.cidade}, clínica ${c.nome}: ${estado}`, zIndexOffset: parou ? 500 : 0, keyboard: true,
@@ -51,7 +51,7 @@ export function criarMapa(elemento, clinicas, aoTocar = () => {}) {
       marca.on("keypress", (e) => e.originalEvent.key === "Enter" && aoTocar(c.id));
       if (estreito) continue;
       const nome = document.createElement("span");
-      nome.textContent = parou ? `${c.cidade} parada` : c.cidade;
+      nome.textContent = parou ? `${c.cidade} com interrupção` : c.cidade;
       const lado = LADO[c.cidade] || "right";
       marca.bindTooltip(nome, { permanent: true, direction: lado, offset: { top: [0, -16], left: [-16, 0], right: [16, 0] }[lado], className: parou ? "cidade parada" : "cidade" });
     }

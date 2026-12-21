@@ -19,10 +19,10 @@ export const NOME_DO_PEDIDO = {
 export function situacao(d, rel) {
   const base = `${d.clinica.cidade}, ${d.clinica.maquinas} máquinas.`;
   if (d.parada) {
-    return { parada: true, texto: `${base} Parada ${quandoPara(d.parada, rel)} no plano aprovado. Motivo: ${(d.parada.motivo === "outro" && d.parada.motivo_texto ? d.parada.motivo_texto : MOTIVOS[d.parada.motivo] ?? "").toLowerCase()}.` };
+    return { parada: true, texto: `${base} Interrupção ${quandoPara(d.parada, rel)} no plano aprovado. Motivo: ${(d.parada.motivo === "outro" && d.parada.motivo_texto ? d.parada.motivo_texto : MOTIVOS[d.parada.motivo] ?? "").toLowerCase()}.` };
   }
   const informada = d.paradas_informadas.find((p) => p.ate >= rel.hoje);
-  if (informada) return { parada: true, texto: `${base} Parada informada à coordenação, ${quandoPara(informada, rel)}.` };
+  if (informada) return { parada: true, texto: `${base} Interrupção informada à coordenação, ${quandoPara(informada, rel)}.` };
   return { parada: false, texto: `${base} Funcionando.` };
 }
 
@@ -174,7 +174,7 @@ function desenharVagas() {
       livresTd.append(novo("span", `${maximo[g][t]} de ${maquinas} máquinas`),
         novo("span", `${pacientes[g][t]} são dos pacientes da clínica`, "sub"));
       const reservaTd = novo("td");
-      reservaTd.dataset.rotulo = "Reservados pela parada";
+      reservaTd.dataset.rotulo = "Reservados pela interrupção";
       const porDia = reservasPorDia(reservas[g][t], dia);
       if (!porDia.length) reservaTd.append(novo("span", "Nenhum", "apoio"));
       else {
@@ -211,7 +211,7 @@ export function erroNasVagas(livres, vagas, dia) {
       if (n < vagas.minimo[g][t]) {
         const min = vagas.minimo[g][t];
         const porDia = reservasPorDia(vagas.reservas[g][t], dia);
-        return { g, t, texto: `${turno}: a parada já reservou ${min} ${min === 1 ? "lugar" : "lugares"} ${porDia.length > 1 ? "por dia " : ""}(${porDia.join("; ")}). Para oferecer menos de ${min}, peça a troca à coordenação.` };
+        return { g, t, texto: `${turno}: a interrupção já reservou ${min} ${min === 1 ? "lugar" : "lugares"} ${porDia.length > 1 ? "por dia " : ""}(${porDia.join("; ")}). Para oferecer menos de ${min}, peça a troca à coordenação.` };
       }
     }
   }
@@ -264,8 +264,8 @@ async function informarParada(evento) {
   const motivo = $("motivo").value;
   const texto = limparTexto($("motivo-texto").value);
   const erro = erroNasDatas(datas.de, datas.ate, rel)
-    || (!motivo ? "Escolha o motivo da parada." : "")
-    || (motivo === "outro" && texto.length < 3 ? "Escreva o motivo da parada." : "");
+    || (!motivo ? "Escolha o motivo da interrupção." : "")
+    || (motivo === "outro" && texto.length < 3 ? "Escreva o motivo da interrupção." : "");
   if (erro) return mostrarStatus("parada-status", `✕ ${erro}`, true);
   $("informar").disabled = true;
   mostrarStatus("parada-status", "Enviando…");
@@ -274,7 +274,7 @@ async function informarParada(evento) {
   if (r.erro) return mostrarStatus("parada-status", `✕ ${r.erro}`, true);
   dados = r.dados;
   desenhar();
-  mostrarStatus("parada-status", `✓ Parada informada ${quandoPara(datas, rel)}. A coordenação foi avisada e decide o plano.`);
+  mostrarStatus("parada-status", `✓ Interrupção informada ${quandoPara(datas, rel)}. A coordenação foi avisada e decide o plano.`);
 }
 
 function desenhar() {

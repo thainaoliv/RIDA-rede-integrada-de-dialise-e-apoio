@@ -44,7 +44,7 @@ export async function aprovarPlano(pedido) {
 
 // Histórico da simulação: { planos, informadas } ou { erro }.
 export async function historico() {
-  if (semBanco()) return { erro: "Modo sem banco: o histórico de paradas precisa do banco." };
+  if (semBanco()) return { erro: "Modo sem banco: o histórico de interrupções precisa do banco." };
   return enviar("api/historico.php");
 }
 

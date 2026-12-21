@@ -61,7 +61,7 @@ export function responder(id, s, d, rel) {
       const motivo = d.motivo === "outro" ? d.motivo_texto : MOTIVOS[d.motivo];
       const quando = quandoPara(d, rel);
       return {
-        texto: `A clínica ${d.origem.nome}, em ${d.origem.cidade}, fica parada${quando ? ` ${quando}` : ""}` +
+        texto: `A clínica ${d.origem.nome}, em ${d.origem.cidade}, tem interrupção${quando ? ` ${quando}` : ""}` +
           `${motivo ? `. Motivo: ${motivo.charAt(0).toLowerCase()}${motivo.slice(1)}` : ""}. ` +
           "Por isso a sua sessão foi marcada em outra clínica.",
       };

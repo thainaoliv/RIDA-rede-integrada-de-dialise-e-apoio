@@ -157,7 +157,7 @@ function guardar(d) {
 
 function desenharLista() {
   const itens = [
-    ...informadas.map((i) => ({ tipo: "informada", id: String(i.id), titulo: `Parada na clínica ${i.nome}`, sub: `${i.cidade} · Informado pela clínica`, marca: true })),
+    ...informadas.map((i) => ({ tipo: "informada", id: String(i.id), titulo: `Interrupção na clínica ${i.nome}`, sub: `${i.cidade} · Informado pela clínica`, marca: true })),
     ...avisos.map((a) => {
       const l = leituras.get(a.id)?.leitura;
       return { tipo: "aviso", id: a.id, titulo: l ? NOME_DO_RISCO[l.risco] : a.origem, sub: `${l?.cidades.join(", ") || a.origem} · ${horario(a.recebido_em)}` };
@@ -309,10 +309,10 @@ async function descartar(aviso) {
 function desenharInformada(caixa, i) {
   const topo = elemento("div");
   topo.append(elemento("p", `Informado pela clínica · ${horario(i.informada_em)}`, "pequeno apoio"),
-    elemento("p", `A clínica ${i.nome}, de ${i.cidade}, informou uma parada ${quandoPara(i, rel)}.`, "texto-aviso"));
+    elemento("p", `A clínica ${i.nome}, de ${i.cidade}, informou uma interrupção ${quandoPara(i, rel)}.`, "texto-aviso"));
   const campos = elemento("div", undefined, "campos");
   campos.append(campo("Motivo", nomeDoMotivo(i.motivo, i.motivo_texto)), campo("Clínica", `${i.nome}, ${i.cidade}`), campo("Período", maiuscula(quandoPara(i, rel))));
-  const nota = elemento("p", "Esta parada não passou pela IA: foi a própria clínica que informou.", "pequeno apoio");
+  const nota = elemento("p", "Esta interrupção não passou pela IA: foi a própria clínica que informou.", "pequeno apoio");
   const acoesCaixa = elemento("div", undefined, "acoes");
   acoesCaixa.append(botao("Preparar plano", "principal", () => preparar(cenarioDaInformada(i, rel), `a clínica ${i.nome}`)));
   caixa.replaceChildren(topo, campos, nota, acoesCaixa);

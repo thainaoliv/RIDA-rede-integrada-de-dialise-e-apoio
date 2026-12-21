@@ -35,7 +35,7 @@ $ids = array_column($rede['clinicas'], 'id');
 $paradas = $d['paradas'] ?? null;
 if (!is_array($paradas) || !array_is_list($paradas) || $paradas === []
     || count($paradas) !== count(array_unique($paradas, SORT_REGULAR))) {
-    recusar('Escolha ao menos uma clínica parada.');
+    recusar('Escolha ao menos uma clínica com interrupção.');
 }
 foreach ($paradas as $id) {
     if (!is_string($id) || !in_array($id, $ids, true)) {
@@ -65,7 +65,7 @@ if ($erroDatas !== null) {
 
 $motivo = $d['motivo'] ?? null;
 if (!is_string($motivo) || !array_key_exists($motivo, MOTIVOS_PARADA)) {
-    recusar('Escolha o motivo da parada.');
+    recusar('Escolha o motivo da interrupção.');
 }
 
 // "Outro": texto curto, obrigatório. Só para "Outro"; nos outros motivos é ignorado.
@@ -73,7 +73,7 @@ $motivoTexto = null;
 if ($motivo === 'outro') {
     $motivoTexto = textoDoMotivo($d['motivo_texto'] ?? null);
     if ($motivoTexto === null) {
-        recusar('Escreva o motivo da parada (de 3 a 120 letras).');
+        recusar('Escreva o motivo da interrupção (de 3 a 120 letras).');
     }
 }
 
@@ -106,7 +106,7 @@ $esperados = $parada['afetados'];
 sort($recebidos);
 sort($esperados);
 if ($recebidos !== $esperados) {
-    recusar('Os pacientes do plano não são os afetados pela parada. Recarregue a página.');
+    recusar('Os pacientes do plano não são os afetados pela interrupção. Recarregue a página.');
 }
 
 // Cada vaga precisa existir e não pode ser usada duas vezes.
@@ -123,7 +123,7 @@ foreach ($sessoes as $pid => $s) {
     }
     $chave = "$c-$hora";
     if (($livres[$chave] ?? 0) < 1) {
-        recusar("A vaga do paciente $pid não existe, já foi usada ou é de clínica parada.");
+        recusar("A vaga do paciente $pid não existe, já foi usada ou é de clínica com interrupção.");
     }
     $livres[$chave]--;
 }

@@ -65,19 +65,19 @@ function erroNasDatas(mixed $de, mixed $ate, array $rel): ?string
         return $d !== false && $d->format('Y-m-d') === $t; // recusa 31/02
     };
     if (!$valida($de) || !$valida($ate)) {
-        return 'Escolha as datas da parada.';
+        return 'Escolha as datas da interrupção.';
     }
     if ($de < $rel['hoje']) {
-        return 'A parada não pode começar antes de hoje.';
+        return 'A interrupção não pode começar antes de hoje.';
     }
     if ($de > somarDias($rel['hoje'], DIAS_ATE_INICIO)) {
-        return 'A parada precisa começar em até ' . DIAS_ATE_INICIO . ' dias.';
+        return 'A interrupção precisa começar em até ' . DIAS_ATE_INICIO . ' dias.';
     }
     if ($ate < $de) {
         return 'A data final vem antes da data de início.';
     }
     if ($ate > somarDias($de, DIAS_DE_PARADA - 1)) {
-        return 'A parada pode durar no máximo ' . DIAS_DE_PARADA . ' dias.';
+        return 'A interrupção pode durar no máximo ' . DIAS_DE_PARADA . ' dias.';
     }
     return null;
 }

@@ -110,11 +110,11 @@
         <form class="corpo-bloco" id="vagas-form">
           <div class="rolagem">
             <table class="tabela vagas-tabela">
-              <thead><tr><th scope="col">Dias e turno</th><th scope="col">Lugares livres</th><th scope="col">Reservados pela parada</th><th scope="col">Oferecer</th></tr></thead>
+              <thead><tr><th scope="col">Dias e turno</th><th scope="col">Lugares livres</th><th scope="col">Reservados pela interrupção</th><th scope="col">Oferecer</th></tr></thead>
               <tbody id="vagas"></tbody>
             </table>
           </div>
-          <p class="apoio pequeno">Pode oferecer menos (por exemplo, com uma máquina parada) e voltar depois. Não dá para oferecer menos do que a parada já reservou: esses pacientes ficariam sem lugar. Para isso, peça a troca deles à coordenação.</p>
+          <p class="apoio pequeno">Pode oferecer menos (por exemplo, com uma máquina parada) e voltar depois. Não dá para oferecer menos do que a interrupção já reservou: esses pacientes ficariam sem lugar. Para isso, peça a troca deles à coordenação.</p>
           <div class="acoes"><button type="submit" class="botao principal" id="salvar-vagas">Salvar vagas</button></div>
           <p id="vagas-status" class="status" role="status"></p>
         </form>
@@ -123,12 +123,12 @@
       <!-- 3. Informar parada -->
       <section class="bloco" aria-labelledby="parada-titulo">
         <div class="cabeca-bloco">
-          <h2 id="parada-titulo">Informar parada</h2>
+          <h2 id="parada-titulo">Informar interrupção</h2>
           <p class="apoio">Avisa a coordenação regional. Quem monta o plano e remaneja os pacientes é a coordenação.</p>
         </div>
         <form class="corpo-bloco" id="parada-form">
           <div>
-            <p id="rotulo-datas" class="pequeno" style="margin: 0 0 6px">Período da parada</p>
+            <p id="rotulo-datas" class="pequeno" style="margin: 0 0 6px">Período da interrupção</p>
             <div class="opcoes datas" role="group" aria-labelledby="rotulo-datas" aria-describedby="limite-datas">
               <label>De <input type="date" id="de" required></label>
               <label>Até <input type="date" id="ate" required></label>
@@ -136,7 +136,7 @@
             </div>
             <p id="limite-datas" class="apoio pequeno">Começa em até 3 dias e dura no máximo 3 dias.</p>
           </div>
-          <label class="campo">Motivo da parada
+          <label class="campo">Motivo da interrupção
             <select id="motivo"><option value="">Escolha o motivo</option></select>
           </label>
           <div id="motivo-outro" class="campo" hidden>
@@ -144,10 +144,10 @@
             <input id="motivo-texto" type="text" maxlength="120" autocomplete="off" aria-describedby="motivo-aviso">
             <p id="motivo-aviso" class="apoio pequeno">Não escreva nome, CPF, endereço ou sintoma de paciente. Até 120 letras.</p>
           </div>
-          <div class="acoes"><button type="submit" class="botao principal" id="informar">Informar parada</button></div>
+          <div class="acoes"><button type="submit" class="botao principal" id="informar">Informar interrupção</button></div>
           <p id="parada-status" class="status" role="status"></p>
           <div id="informadas-caixa" hidden>
-            <p class="pequeno" style="margin: 0 0 6px">Paradas já informadas</p>
+            <p class="pequeno" style="margin: 0 0 6px">Interrupções já informadas</p>
             <ul class="informadas" id="informadas"></ul>
           </div>
         </form>

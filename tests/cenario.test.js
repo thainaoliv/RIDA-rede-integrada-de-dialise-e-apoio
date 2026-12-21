@@ -77,10 +77,10 @@ test("semana do paciente: quem faltou aparece com falta", () => {
 });
 
 test("descrever o cenário", () => {
-  assert.equal(descrever(rede, santos()), "Santos parada de 17/12 a 19/12");
-  assert.equal(descrever(rede, santos({ paradas: ["ipe", "pitanga"], ...soHoje })), "Santos e Cubatão paradas hoje");
-  assert.equal(descrever(rede, santos({ de: "2026-12-18", ate: "2026-12-18" })), "Santos parada em 18/12");
-  assert.equal(descrever(rede, { paradas: ["ipe"] }), "Santos parada"); // plano antigo, sem datas
+  assert.equal(descrever(rede, santos()), "Santos com interrupção de 17/12 a 19/12");
+  assert.equal(descrever(rede, santos({ paradas: ["ipe", "pitanga"], ...soHoje })), "Santos e Cubatão com interrupção hoje");
+  assert.equal(descrever(rede, santos({ de: "2026-12-18", ate: "2026-12-18" })), "Santos com interrupção em 18/12");
+  assert.equal(descrever(rede, { paradas: ["ipe"] }), "Santos com interrupção"); // plano antigo, sem datas
 });
 
 test("o padrão é 3 dias a partir de hoje, como antes", () => {

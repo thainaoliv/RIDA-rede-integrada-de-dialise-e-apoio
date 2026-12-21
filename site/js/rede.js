@@ -34,7 +34,7 @@ function desenharControles() {
   // O ✕ da clínica parada vem do CSS, pelo aria-pressed.
   for (const b of $("clinicas").children) b.setAttribute("aria-pressed", String(cenario.paradas.includes(b.dataset.id)));
   const n = cenario.paradas.length;
-  $("mapa-estado").textContent = n === 0 ? "Nenhuma clínica parada" : n === 1 ? "1 clínica parada" : `${n} clínicas paradas`;
+  $("mapa-estado").textContent = n === 0 ? "Nenhuma clínica com interrupção" : n === 1 ? "1 clínica com interrupção" : `${n} clínicas com interrupção`;
   // Limites do calendário: começa de hoje até daqui a 3 dias; termina no máximo 3 dias depois.
   $("de").min = rel.hoje;
   $("de").max = somarDias(rel.hoje, DIAS_ATE_INICIO);
@@ -61,7 +61,7 @@ function desenharPlano(r) {
   const erro = erroNasDatas(cenario.de, cenario.ate, rel);
   $("nada").textContent = cenario.paradas.length && erro
     ? erro
-    : "Nenhuma clínica parada. Toque em uma clínica no mapa ou nas opções acima.";
+    : "Nenhuma clínica com interrupção. Toque em uma clínica no mapa ou nas opções acima.";
 
   // Os cartões aparecem sempre: zero sem clínica parada, "–" quando as datas não valem.
   const m = r ? r.medida : null;
@@ -184,12 +184,12 @@ function desenharInformadas() {
     const texto = document.createElement("p");
     const quem = document.createElement("strong");
     quem.textContent = `Clínica ${i.nome} (${i.cidade}):`;
-    texto.append(quem, ` parada ${quandoPara(i, rel)}. Motivo: ${nomeDoMotivo(i.motivo, i.motivo_texto)}. Informada em ${horario(i.informada_em)}.`);
+    texto.append(quem, ` interrupção ${quandoPara(i, rel)}. Motivo: ${nomeDoMotivo(i.motivo, i.motivo_texto)}. Informada em ${horario(i.informada_em)}.`);
     const b = document.createElement("button");
     b.type = "button";
     b.className = "botao principal";
     b.textContent = "Preparar plano";
-    b.setAttribute("aria-label", `Preparar plano para a parada da clínica ${i.nome}`);
+    b.setAttribute("aria-label", `Preparar plano para a interrupção da clínica ${i.nome}`);
     b.addEventListener("click", () => {
       cenario = cenarioDaInformada(i, rel);
       salvarCenario(cenario);

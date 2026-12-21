@@ -103,7 +103,7 @@
       <div>
         <p class="sobretitulo">Unidades · Baixada Santista</p>
         <h1>Unidades</h1>
-        <p class="apoio">Números de cada clínica da rede e o histórico de paradas.</p>
+        <p class="apoio">Números de cada clínica da rede e o histórico de interrupções.</p>
       </div>
     </div>
 
@@ -112,16 +112,16 @@
     <div id="conteudo" hidden>
       <div class="abas pilulas" role="group" aria-label="Mostrar">
         <button type="button" id="aba-clinicas">Clínicas</button>
-        <button type="button" id="aba-historico">Histórico de paradas</button>
+        <button type="button" id="aba-historico">Histórico de interrupções</button>
       </div>
 
       <section class="bloco historico" id="painel-historico" aria-labelledby="titulo-historico" hidden>
         <div class="topo-bloco">
-          <h2 id="titulo-historico">Histórico de paradas</h2>
-          <p class="apoio pequeno">Planos aprovados pela coordenação e paradas informadas pelas clínicas, do mais recente para o mais antigo. Só o plano mais novo está em vigor.</p>
+          <h2 id="titulo-historico">Histórico de interrupções</h2>
+          <p class="apoio pequeno">Planos aprovados pela coordenação e interrupções informadas pelas clínicas, do mais recente para o mais antigo. Só o plano mais novo está em vigor.</p>
         </div>
         <p id="historico-erro" class="atencao" style="margin: 0 16px 16px" hidden></p>
-        <p id="historico-vazio" class="apoio" style="margin: 0 16px 16px" hidden>Nenhuma parada ainda. Aprove um plano na Rede ou informe uma parada em Minha unidade.</p>
+        <p id="historico-vazio" class="apoio" style="margin: 0 16px 16px" hidden>Nenhuma interrupção ainda. Aprove um plano na Rede ou informe uma interrupção em Minha unidade.</p>
         <div class="rolagem" id="historico-caixa" hidden>
           <table class="tabela">
             <thead>
@@ -136,7 +136,7 @@
       </section>
 
       <div id="painel-clinicas">
-      <p id="aviso-plano" class="atencao" hidden>Há um plano montado na Rede: a coluna Situação mostra quem está parada e quantos pacientes cada clínica vai receber.</p>
+      <p id="aviso-plano" class="atencao" hidden>Há um plano montado na Rede: a coluna Situação mostra quem tem interrupção e quantos pacientes cada clínica vai receber.</p>
 
       <section class="bloco geral" aria-labelledby="titulo-geral">
         <div class="topo-tabela">

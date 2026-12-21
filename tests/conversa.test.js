@@ -54,7 +54,7 @@ test("transporte: com transporte mostra a saída; sem transporte oferece pedir",
 
 test("por que mudou: a clínica parada, as datas e o motivo (também o texto do Outro)", () => {
   const p = comVaga[0];
-  assert.match(pergunta("porque", p).texto, /A clínica Ipê, em Santos, fica parada de 17\/12 a 19\/12\. Motivo: falta de água\./);
+  assert.match(pergunta("porque", p).texto, /A clínica Ipê, em Santos, tem interrupção de 17\/12 a 19\/12\. Motivo: falta de água\./);
   assert.match(pergunta("porque", p, { motivo: "outro", motivo_texto: "Reforma do telhado" }).texto, /Motivo: reforma do telhado\./);
 });
 

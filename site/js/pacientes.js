@@ -58,14 +58,14 @@ const FILTROS = {
 // Pacientes da origem escolhida, já em ordem.
 const daOrigem = () => ordenar(r.afetados.filter((p) => !origem || p.clinica === origem).map((p) => detalhar(r, p)));
 
-// ["A clínica Ipê, em Santos, fica parada de 21/12 a 23/12.", "Os 59 pacientes dela vão para 7 clínicas."]
+// ["A clínica Ipê, em Santos, tem interrupção de 21/12 a 23/12.", "Os 59 pacientes dela vão para 7 clínicas."]
 function frase() {
   const paradas = rede.clinicas.filter((c) => cenario.paradas.includes(c.id));
   const varias = paradas.length > 1;
   const tempo = quandoPara(cenario, rel);
   const quem = varias
-    ? `As clínicas ${paradas.map((c) => `${c.nome} (${c.cidade})`).join(", ").replace(/, ([^,]*)$/, " e $1")} ficam paradas ${tempo}.`
-    : `A clínica ${paradas[0].nome}, em ${paradas[0].cidade}, fica parada ${tempo}.`;
+    ? `As clínicas ${paradas.map((c) => `${c.nome} (${c.cidade})`).join(", ").replace(/, ([^,]*)$/, " e $1")} têm interrupção ${tempo}.`
+    : `A clínica ${paradas[0].nome}, em ${paradas[0].cidade}, tem interrupção ${tempo}.`;
   const m = r.medida;
   const destinos = Object.keys(r.recebem).length;
   let para = `Os ${m.afetados} pacientes ${varias ? "delas" : "dela"} vão para ${plural(destinos, "clínica", "clínicas")}.`;
@@ -94,7 +94,7 @@ function item(d) {
 
   // De onde vem e para onde vai
   const de = novo("div", undefined, "de");
-  de.append(novo("span", "De", "rotulo"), novo("strong", casa.cidade), novo("span", `Clínica ${casa.nome}`, "sub"), novo("span", "parada", "parada-marca"));
+  de.append(novo("span", "De", "rotulo"), novo("strong", casa.cidade), novo("span", `Clínica ${casa.nome}`, "sub"), novo("span", "interrupção", "parada-marca"));
   const para = novo("div", undefined, "para");
   para.append(novo("span", "Para", "rotulo"));
   if (v) {

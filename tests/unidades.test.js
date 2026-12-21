@@ -55,7 +55,7 @@ test("histórico: planos e paradas informadas juntos, do mais recente ao mais an
   const linhas = linhasDoHistorico({ planos, informadas }, rede.clinicas, relH);
   assert.deepEqual(linhas.map((l) => [l.situacao, l.clinicas, l.quem]), [
     ["Em vigor", "São Vicente (Cedro)", "Coordenação (plano aprovado)"],
-    ["Informada", "São Vicente (Cedro)", "Clínica Cedro (parada informada)"],
+    ["Informada", "São Vicente (Cedro)", "Clínica Cedro (interrupção informada)"],
     ["Substituído", "Santos (Ipê)", "Coordenação (plano aprovado)"],
   ]);
   assert.deepEqual(linhas[2], {

@@ -61,7 +61,7 @@ export function linhasDoHistorico({ planos, informadas }, clinicas, rel = relogi
       periodo: quandoPara(i, rel) || "—",
       duracao: duracaoPorExtenso(i.duracao),
       motivo: nomeDoMotivo(i.motivo, i.motivo_texto),
-      quem: `Clínica ${i.nome} (parada informada)`,
+      quem: `Clínica ${i.nome} (interrupção informada)`,
       afetados: null,
       atrasados: null,
       situacao: "Informada",
@@ -86,7 +86,7 @@ function novo(tag, texto, classe) {
 }
 
 function etiquetaSituacao(u) {
-  if (u.parada) return novo("span", "✕ Parada", "etiqueta atraso");
+  if (u.parada) return novo("span", "✕ Interrupção", "etiqueta atraso");
   if (u.recebe) return novo("span", `Recebe ${u.recebe} ${u.recebe === 1 ? "paciente" : "pacientes"}`, "etiqueta prioridade");
   return novo("span", "Funcionando", "etiqueta neutra");
 }

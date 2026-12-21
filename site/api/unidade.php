@@ -182,7 +182,7 @@ if ($acao === 'vagas') {
             $turno = (['seg, qua e sex', 'ter, qui e sáb'][$g]) . ' às ' . TURNOS[$t] . 'h';
             if ($n < $min) {
                 $quem = implode(', ', array_unique(array_column($atual['vagas']['reservas'][$g][$t], 'paciente')));
-                recusar("Em $turno, a parada já reservou $min " . ($min === 1 ? 'lugar' : 'lugares') . " (paciente $quem). Para oferecer menos, peça a troca à coordenação.");
+                recusar("Em $turno, a interrupção já reservou $min " . ($min === 1 ? 'lugar' : 'lugares') . " (paciente $quem). Para oferecer menos, peça a troca à coordenação.");
             }
             if ($n > $max) {
                 recusar("Em $turno, o máximo é $max: as outras máquinas atendem os pacientes da própria clínica.");
@@ -216,13 +216,13 @@ if ($acao === 'parada') {
     }
     $motivo = $d['motivo'] ?? null;
     if (!is_string($motivo) || !array_key_exists($motivo, MOTIVOS_PARADA)) {
-        recusar('Escolha o motivo da parada.');
+        recusar('Escolha o motivo da interrupção.');
     }
     $motivoTexto = null;
     if ($motivo === 'outro') {
         $motivoTexto = textoDoMotivo($d['motivo_texto'] ?? null);
         if ($motivoTexto === null) {
-            recusar('Escreva o motivo da parada (de 3 a 120 letras).');
+            recusar('Escreva o motivo da interrupção (de 3 a 120 letras).');
         }
     }
     ['duracao' => $duracao] = periodo($de, $ate, $rel);

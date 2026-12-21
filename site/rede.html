@@ -114,19 +114,19 @@
     <p id="erro" class="atencao" hidden>Não foi possível carregar a rede. Recarregue a página.</p>
 
     <section id="avisos-clinicas" class="atencao" aria-labelledby="avisos-titulo" hidden>
-      <h2 id="avisos-titulo" class="pequeno" style="margin: 0 0 8px; font-size: 16px">Paradas informadas pelas clínicas</h2>
+      <h2 id="avisos-titulo" class="pequeno" style="margin: 0 0 8px; font-size: 16px">Interrupções informadas pelas clínicas</h2>
       <ul class="informadas" id="informadas"></ul>
       <p id="informada-status" class="pequeno" role="status" style="margin: 8px 0 0"></p>
     </section>
 
-    <section class="bloco controles" aria-label="Parada">
+    <section class="bloco controles" aria-label="Interrupção">
       <div class="controles-topo">
-        <h2 id="rotulo-clinicas">Clínicas paradas no período</h2>
-        <p class="apoio pequeno">Toque para marcar uma clínica parada. Ou toque no mapa.</p>
+        <h2 id="rotulo-clinicas">Clínicas com interrupção no período</h2>
+        <p class="apoio pequeno">Toque para marcar uma clínica com interrupção. Ou toque no mapa.</p>
       </div>
       <div class="opcoes" id="clinicas" role="group" aria-labelledby="rotulo-clinicas"></div>
       <div class="periodo">
-        <div class="opcoes datas" role="group" aria-label="Período da parada" aria-describedby="limite-datas">
+        <div class="opcoes datas" role="group" aria-label="Período da interrupção" aria-describedby="limite-datas">
           <label>De <input type="date" id="de" required></label>
           <label>Até <input type="date" id="ate" required></label>
           <button type="button" class="alternar" id="so-hoje">Só hoje</button>
@@ -139,10 +139,10 @@
     <div class="grade">
       <section class="bloco mapa-bloco" aria-label="Mapa da rede">
         <div class="mapa-topo">
-          <span id="mapa-estado">Nenhuma clínica parada</span>
+          <span id="mapa-estado">Nenhuma clínica com interrupção</span>
           <span class="legenda" aria-hidden="true">
             <span><i class="aberta"></i>Unidade aberta</span>
-            <span><i class="parada"></i>Parada</span>
+            <span><i class="parada"></i>Interrupção</span>
             <span><i class="recebe"></i>Para onde vão</span>
           </span>
         </div>
@@ -152,7 +152,7 @@
       <section class="bloco painel" aria-labelledby="titulo-plano" aria-live="polite">
         <h2 id="titulo-plano">Plano sugerido</h2>
         <p id="ultimo" class="apoio pequeno" hidden></p>
-        <p id="nada">Nenhuma clínica parada. Toque em uma clínica no mapa ou nas opções acima.</p>
+        <p id="nada">Nenhuma clínica com interrupção. Toque em uma clínica no mapa ou nas opções acima.</p>
         <p id="cenario" class="apoio" hidden></p>
         <dl class="resumo-cartoes">
           <div class="resumo-cartao"><dt>Pacientes afetados</dt><dd id="n-afetados">0</dd></div>
@@ -183,7 +183,7 @@
 
             <div class="aprovar">
               <h2>Aprovar o plano</h2>
-              <label>Motivo da parada
+              <label>Motivo da interrupção
                 <select id="motivo"><option value="">Escolha o motivo</option></select>
               </label>
               <div id="motivo-outro" class="motivo-outro" hidden>
