@@ -1,0 +1,226 @@
+{
+  "sobre": "Plano B da tela Avisos. Leituras reais da IA, feitas por python/medir_ia.py --ler. Não editar à mão.",
+  "modelo": "gemini-3.5-flash-lite",
+  "lidas_em": "2026-12-20",
+  "leituras": {
+    "a01": {
+      "risco": "agua",
+      "cidades": [
+        "Santos"
+      ],
+      "inicio": {
+        "dia": "quinta",
+        "hora": 8
+      },
+      "fim": {
+        "dia": "quinta",
+        "hora": 20
+      },
+      "trechos": [
+        "manutenção na rede de água",
+        "em Santos",
+        "nesta quinta-feira, das 8h às 20h",
+        "Pode faltar água durante o serviço"
+      ]
+    },
+    "a02": {
+      "risco": "chuva",
+      "cidades": [
+        "Bertioga"
+      ],
+      "inicio": {
+        "dia": "sexta",
+        "hora": 18.0
+      },
+      "fim": {
+        "dia": "sábado",
+        "hora": 12.0
+      },
+      "trechos": [
+        "Previsão de chuva forte em Bertioga a partir das 18h de sexta-feira",
+        "risco de alagamento até o meio-dia de sábado"
+      ]
+    },
+    "a03": {
+      "risco": "energia",
+      "cidades": [
+        "Cubatão"
+      ],
+      "inicio": {
+        "dia": "sexta",
+        "hora": 7
+      },
+      "fim": {
+        "dia": "sexta",
+        "hora": 13
+      },
+      "trechos": [
+        "Desligamento programado em Cubatão",
+        "na sexta, das 7h às 13h"
+      ]
+    },
+    "a04": {
+      "risco": "estrada",
+      "cidades": [
+        "Mongaguá",
+        "Itanhaém"
+      ],
+      "inicio": {
+        "dia": "sexta",
+        "hora": 5.0
+      },
+      "fim": {
+        "dia": "sexta",
+        "hora": 11.0
+      },
+      "trechos": [
+        "Interdição total da pista entre Mongaguá e Itanhaém amanhã, sexta-feira, das 5h às 11h."
+      ]
+    },
+    "a05": {
+      "risco": "agua",
+      "cidades": [
+        "São Vicente"
+      ],
+      "inicio": {
+        "dia": "quinta",
+        "hora": 9.0
+      },
+      "fim": null,
+      "trechos": [
+        "Rompimento de adutora em São Vicente",
+        "nesta quinta, às 9h",
+        "Ainda não há previsão para o retorno da água."
+      ]
+    },
+    "a06": {
+      "risco": "nenhum",
+      "cidades": [],
+      "inicio": null,
+      "fim": null,
+      "trechos": [
+        "O desligamento previsto para sábado em Guarujá foi CANCELADO.",
+        "O fornecimento seguirá normal."
+      ]
+    },
+    "a07": {
+      "risco": "chuva",
+      "cidades": [
+        "Santos",
+        "São Vicente"
+      ],
+      "inicio": {
+        "dia": "sábado",
+        "hora": 2
+      },
+      "fim": {
+        "dia": "sábado",
+        "hora": 9
+      },
+      "trechos": [
+        "Santos e São Vicente",
+        "maré alta e chuva intensa na madrugada de sábado, entre 2h e 9h"
+      ]
+    },
+    "a08": {
+      "risco": "agua",
+      "cidades": [
+        "Praia Grande"
+      ],
+      "inicio": {
+        "dia": "sexta",
+        "hora": 22
+      },
+      "fim": {
+        "dia": "sábado",
+        "hora": 6
+      },
+      "trechos": [
+        "Limpeza de reservatório em Praia Grande.",
+        "Pressão reduzida de sexta, 22h, até sábado, 6h."
+      ]
+    },
+    "a09": {
+      "risco": "energia",
+      "cidades": [
+        "Itanhaém"
+      ],
+      "inicio": {
+        "dia": "quinta",
+        "hora": 8.0
+      },
+      "fim": {
+        "dia": "quinta",
+        "hora": 17.0
+      },
+      "trechos": [
+        "Queda de árvore sobre a rede deixou parte de Itanhaém sem luz",
+        "desde as 8h de hoje, quinta-feira.",
+        "Previsão de retorno às 17h."
+      ]
+    },
+    "a10": {
+      "risco": "nenhum",
+      "cidades": [],
+      "inicio": null,
+      "fim": null,
+      "trechos": [
+        "A qualidade da água de Guarujá foi aprovada nos testes deste mês.",
+        "Nenhuma interrupção está prevista."
+      ]
+    },
+    "a11": {
+      "risco": "estrada",
+      "cidades": [
+        "Guarujá",
+        "Santos"
+      ],
+      "inicio": {
+        "dia": "sábado",
+        "hora": 10
+      },
+      "fim": {
+        "dia": "sábado",
+        "hora": 15
+      },
+      "trechos": [
+        "Operação especial na ligação entre Santos e Guarujá no sábado",
+        "travessia suspensa das 10h às 15h"
+      ]
+    },
+    "a12": {
+      "risco": "energia",
+      "cidades": [
+        "Mongaguá"
+      ],
+      "inicio": {
+        "dia": "sexta",
+        "hora": 13.5
+      },
+      "fim": {
+        "dia": "sexta",
+        "hora": 18.0
+      },
+      "trechos": [
+        "Mongaguá: o bairro Centro ficará sem energia na sexta-feira",
+        "início às 13h30",
+        "término às 18h"
+      ]
+    }
+  },
+  "tempos": {
+    "a01": 1.2,
+    "a02": 0.9,
+    "a03": 0.9,
+    "a04": 0.9,
+    "a05": 0.9,
+    "a06": 0.9,
+    "a07": 1.0,
+    "a08": 0.9,
+    "a09": 0.9,
+    "a10": 0.9,
+    "a11": 0.9,
+    "a12": 0.9
+  },
+  "falhas": {}
+}

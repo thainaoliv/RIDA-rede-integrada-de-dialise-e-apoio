@@ -191,6 +191,11 @@ Arquivos em `site/api/`. Resposta sempre em JSON. Cada visitante tem uma simula�
 - Conferir o formato da chamada e o nome do modelo na documentação oficial, no momento de programar.
 - **Plano B:** `site/dados/leituras-gravadas.json`, criado a partir de leituras reais da IA. A tela diz "leitura gravada".
 - **Medição:** `python/medir_ia.py` compara a leitura dos 12 avisos com o gabarito e mostra quantos estão certos. O README traz o número real, mesmo que seja ruim.
+- Como ficou (20/12/2026):
+  - Modelo `gemini-3.5-flash-lite` (estável; o `gemini-3.8-flash` foi trocado em 20/12/2026 porque respondia com 503 ou passava de 15 s), pela API `generateContent` com `x-goog-api-key` no cabeçalho, `temperature` 0 e `responseJsonSchema`. As instruções e o esquema ficam em `site/dados/pedido-ia.json`, usado pelo PHP e pelo Python.
+  - A chave fica no campo `chave_ia` do `sira-config.php`. Sem ela, vale a leitura gravada. O campo `modelo_ia`, opcional, troca o modelo sem mexer no código.
+  - A conferência fica em `site/api/leitura.php`, e uma cópia em Python está em `medir_ia.py`. Risco "nenhum" zera cidades, início e fim. A leitura gravada passa pela mesma conferência.
+  - `python python/medir_ia.py --ler` pede a chave sem mostrá-la (ou lê `GEMINI_API_KEY`), lê os 12 avisos e grava `leituras-gravadas.json`. Um aviso conta como certo quando risco, cidades, início e fim batem com o gabarito.
 
 ## 7. Resultados já calculados
 

@@ -1,0 +1,40 @@
+{
+  "sobre": "Pedido que site/api/aviso.php e python/medir_ia.py mandam para a IA. Os dois usam este mesmo arquivo. Só o texto do aviso vai junto.",
+  "modelo": "gemini-3.5-flash-lite",
+  "instrucoes": "Você lê avisos de serviços públicos da Baixada Santista (água, energia, chuva e estradas) para uma rede de clínicas de hemodiálise. Responda só com o JSON pedido, sem comentários.\n\nCampos:\n- risco: \"agua\" (falta ou redução de água), \"energia\" (falta de luz), \"chuva\" (chuva forte, alagamento, maré), \"estrada\" (pista ou travessia interditada) ou \"nenhum\" (aviso cancelado, sem interrupção ou só informativo).\n- cidades: as cidades atingidas, escritas exatamente como nesta lista: {cidades}. Bairro não é cidade. Lista vazia se o risco for \"nenhum\".\n- inicio: quando começa. dia é um destes: \"segunda\", \"terça\", \"quarta\", \"quinta\", \"sexta\", \"sábado\", \"domingo\". hora vai de 0 a 24, com fração para os minutos (13h30 é 13.5; meio-dia é 12). Nulo se o risco for \"nenhum\".\n- fim: quando termina, no mesmo formato. Nulo se o aviso não diz quando termina ou se o risco for \"nenhum\".\n- trechos: de 1 a 4 trechos curtos copiados palavra por palavra do aviso, com as mesmas letras, acentos e pontuação, que mostram o risco, as cidades e os horários.\n\nNão invente nada que não esteja no aviso.",
+  "esquema": {
+    "type": "object",
+    "properties": {
+      "risco": { "type": "string", "enum": ["agua", "energia", "chuva", "estrada", "nenhum"] },
+      "cidades": { "type": "array", "items": { "type": "string" } },
+      "inicio": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "dia": { "type": "string", "enum": ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"] },
+              "hora": { "type": "number", "minimum": 0, "maximum": 24 }
+            },
+            "required": ["dia", "hora"]
+          },
+          { "type": "null" }
+        ]
+      },
+      "fim": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "dia": { "type": "string", "enum": ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"] },
+              "hora": { "type": "number", "minimum": 0, "maximum": 24 }
+            },
+            "required": ["dia", "hora"]
+          },
+          { "type": "null" }
+        ]
+      },
+      "trechos": { "type": "array", "items": { "type": "string" }, "maxItems": 4 }
+    },
+    "required": ["risco", "cidades", "inicio", "fim", "trechos"]
+  }
+}

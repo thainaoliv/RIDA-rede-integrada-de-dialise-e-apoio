@@ -8,4 +8,6 @@ return [
     'banco' => 'seuusuario_sira',
     'usuario' => 'seuusuario_sira',
     'senha' => 'cole-aqui-a-senha-do-banco',
+    // Chave da IA (Gemini), criada no Google AI Studio. Sem ela, a tela Avisos usa a leitura gravada.
+    'chave_ia' => 'cole-aqui-a-chave-da-ia',
 ];

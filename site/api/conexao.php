@@ -6,14 +6,14 @@ class ConfiguracaoInvalida extends RuntimeException
 {
 }
 
-// Abre a ligação com o banco. A senha fica em sira-config.php, fora do public_html.
+// Lê o sira-config.php, que fica fora do public_html (senha do banco e chave da IA).
 // O arquivo é procurado subindo de pasta em pasta a partir desta, então o site
 // funciona tanto em public_html quanto em uma subpasta.
-function banco(): PDO
+function configuracao(): array
 {
-    static $pdo = null;
-    if ($pdo !== null) {
-        return $pdo;
+    static $c = null;
+    if ($c !== null) {
+        return $c;
     }
 
     $pasta = __DIR__;
@@ -62,6 +62,39 @@ function banco(): PDO
             default => 'O sira-config.php precisa ter return [ ... ]; com os 4 campos, igual ao modelo.',
         });
     }
+    return $c;
+}
+
+// Chave da IA (campo chave_ia do sira-config.php), ou null se não houver. Nunca sai do servidor.
+function chaveDaIa(): ?string
+{
+    try {
+        $chave = configuracao()['chave_ia'] ?? null;
+    } catch (Throwable) {
+        return null;
+    }
+    return is_string($chave) && strlen(trim($chave)) > 20 && !str_contains($chave, 'cole-aqui') ? trim($chave) : null;
+}
+
+// Modelo da IA: o do sira-config.php (campo modelo_ia), se houver; senão, o padrão.
+function modeloDaIa(string $padrao): string
+{
+    try {
+        $modelo = configuracao()['modelo_ia'] ?? null;
+    } catch (Throwable) {
+        return $padrao;
+    }
+    return is_string($modelo) && preg_match('/^[a-z0-9.\-]{3,60}$/', $modelo) ? $modelo : $padrao;
+}
+
+// Abre a ligação com o banco, com os dados do sira-config.php.
+function banco(): PDO
+{
+    static $pdo = null;
+    if ($pdo !== null) {
+        return $pdo;
+    }
+    $c = configuracao();
     foreach (['host', 'banco', 'usuario', 'senha'] as $campo) {
         if (!isset($c[$campo]) || !is_string($c[$campo]) || $c[$campo] === '') {
             throw new ConfiguracaoInvalida("O sira-config.php está sem o campo '$campo'.");
