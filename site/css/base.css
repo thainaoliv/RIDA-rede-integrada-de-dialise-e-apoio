@@ -37,6 +37,8 @@ h1 { margin: 0; font-size: 26px; line-height: 1.25; font-weight: 600; }
 h2 { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 600; }
 p { margin: 0; }
 .apoio { color: var(--apoio); }
+/* Texto só para leitores de tela: some da vista, mas continua sendo lido */
+.so-leitor { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .pequeno { font-size: 14px; }
 
 /* Faixa com largura máxima, usada no alto, no meio e no rodapé */
@@ -219,7 +221,7 @@ body.sistema { flex-direction: row; }
   background: var(--marinho);
   color: #FFFFFF;
 }
-.lateral .marca { padding: 0 8px; }
+.lateral .marca { padding: 0 8px; gap: 12px; font-size: 20px; font-weight: 700; letter-spacing: 0.08em; }
 .lateral :focus-visible { outline-color: #FFFFFF; }
 .menu-lado { display: flex; flex-direction: column; gap: 4px; }
 .menu-lado::before {

@@ -4,45 +4,69 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unidades · SIRA</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/base.css">
 <style>
   /* Só desta página */
-  #conteudo { display: flex; flex-direction: column; gap: 20px; }
-  .topo-bloco { padding: 18px 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+  #conteudo { display: flex; flex-direction: column; gap: 16px; }
+  .topo-bloco { padding: 18px 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .topo-tabela { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--linha); }
   .sub { display: block; font-size: 14px; color: var(--apoio); font-weight: 400; }
   .cheio { color: var(--vermelho); font-weight: 600; }
-  .etiqueta.ok { background: var(--fundo); color: var(--texto); border: 1px solid var(--linha); }
+  /* Cabeçalho das tabelas em maiúsculas, como no modelo */
+  .geral .tabela thead th, .historico .tabela thead th { font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; background: #FFFFFF; white-space: nowrap; }
   .geral .tabela { min-width: 900px; }
-  .geral .tabela td, .geral .tabela th { vertical-align: middle; }
-  .geral th a { font-weight: 600; white-space: nowrap; }
-  .geral tr.escolhida th, .geral tr.escolhida td { background: var(--azul-claro); }
-  .medida { display: flex; align-items: center; gap: 8px; }
-  .barra { width: 70px; height: 8px; border-radius: 4px; background: var(--linha); }
+  .geral .tabela td, .geral .tabela th { vertical-align: middle; padding: 12px 10px; }
+  .geral th .sub { white-space: nowrap; }
+  .geral .tabela th:first-child, .geral .tabela td:first-child { padding-left: 20px; }
+  /* A linha inteira abre a agenda; o nome da cidade é o link (para o teclado) */
+  .geral tbody tr { cursor: pointer; }
+  .geral tbody tr:hover th, .geral tbody tr:hover td, .geral tr.escolhida th, .geral tr.escolhida td { background: var(--azul-claro); }
+  .geral th a { color: var(--texto); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .geral th a:hover { color: var(--azul); }
+  .ver-agenda { width: 24px; color: var(--azul); font-size: 24px; line-height: 1; text-align: right; padding-right: 20px !important; }
+  .medida { display: flex; align-items: center; gap: 10px; }
+  .barra { width: 72px; height: 8px; border-radius: 4px; background: var(--azul-claro); }
   .barra div { height: 100%; border-radius: 4px; background: var(--azul); }
-  .detalhe { display: flex; flex-direction: column; }
-  .detalhe .cabeca { padding: 18px 16px; border-bottom: 1px solid var(--linha); }
-  .detalhe h3 { margin: 0; padding: 16px 16px 8px; font-size: 16px; font-weight: 600; }
-  .agenda .tabela td { text-align: center; }
-  .agenda .tabela th[scope="col"]:not(:first-child) { text-align: center; }
-  .explica { padding: 12px 16px; border-top: 1px solid var(--linha); }
-  .pacientes { max-height: 520px; overflow: auto; }
-  .pacientes thead th { position: sticky; top: 0; }
-  #painel-clinicas { display: flex; flex-direction: column; gap: 20px; }
+  .barra.lotada div { background: var(--vermelho); }
+  .explica { padding: 12px 20px; border-top: 1px solid var(--linha); }
+  #painel-clinicas { display: flex; flex-direction: column; gap: 16px; }
   #painel-clinicas[hidden] { display: none; }
-  .abas { padding: 0; }
   .historico .tabela { min-width: 980px; }
   .historico .tabela td, .historico .tabela th { vertical-align: middle; }
   .historico .tabela th[scope="row"] { white-space: nowrap; font-weight: 600; }
 
+  /* Painel lateral com a agenda e os pacientes de uma clínica */
+  dialog.painel-lado {
+    width: min(680px, 100%); max-width: none; height: 100%; max-height: none;
+    margin: 0 0 0 auto; padding: 0; border: 0; border-left: 1px solid var(--linha); border-radius: 14px 0 0 14px;
+    display: flex; flex-direction: column;
+  }
+  dialog.painel-lado:not([open]) { display: none; }
+  .painel-topo { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; padding: 22px 24px 18px; border-bottom: 1px solid var(--linha); }
+  .painel-topo h2 { font-size: 20px; }
+  .painel-topo .apoio { margin-top: 2px; }
+  #detalhe-situacao { margin-top: 8px; }
+  .painel-corpo { flex: 1; overflow: auto; padding-bottom: 20px; }
+  .painel-corpo h3 { margin: 0; padding: 18px 24px 8px; font-size: 16px; font-weight: 600; }
+  .painel-corpo .tabela th:first-child, .painel-corpo .tabela td:first-child { padding-left: 24px; }
+  .agenda .tabela td { text-align: center; }
+  .agenda .tabela th[scope="col"]:not(:first-child) { text-align: center; }
+  .agenda td strong { display: block; white-space: nowrap; }
+  .agenda td .sub { white-space: nowrap; }
+
   @media (max-width: 700px) {
     .geral .tabela { min-width: 0; }
     .geral .tabela thead { display: none; }
-    .geral .tabela tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 12px 16px; border-top: 1px solid var(--linha); }
+    .geral .tabela tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 14px 16px; border-top: 1px solid var(--linha); }
     .geral .tabela tbody tr:first-child { border-top: 0; }
-    .geral .tabela th, .geral .tabela td { display: block; padding: 0; border-top: 0; }
-    .geral .tabela th { grid-column: 1 / -1; }
+    .geral .tabela th, .geral .tabela td, .geral .tabela th:first-child, .geral .tabela td:first-child { display: block; padding: 0; border-top: 0; background: none !important; }
+    .geral .tabela th, .geral .ver-agenda { grid-column: 1 / -1; }
+    .geral .ver-agenda { display: none !important; }
     .geral .tabela td[data-rotulo]::before { content: attr(data-rotulo) ": "; color: var(--apoio); font-size: 14px; }
+    dialog.painel-lado { width: 100%; border-radius: 0; border: 0; }
+    .painel-topo { padding: 16px; }
+    .painel-corpo h3 { padding: 16px 16px 8px; }
     .agenda .tabela th, .agenda .tabela td { padding: 8px 6px; }
     .historico .tabela { min-width: 0; }
     .historico .tabela thead { display: none; }
@@ -77,6 +101,7 @@
   <main class="faixa">
     <div class="cabeca">
       <div>
+        <p class="sobretitulo">Unidades · Baixada Santista</p>
         <h1>Unidades</h1>
         <p class="apoio">Números de cada clínica da rede e o histórico de paradas.</p>
       </div>
@@ -85,7 +110,7 @@
     <p id="erro" class="atencao" hidden>Não foi possível carregar a rede. Recarregue a página.</p>
 
     <div id="conteudo" hidden>
-      <div class="abas" role="group" aria-label="Mostrar">
+      <div class="abas pilulas" role="group" aria-label="Mostrar">
         <button type="button" id="aba-clinicas">Clínicas</button>
         <button type="button" id="aba-historico">Histórico de paradas</button>
       </div>
@@ -114,9 +139,9 @@
       <p id="aviso-plano" class="atencao" hidden>Há um plano montado na Rede: a coluna Situação mostra quem está parada e quantos pacientes cada clínica vai receber.</p>
 
       <section class="bloco geral" aria-labelledby="titulo-geral">
-        <div class="topo-bloco">
-          <h2 id="titulo-geral">Todas as clínicas</h2>
-          <p class="apoio pequeno" id="total"></p>
+        <div class="topo-tabela">
+          <h2 id="titulo-geral" class="pequeno" style="font-size: 16px; font-weight: 400"><strong id="total-clinicas"></strong><span class="apoio" id="total"></span></h2>
+          <p class="apoio pequeno">Clique em uma clínica para ver a agenda.</p>
         </div>
         <div class="rolagem">
           <table class="tabela">
@@ -131,6 +156,7 @@
                 <th scope="col">Transporte</th>
                 <th scope="col">Prioridade</th>
                 <th scope="col">Faltaram</th>
+                <th scope="col"><span class="so-leitor">Agenda</span></th>
               </tr>
             </thead>
             <tbody id="linhas"></tbody>
@@ -139,39 +165,42 @@
         <p class="apoio pequeno explica">Um lugar é uma máquina em um turno, nos 3 dias do grupo (seg/qua/sex ou ter/qui/sáb). Cada paciente ocupa um lugar. "Faltaram" conta quem faltou à última sessão.</p>
       </section>
 
-      <section class="bloco detalhe" id="detalhe" hidden aria-labelledby="detalhe-titulo">
-        <div class="cabeca">
-          <div>
-            <h2 id="detalhe-titulo"></h2>
-            <p class="apoio" id="detalhe-resumo"></p>
-            <div id="detalhe-situacao"></div>
-          </div>
-          <button type="button" class="botao" id="fechar">Fechar</button>
-        </div>
-
-        <h3>Agenda da semana: lugares ocupados por turno</h3>
-        <div class="rolagem agenda">
-          <table class="tabela">
-            <thead id="agenda-cabeca"></thead>
-            <tbody id="agenda"></tbody>
-          </table>
-        </div>
-
-        <h3>Pacientes desta clínica</h3>
-        <div class="pacientes">
-          <table class="tabela">
-            <thead>
-              <tr><th scope="col">Paciente</th><th scope="col">Dias</th><th scope="col">Turno</th><th scope="col">Transporte</th><th scope="col">Prioridade</th><th scope="col">Última sessão</th></tr>
-            </thead>
-            <tbody id="pacientes"></tbody>
-          </table>
-        </div>
-      </section>
       </div>
     </div>
   </main>
   <footer class="faixa nota">Simulação com dados fictícios. Não substitui um profissional de saúde.</footer>
 </div>
+
+<!-- Painel lateral: agenda e pacientes da clínica escolhida -->
+<dialog class="painel-lado" id="detalhe" aria-labelledby="detalhe-titulo">
+  <div class="painel-topo">
+    <div>
+      <h2 id="detalhe-titulo"></h2>
+      <p class="apoio" id="detalhe-resumo"></p>
+      <div id="detalhe-situacao"></div>
+    </div>
+    <button type="button" class="botao" id="fechar">Fechar</button>
+  </div>
+  <div class="painel-corpo">
+    <h3>Agenda da semana: lugares ocupados por turno</h3>
+    <div class="rolagem agenda">
+      <table class="tabela">
+        <thead id="agenda-cabeca"></thead>
+        <tbody id="agenda"></tbody>
+      </table>
+    </div>
+
+    <h3>Pacientes desta clínica</h3>
+    <div class="rolagem">
+      <table class="tabela">
+        <thead>
+          <tr><th scope="col">Paciente</th><th scope="col">Dias</th><th scope="col">Turno</th><th scope="col">Transporte</th><th scope="col">Prioridade</th><th scope="col">Última sessão</th></tr>
+        </thead>
+        <tbody id="pacientes"></tbody>
+      </table>
+    </div>
+  </div>
+</dialog>
 
 <script type="module" src="js/conta.js"></script>
 <script type="module" src="js/unidades.js"></script>

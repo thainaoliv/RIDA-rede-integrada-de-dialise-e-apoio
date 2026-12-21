@@ -24,7 +24,6 @@
     color: #FFFFFF;
   }
   .logo { display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 700; letter-spacing: 0.08em; }
-  .logo span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: #FFFFFF; color: var(--azul); }
   .painel .frase { margin-top: auto; position: relative; z-index: 1; max-width: 460px; }
   .painel h2 { margin: 0 0 22px; font-size: 42px; line-height: 1.12; font-weight: 700; color: #FFFFFF; }
   .painel p { margin: 0; color: #D6E2F0; font-size: 17px; line-height: 1.55; }
@@ -154,9 +153,12 @@
 <body class="entrar">
 <section class="painel" aria-label="Sobre o SIRA">
   <div class="logo">
-    <span>
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><polyline points="2,10.5 6,10.5 8,6 11,14.5 13,10.5 18,10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </span>
+    <svg width="36" height="14" viewBox="0 0 36 14" aria-hidden="true">
+      <line x1="5" y1="7" x2="27" y2="7" stroke="currentColor" stroke-width="2"/>
+      <circle cx="5" cy="7" r="4" fill="currentColor"/>
+      <circle cx="18" cy="7" r="4" fill="currentColor"/>
+      <circle cx="31" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+    </svg>
     SIRA
   </div>
   <div class="frase">

@@ -88,19 +88,23 @@ function novo(tag, texto, classe) {
 function etiquetaSituacao(u) {
   if (u.parada) return novo("span", "✕ Parada", "etiqueta atraso");
   if (u.recebe) return novo("span", `Recebe ${u.recebe} ${u.recebe === 1 ? "paciente" : "pacientes"}`, "etiqueta prioridade");
-  return novo("span", "Funcionando", "etiqueta ok");
+  return novo("span", "Funcionando", "etiqueta neutra");
 }
 
 function desenharGeral() {
   const total = linhas.reduce((t, u) => ({ p: t.p + u.pacientes.length, m: t.m + u.c.maquinas, l: t.l + u.lugares, v: t.v + u.livres }), { p: 0, m: 0, l: 0, v: 0 });
-  $("total").textContent = `${linhas.length} clínicas · ${total.p} pacientes · ${total.m} máquinas · lotação ${porcento((total.l - total.v) / total.l)} · ${total.v} lugares livres`;
+  $("total-clinicas").textContent = `${linhas.length} clínicas`;
+  $("total").textContent = ` · ${total.p} pacientes · ${total.m} máquinas · lotação ${porcento((total.l - total.v) / total.l)} · ${total.v} lugares livres`;
 
   $("linhas").replaceChildren(...linhas.map((u) => {
     const tr = novo("tr", undefined, location.hash === `#${u.c.id}` ? "escolhida" : "");
+    // A linha inteira abre a agenda. O link do nome é o caminho pelo teclado.
+    tr.addEventListener("click", (e) => { if (!e.target.closest("a")) location.hash = u.c.id; });
     const th = novo("th");
     th.scope = "row";
     const link = novo("a", u.c.cidade);
     link.href = `#${u.c.id}`;
+    link.setAttribute("aria-label", `${u.c.cidade}, clínica ${u.c.nome}: ver agenda`);
     th.append(link, novo("span", `Clínica ${u.c.nome}`, "sub"));
     const celula = (rotulo, valor) => {
       const td = novo("td", String(valor));
@@ -112,7 +116,7 @@ function desenharGeral() {
     const lotacao = novo("td");
     lotacao.dataset.rotulo = "Lotação";
     const medida = novo("div", undefined, "medida");
-    const barra = novo("div", undefined, "barra");
+    const barra = novo("div", undefined, u.livres ? "barra" : "barra lotada"); // vermelha quando não sobra lugar
     barra.setAttribute("aria-hidden", "true");
     const cheio = novo("div");
     cheio.style.width = porcento(u.lotacao);
@@ -124,15 +128,20 @@ function desenharGeral() {
       celula("Pacientes", u.pacientes.length), celula("Máquinas", u.c.maquinas), lotacao,
       celula("Lugares livres", u.livres), celula("Transporte", u.transporte),
       celula("Prioridade", u.prioridade), celula("Faltaram", u.faltou),
+      novo("td", "›", "ver-agenda"),
     );
+    tr.lastChild.setAttribute("aria-hidden", "true");
     return tr;
   }));
 }
 
 function desenharDetalhe() {
   const u = linhas.find((x) => `#${x.c.id}` === location.hash);
-  $("detalhe").hidden = !u;
-  if (!u) return;
+  if (!u) {
+    if ($("detalhe").open) $("detalhe").close();
+    return;
+  }
+  if (!$("detalhe").open) $("detalhe").showModal();
   const { c } = u;
 
   $("detalhe-titulo").textContent = `${c.cidade} · Clínica ${c.nome}`;
@@ -190,7 +199,7 @@ function desenharHistorico() {
     };
     const situacao = novo("td");
     situacao.dataset.rotulo = "Situação";
-    situacao.append(novo("span", l.situacao, `etiqueta ${l.situacao === "Em vigor" ? "prioridade" : l.situacao === "Informada" ? "atraso" : "ok"}`));
+    situacao.append(novo("span", l.situacao, `etiqueta ${l.situacao === "Em vigor" ? "prioridade" : l.situacao === "Informada" ? "atraso" : "neutra"}`));
     tr.append(th, celula("Clínica", l.clinicas), celula("Período", l.periodo), celula("Duração", l.duracao),
       celula("Motivo", l.motivo), celula("Quem informou", l.quem),
       celula("Afetados", l.afetados ?? "—"), celula("Atrasados", l.atrasados ?? "—"), situacao);
@@ -241,12 +250,20 @@ async function iniciar() {
   window.addEventListener("hashchange", () => {
     if (verHistorico()) return abrirHistorico();
     desenhar();
-    if (location.hash) $("detalhe").scrollIntoView({ block: "start" });
   });
+  // Ao fechar o painel (botão, Esc ou clique fora), tira a clínica do endereço e volta o foco para a linha dela.
+  $("detalhe").addEventListener("close", () => {
+    const id = location.hash.slice(1);
+    if (!linhas.some((u) => u.c.id === id)) return;
+    history.replaceState(null, "", location.pathname);
+    desenhar();
+    document.querySelector(`#linhas a[href="#${id}"]`)?.focus();
+  });
+  $("detalhe").addEventListener("click", (e) => { if (e.target === $("detalhe")) $("detalhe").close(); });
   $("aba-clinicas").addEventListener("click", () => { history.replaceState(null, "", location.pathname); desenhar(); });
   $("aba-historico").addEventListener("click", () => { location.hash = "historico"; });
+  $("fechar").addEventListener("click", () => $("detalhe").close());
   if (verHistorico()) return abrirHistorico();
-  $("fechar").addEventListener("click", () => { history.replaceState(null, "", location.pathname); desenhar(); });
   desenhar();
 }
 
