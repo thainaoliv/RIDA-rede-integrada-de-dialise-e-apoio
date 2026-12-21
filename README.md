@@ -21,12 +21,11 @@
 1. [O problema](#1-o-problema)
 2. [Como funciona](#2-como-funciona)
 3. [Resultados](#3-resultados)
-4. [A falha que encontramos e corrigimos](#4-a-falha-que-encontramos-e-corrigimos)
-5. [Como usamos IA](#5-como-usamos-ia)
+4. [Como usamos IA](#4-como-usamos-ia)
+5. [Arquitetura](#5-arquitetura)
 6. [Tecnologias, como rodar e como testar](#6-tecnologias-como-rodar-e-como-testar)
 7. [Dados fictícios, privacidade e segurança](#7-dados-fictícios-privacidade-e-segurança)
-8. [Limites e próximos passos](#8-limites-e-próximos-passos)
-9. [Fontes](#fontes)
+8. [Fontes](#fontes)
 
 **Conheça em 2 minutos:**
 1. Abra o link e toque em **"Usar esta conta"** na *Coordenação regional*.
@@ -161,15 +160,7 @@ O sorteio usa uma semente fixa, então o mesmo código dá os mesmos números. S
 
 ---
 
-## 4. A falha que encontramos e corrigimos
-
-Na primeira versão, o cálculo **abandonava quem já tinha faltado**. Para ele, essa pessoa já contava como atrasada, então mandá-la para o fim da fila não piorava a conta de "quantos atrasaram". Resultado: um paciente chegava a **211 horas** sem sessão.
-
-A conta estava certa, mas a regra estava errada. Criamos o item 3 da ordem de importância: **quem já passou do prazo, ou está a 12 horas disso, vai primeiro**, e cada hora a mais de espera dessa pessoa pesa mais no cálculo. A regra nova aumenta um pouco o total de atrasados, mas **ninguém é deixado para o fim**. Há um teste automático para isso: "quem já passou do prazo não fica para o fim da fila", em `tests/calculo.test.js`.
-
----
-
-## 5. Como usamos IA
+## 4. Como usamos IA
 
 A IA (Google Gemini) tem **uma tarefa só**: ler o texto de um aviso (da companhia de água, da energia, da Defesa Civil ou da estrada) e devolver os campos em um formato fixo, junto com os trechos do texto que usou:
 
@@ -193,16 +184,57 @@ python python/medir_ia.py          # compara as leituras gravadas com o gabarito
 python python/medir_ia.py --ler    # pede leituras novas à IA (a chave é pedida na hora, sem aparecer)
 ```
 
+**IA no desenvolvimento:** usamos o **Claude Code** (Anthropic) como ferramenta de apoio para escrever e revisar o código, rodar os testes e pesquisar as fontes. As decisões sobre o sistema e as regras foram nossas.
+
+---
+
+## 5. Arquitetura
+
+```mermaid
+flowchart TB
+  nav["<b>Navegador</b> (celular ou computador)<br/>telas em HTML, CSS e JavaScript<br/>o plano é calculado aqui: calculo.js e regras.js"]
+  json["<b>Arquivos públicos</b><br/>site/dados/*.json<br/>rede, avisos e leituras gravadas"]
+  api["<b>API em PHP 8</b> (HostGator)<br/>site/api/*.php<br/>login, perfil, plano, pedidos e avisos"]
+  osm["<b>OpenStreetMap</b><br/>ruas do mapa (Leaflet)"]
+  db[("<b>MariaDB / MySQL</b><br/>contas, clínicas, pacientes,<br/>planos, pedidos e leituras")]
+  cfg[("<b>sira-config.php</b><br/>senha do banco<br/>e chave da IA,<br/>fora do public_html")]
+  ia["<b>Gemini API</b><br/>lê o texto do aviso"]
+  nav -. "modo sem banco" .-> json
+  nav -- "pedidos em JSON" --> api
+  nav -- "imagens do mapa" --> osm
+  api --> db
+  api -.-> cfg
+  api -- "só o texto do aviso" --> ia
+```
+
+**Por que assim:**
+- **O cálculo roda no navegador.** Ao tocar em uma clínica, o plano aparece na hora, sem esperar o servidor. Antes de salvar, o servidor confere de novo, com uma cópia em PHP da parte que monta a interrupção (`dados.php`), testada contra o JavaScript.
+- **O PHP é a única porta para o banco e para a IA.** Cada arquivo da API confere a sessão e o perfil de quem pediu. A senha do banco e a chave da IA ficam no servidor, fora da pasta pública, e nunca chegam ao navegador.
+- **Sem banco ou sem IA, o site continua funcionando.** Ele usa `rede.json` (modo sem banco) e as leituras gravadas (plano B da IA), e avisa na tela.
+- **Sem framework e sem compilação.** Os arquivos vão para o servidor do jeito que foram escritos, e o site roda em qualquer hospedagem PHP comum.
+
+**Fora do site** (ferramentas usadas só no computador, antes de publicar):
+
+| Ferramenta | O que faz |
+|---|---|
+| `python/gerar.py` | Gera a rede fictícia: `site/dados/rede.json`, `banco/2-dados.sql` e os casos que conferem o cálculo em Python e em JavaScript |
+| `python/comparar.py` | Compara os quatro métodos em 1.000 interrupções e grava `site/dados/resultados.json` |
+| `python/medir_ia.py` | Mede quantos avisos a IA leu certo. Com `--ler`, pede leituras novas e grava `site/dados/leituras-gravadas.json` |
+| `python/publicar.py` | Monta o ZIP do site para enviar à HostGator |
+| `npm test` (Node.js) | Roda os testes automáticos, no computador e no GitHub |
+
 ---
 
 ## 6. Tecnologias, como rodar e como testar
 
 ### Tecnologias
-- **HTML, CSS e JavaScript em módulos**, sem framework e sem etapa de compilação.
+- **HTML, CSS e JavaScript em módulos**, sem framework e sem etapa de compilação: os arquivos vão para o servidor do jeito que foram escritos.
 - **PHP 8 com PDO** e **MariaDB/MySQL**, para login, planos, pedidos e avisos.
 - **Leaflet** com as ruas do **OpenStreetMap**, para o mapa.
 - **Python** (NumPy e SciPy), para gerar os dados fictícios e comparar os métodos. O cálculo existe em Python e em JavaScript, e os testes conferem que os dois dão o mesmo resultado.
 - **Gemini API**, para ler os avisos.
+- **Node.js**, só para rodar os testes automáticos (`npm test`). O site não usa Node: no ar, ele roda no navegador e no PHP.
+- **Claude Code** (Anthropic), como ferramenta de apoio no desenvolvimento.
 - Publicado na **HostGator** (hospedagem PHP comum).
 
 <details>
@@ -277,28 +309,6 @@ São **93 testes automáticos**, rodados com Node.js (usamos a versão 22). No c
 - **A senha do banco e a chave da IA ficam só em `sira-config.php`, fora da pasta pública.** Nunca no repositório, no JavaScript ou no ZIP. Conferimos o histórico do Git, e não há senha nem chave em nenhum commit.
 - As contas de demonstração são públicas de propósito. **Cada visitante tem uma simulação própria**, guardada por um cookie, e por isso uma pessoa não vê nem muda o plano de outra.
 - O link do paciente tem um código sorteado. Se a coordenação aprova um plano novo, o link antigo avisa que foi substituído e não aceita mais resposta.
-
----
-
-## 8. Limites e próximos passos
-
-**Limites, com honestidade:**
-- **A rede é inventada.** As cidades são reais, mas clínicas, vagas e pacientes não.
-- **Só a próxima sessão de cada paciente é remanejada.** Por isso uma interrupção dura no máximo 3 dias no sistema.
-- **O tempo de viagem é estimado em linha reta**, não por rotas reais.
-- **As regras não foram validadas por especialistas.** O prazo de 72 horas e os pesos do cálculo são suposições da equipe.
-- **Não sabemos como as equipes trabalham hoje.** O RIDA não foi testado com uma coordenação de verdade.
-- **Depende de as clínicas atualizarem as vagas** que podem oferecer.
-- **Os avisos são simulados**, e a IA foi medida em só 12 deles.
-- Cada simulação tem **um plano em vigor por vez**.
-- A otimização para diálise já existe em pesquisas. **A nossa contribuição é a ferramenta**: juntar aviso, plano, aprovação e o contato com o paciente em um só lugar.
-
-**Próximos passos:**
-- Validar as regras e o prazo com nefrologistas e com equipes de coordenação.
-- Planejar todas as sessões da interrupção, e não só a próxima, para cobrir interrupções maiores que 3 dias.
-- Usar rotas e tempos de viagem reais.
-- Permitir mais de um plano ao mesmo tempo, quando duas regiões têm problemas juntas.
-- Medir a leitura da IA com avisos reais.
 
 ---
 
