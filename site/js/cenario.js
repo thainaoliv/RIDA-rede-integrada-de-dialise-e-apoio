@@ -229,10 +229,16 @@ export function calcularTela(rede, cenario, rel, aprovado) {
 
 // ---------- Paradas informadas pelas clínicas ----------
 
-// As que ainda pedem plano: não acabaram e nenhum plano aprovado já cobre essa clínica nessas datas.
+// Decisão de 21/12/2026: se a clínica informa de novo, a mais recente (id maior) substitui as anteriores dela.
+export function substituida(i, informadas) {
+  return informadas.some((o) => o.clinica === i.clinica && o.id > i.id);
+}
+
+// As que ainda pedem plano: são as mais recentes de cada clínica, não acabaram
+// e nenhum plano aprovado já cobre essa clínica nessas datas.
 export function paradasPendentes(informadas, aprovado, rel = relogio()) {
   const coberta = (i) => aprovado?.de && aprovado.paradas.includes(i.clinica) && aprovado.de <= i.ate && aprovado.ate >= i.de;
-  return informadas.filter((i) => i.de && i.ate >= rel.hoje && !coberta(i));
+  return informadas.filter((i) => i.de && i.ate >= rel.hoje && !coberta(i) && !substituida(i, informadas));
 }
 
 // "Preparar plano": a parada informada vira a parada da Rede (a que já começou conta a partir de hoje).

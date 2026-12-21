@@ -24,6 +24,15 @@ test("parada informada só conta enquanto não acabou", () => {
   assert.equal(situacao({ ...base, paradas_informadas: [acabou] }, REL).parada, false);
 });
 
+test("informada de novo: vale a mais recente (a primeira da lista), mesmo que a antiga fosse mais longa", () => {
+  const antiga = { de: "2026-12-17", ate: "2026-12-19", motivo: "agua", motivo_texto: null, informada_em: 0 };
+  const soHoje = { ...antiga, ate: "2026-12-17", informada_em: 1 };
+  assert.match(situacao({ ...base, paradas_informadas: [soHoje, antiga] }, REL).texto, /Interrupção informada à coordenação, hoje\./);
+  // A mais recente já acabou: a antiga, substituída, não volta a valer.
+  const ontem = { ...antiga, de: "2026-12-16", ate: "2026-12-16", informada_em: 2 };
+  assert.equal(situacao({ ...base, paradas_informadas: [ontem, antiga] }, REL).parada, false);
+});
+
 test("\"Não veio\" só depois do horário da sessão", () => {
   assert.equal(jaPassou({ hora: 250 }, REL), true);
   assert.equal(jaPassou({ hora: 251 }, REL), false);

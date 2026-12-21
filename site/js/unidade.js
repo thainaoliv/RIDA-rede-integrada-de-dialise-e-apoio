@@ -21,8 +21,9 @@ export function situacao(d, rel) {
   if (d.parada) {
     return { parada: true, texto: `${base} Interrupção ${quandoPara(d.parada, rel)} no plano aprovado. Motivo: ${(d.parada.motivo === "outro" && d.parada.motivo_texto ? d.parada.motivo_texto : MOTIVOS[d.parada.motivo] ?? "").toLowerCase()}.` };
   }
-  const informada = d.paradas_informadas.find((p) => p.ate >= rel.hoje);
-  if (informada) return { parada: true, texto: `${base} Interrupção informada à coordenação, ${quandoPara(informada, rel)}.` };
+  // A lista vem da mais recente para a mais antiga; a mais recente substitui as outras.
+  const informada = d.paradas_informadas[0];
+  if (informada && informada.ate >= rel.hoje) return { parada: true, texto: `${base} Interrupção informada à coordenação, ${quandoPara(informada, rel)}.` };
   return { parada: false, texto: `${base} Funcionando.` };
 }
 
@@ -255,8 +256,8 @@ function desenharDatas() {
 function desenharInformadas() {
   const lista = dados.paradas_informadas;
   $("informadas-caixa").hidden = !lista.length;
-  $("informadas").replaceChildren(...lista.map((p) =>
-    novo("li", `${maiuscula(quandoPara(p, rel) || "sem datas")}: ${nomeDoMotivo(p.motivo, p.motivo_texto)}. Informada em ${horario(p.informada_em)}.`)));
+  $("informadas").replaceChildren(...lista.map((p, n) =>
+    novo("li", `${maiuscula(quandoPara(p, rel) || "sem datas")}: ${nomeDoMotivo(p.motivo, p.motivo_texto)}. Informada em ${horario(p.informada_em)}.${n > 0 ? " Substituída pela mais recente." : ""}`, n > 0 ? "apoio" : undefined)));
 }
 
 async function informarParada(evento) {
@@ -322,6 +323,9 @@ async function iniciar() {
     return;
   }
   dados = r.dados;
+  // O formulário abre com as datas da interrupção que vale agora (a mais recente), se ainda não acabou.
+  const atual = dados.paradas_informadas[0];
+  if (atual && atual.ate >= rel.hoje) datas = { de: atual.de < rel.hoje ? rel.hoje : atual.de, ate: atual.ate };
   desenhar();
 }
 

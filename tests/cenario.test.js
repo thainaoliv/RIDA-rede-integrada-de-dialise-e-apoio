@@ -239,6 +239,14 @@ test("parada informada fica pendente até um plano aprovado cobrir a clínica, o
   assert.equal(paradasPendentes([informada], null, relogio(new Date(2026, 11, 20, 9))).length, 0);
 });
 
+test("a clínica informa de novo: a mais recente substitui a anterior (Rede e Avisos mostram só uma)", () => {
+  const ate19 = { ...informada, id: 1 };
+  const soHoje = { ...informada, id: 2, de: "2026-12-17", ate: "2026-12-17" };
+  const outra = { ...informada, id: 3, clinica: "ipe" };
+  const pendentes = paradasPendentes([outra, soHoje, ate19], null, REL);
+  assert.deepEqual(pendentes.map((i) => i.id), [3, 2]);
+});
+
 test("Preparar plano marca a clínica, as datas e o motivo; parada já começada conta de hoje", () => {
   const c = cenarioDaInformada(informada, REL);
   assert.deepEqual([c.paradas, c.de, c.ate, c.motivo, c.motivoTexto], [["cedro"], "2026-12-18", "2026-12-19", "outro", "Reforma elétrica"]);

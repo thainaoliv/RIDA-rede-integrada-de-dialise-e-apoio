@@ -131,7 +131,7 @@ Decisão de 19/12/2026: não há site público. O endereço principal abre o sis
   - **"Não veio"**: depois do horário da sessão, a clínica marca o paciente. Vira pedido para a coordenação trocar a vaga.
   - **"Pedir troca"**: a clínica escolhe o motivo em uma lista (vaga não serve mais, transporte, horário, outro) e o pedido vai para a coordenação. A clínica não troca sozinha.
 - **Vagas que podemos oferecer:** a unidade muda a quantidade e salva. O próximo plano usa o número novo. Se já houver plano aprovado, as vagas usadas não podem ser retiradas.
-- **Informar parada:** escolhe o período no mesmo calendário da Rede (De, Até e "Só hoje") e o motivo (falta de água, falta de energia, máquina com defeito, chuva ou estrada, obra ou outro, com o mesmo campo de texto da Rede) e confirma. Vira aviso para a coordenação, com o motivo.
+- **Informar parada:** escolhe o período no mesmo calendário da Rede (De, Até e "Só hoje") e o motivo (falta de água, falta de energia, máquina com defeito, chuva ou estrada, obra ou outro, com o mesmo campo de texto da Rede) e confirma. Vira aviso para a coordenação, com o motivo. Decisão de 21/12/2026: se a clínica informa de novo, a mais recente substitui as anteriores dela (Rede e Avisos mostram só a mais recente; Minha unidade e o histórico marcam a antiga como substituída), e o formulário abre com as datas da que vale agora.
 - Como ficou (20/12/2026):
   - No topo: cidade, máquinas e a situação (funcionando, parada no plano aprovado ou parada informada que ainda não acabou).
   - Chegadas: pelo último plano aprovado da simulação. Chegada = 30 minutos antes da sessão. Cada paciente tem no máximo um pedido da clínica esperando; depois de pedir, a linha mostra "pedido enviado".

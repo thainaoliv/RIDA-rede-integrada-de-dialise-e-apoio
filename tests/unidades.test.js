@@ -45,6 +45,17 @@ test("duração por extenso", () => {
   assert.equal(duracaoPorExtenso(72), "3 dias");
 });
 
+test("histórico: a interrupção informada de novo pela mesma clínica marca a anterior como substituída", () => {
+  const relH = relogio(new Date(2026, 11, 20, 21));
+  const cedro = { clinica: "cedro", nome: "Cedro", cidade: "São Vicente", duracao: 48, motivo: "agua", motivo_texto: null };
+  const informadas = [
+    { ...cedro, id: 2, de: "2026-12-21", ate: "2026-12-21", informada_em: 200 },
+    { ...cedro, id: 1, de: "2026-12-21", ate: "2026-12-23", informada_em: 100 },
+  ];
+  const linhas = linhasDoHistorico({ planos: [], informadas }, rede.clinicas, relH);
+  assert.deepEqual(linhas.map((l) => [l.periodo, l.situacao]), [["em 21/12", "Informada"], ["de 21/12 a 23/12", "Substituída"]]);
+});
+
 test("histórico: planos e paradas informadas juntos, do mais recente ao mais antigo", () => {
   const relH = relogio(new Date(2026, 11, 20, 21));
   const planos = [

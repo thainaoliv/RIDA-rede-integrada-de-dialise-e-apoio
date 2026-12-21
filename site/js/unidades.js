@@ -1,6 +1,6 @@
 // Tela Unidades: números de cada clínica da rede e o detalhe de uma clínica.
 // Os números vêm do banco (ou de rede.json no modo sem banco); a situação (parada ou recebe) vem do plano montado na Rede.
-import { lerCenario, salvarCenario, calcularTela, temCenario, cenarioDoAprovado, quandoPara, nomeDoMotivo } from "./cenario.js";
+import { lerCenario, salvarCenario, calcularTela, temCenario, cenarioDoAprovado, quandoPara, nomeDoMotivo, substituida } from "./cenario.js";
 import { relogio } from "./tempo.js";
 import { horario } from "./tela.js";
 import { TURNOS, GRUPOS } from "./regras.js";
@@ -64,7 +64,7 @@ export function linhasDoHistorico({ planos, informadas }, clinicas, rel = relogi
       quem: `Clínica ${i.nome} (interrupção informada)`,
       afetados: null,
       atrasados: null,
-      situacao: "Informada",
+      situacao: substituida(i, informadas) ? "Substituída" : "Informada",
     })),
   ].sort((a, b) => b.quando - a.quando);
 }
