@@ -28,6 +28,12 @@
   .explica { padding: 12px 16px; border-top: 1px solid var(--linha); }
   .pacientes { max-height: 520px; overflow: auto; }
   .pacientes thead th { position: sticky; top: 0; }
+  #painel-clinicas { display: flex; flex-direction: column; gap: 20px; }
+  #painel-clinicas[hidden] { display: none; }
+  .abas { padding: 0; }
+  .historico .tabela { min-width: 980px; }
+  .historico .tabela td, .historico .tabela th { vertical-align: middle; }
+  .historico .tabela th[scope="row"] { white-space: nowrap; font-weight: 600; }
 
   @media (max-width: 700px) {
     .geral .tabela { min-width: 0; }
@@ -38,6 +44,12 @@
     .geral .tabela th { grid-column: 1 / -1; }
     .geral .tabela td[data-rotulo]::before { content: attr(data-rotulo) ": "; color: var(--apoio); font-size: 14px; }
     .agenda .tabela th, .agenda .tabela td { padding: 8px 6px; }
+    .historico .tabela { min-width: 0; }
+    .historico .tabela thead { display: none; }
+    .historico .tabela tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 12px 16px; border-top: 1px solid var(--linha); }
+    .historico .tabela th, .historico .tabela td { display: block; padding: 0; border-top: 0; }
+    .historico .tabela th, .historico .tabela td:nth-child(2), .historico .tabela td:nth-child(5), .historico .tabela td:nth-child(6) { grid-column: 1 / -1; }
+    .historico .tabela td[data-rotulo]::before { content: attr(data-rotulo) ": "; color: var(--apoio); font-size: 14px; }
   }
 </style>
 </head>
@@ -65,13 +77,39 @@
     <div class="cabeca">
       <div>
         <h1>Unidades</h1>
-        <p class="apoio">Números de cada clínica da rede. Toque em uma clínica para ver a agenda e os pacientes.</p>
+        <p class="apoio">Números de cada clínica da rede e o histórico de paradas.</p>
       </div>
     </div>
 
     <p id="erro" class="atencao" hidden>Não foi possível carregar a rede. Recarregue a página.</p>
 
     <div id="conteudo" hidden>
+      <div class="abas" role="group" aria-label="Mostrar">
+        <button type="button" id="aba-clinicas">Clínicas</button>
+        <button type="button" id="aba-historico">Histórico de paradas</button>
+      </div>
+
+      <section class="bloco historico" id="painel-historico" aria-labelledby="titulo-historico" hidden>
+        <div class="topo-bloco">
+          <h2 id="titulo-historico">Histórico de paradas</h2>
+          <p class="apoio pequeno">Planos aprovados pela coordenação e paradas informadas pelas clínicas, do mais recente para o mais antigo. Só o plano mais novo está em vigor.</p>
+        </div>
+        <p id="historico-erro" class="atencao" style="margin: 0 16px 16px" hidden></p>
+        <p id="historico-vazio" class="apoio" style="margin: 0 16px 16px" hidden>Nenhuma parada ainda. Aprove um plano na Rede ou informe uma parada em Minha unidade.</p>
+        <div class="rolagem" id="historico-caixa" hidden>
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th scope="col">Data</th><th scope="col">Clínica</th><th scope="col">Período</th><th scope="col">Duração</th>
+                <th scope="col">Motivo</th><th scope="col">Quem informou</th><th scope="col">Afetados</th><th scope="col">Atrasados</th><th scope="col">Situação</th>
+              </tr>
+            </thead>
+            <tbody id="historico"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div id="painel-clinicas">
       <p id="aviso-plano" class="atencao" hidden>Há um plano montado na Rede: a coluna Situação mostra quem está parada e quantos pacientes cada clínica vai receber.</p>
 
       <section class="bloco geral" aria-labelledby="titulo-geral">
@@ -128,6 +166,7 @@
           </table>
         </div>
       </section>
+      </div>
     </div>
   </main>
   <footer class="faixa nota">Simulação com dados fictícios. Não substitui um profissional de saúde.</footer>

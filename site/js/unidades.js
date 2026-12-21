@@ -1,7 +1,8 @@
 // Tela Unidades: números de cada clínica da rede e o detalhe de uma clínica.
 // Os números vêm do banco (ou de rede.json no modo sem banco); a situação (parada ou recebe) vem do plano montado na Rede.
-import { lerCenario, salvarCenario, calcularTela, temCenario, cenarioDoAprovado } from "./cenario.js";
+import { lerCenario, salvarCenario, calcularTela, temCenario, cenarioDoAprovado, quandoPara, nomeDoMotivo } from "./cenario.js";
 import { relogio } from "./tempo.js";
+import { horario } from "./tela.js";
 import { TURNOS, GRUPOS } from "./regras.js";
 
 export const DIAS = ["seg", "ter", "qua", "qui", "sex", "sáb"];
@@ -28,12 +29,54 @@ export function resumo(rede, r = null, paradas = []) {
   });
 }
 
+// ---------- Histórico de paradas ----------
+
+// 51 → "2 dias e 3 h"; 15 → "15 h"; 72 → "3 dias".
+export function duracaoPorExtenso(horas) {
+  const dias = Math.floor(horas / 24), resto = horas % 24;
+  const d = dias === 1 ? "1 dia" : `${dias} dias`;
+  return !dias ? `${resto} h` : resto ? `${d} e ${resto} h` : d;
+}
+
+// Uma linha por plano aprovado e por parada informada, da mais recente para a mais antiga.
+// O plano mais novo é o que está em vigor; os outros foram substituídos.
+export function linhasDoHistorico({ planos, informadas }, clinicas, rel = relogio()) {
+  const nome = (id) => { const c = clinicas.find((x) => x.id === id); return c ? `${c.cidade} (${c.nome})` : id; };
+  const vigente = Math.max(0, ...planos.map((p) => p.id));
+  return [
+    ...planos.map((p) => ({
+      quando: p.aprovado_em,
+      clinicas: p.paradas.map(nome).join(", "),
+      periodo: quandoPara(p, rel) || "—",
+      duracao: duracaoPorExtenso(p.duracao),
+      motivo: nomeDoMotivo(p.motivo, p.motivo_texto),
+      quem: "Coordenação (plano aprovado)",
+      afetados: p.afetados,
+      atrasados: p.atrasados,
+      situacao: p.id === vigente ? "Em vigor" : "Substituído",
+    })),
+    ...informadas.map((i) => ({
+      quando: i.informada_em,
+      clinicas: nome(i.clinica),
+      periodo: quandoPara(i, rel) || "—",
+      duracao: duracaoPorExtenso(i.duracao),
+      motivo: nomeDoMotivo(i.motivo, i.motivo_texto),
+      quem: `Clínica ${i.nome} (parada informada)`,
+      afetados: null,
+      atrasados: null,
+      situacao: "Informada",
+    })),
+  ].sort((a, b) => b.quando - a.quando);
+}
+
 // ---------- Tela ----------
 
 const $ = (id) => document.getElementById(id);
 const porcento = (x) => `${Math.round(x * 100)}%`;
 let rede;
 let linhas;
+let historico = null; // { planos, informadas } ou { erro }; lido ao abrir a aba
+const verHistorico = () => location.hash === "#historico";
 
 function novo(tag, texto, classe) {
   const e = document.createElement(tag);
@@ -130,13 +173,51 @@ function desenharDetalhe() {
   }));
 }
 
+function desenharHistorico() {
+  $("historico-erro").hidden = !historico?.erro;
+  $("historico-erro").textContent = historico?.erro ?? "";
+  const lista = historico?.planos ? linhasDoHistorico(historico, rede.clinicas) : [];
+  $("historico-vazio").hidden = !historico?.planos || lista.length > 0;
+  $("historico-caixa").hidden = !lista.length;
+  $("historico").replaceChildren(...lista.map((l) => {
+    const tr = novo("tr");
+    const th = novo("th", horario(l.quando));
+    th.scope = "row";
+    const celula = (rotulo, valor) => {
+      const td = novo("td", String(valor));
+      td.dataset.rotulo = rotulo;
+      return td;
+    };
+    const situacao = novo("td");
+    situacao.dataset.rotulo = "Situação";
+    situacao.append(novo("span", l.situacao, `etiqueta ${l.situacao === "Em vigor" ? "prioridade" : l.situacao === "Informada" ? "atraso" : "ok"}`));
+    tr.append(th, celula("Clínica", l.clinicas), celula("Período", l.periodo), celula("Duração", l.duracao),
+      celula("Motivo", l.motivo), celula("Quem informou", l.quem),
+      celula("Afetados", l.afetados ?? "—"), celula("Atrasados", l.atrasados ?? "—"), situacao);
+    return tr;
+  }));
+}
+
 function desenhar() {
+  const hist = verHistorico();
+  $("aba-clinicas").setAttribute("aria-pressed", String(!hist));
+  $("aba-historico").setAttribute("aria-pressed", String(hist));
+  $("painel-clinicas").hidden = hist;
+  $("painel-historico").hidden = !hist;
+  if (hist) return desenharHistorico();
   desenharGeral();
   desenharDetalhe();
 }
 
+// O histórico é lido do servidor a cada vez que a aba é aberta.
+async function abrirHistorico() {
+  historico = await dados.historico();
+  desenhar();
+}
+
+let dados; // módulo dados.js
+
 async function iniciar() {
-  let dados;
   try {
     // Importado aqui dentro para os testes (sem navegador) conseguirem usar resumo().
     dados = await import("./dados.js");
@@ -158,9 +239,13 @@ async function iniciar() {
   $("aviso-plano").hidden = !r;
   $("conteudo").hidden = false;
   window.addEventListener("hashchange", () => {
+    if (verHistorico()) return abrirHistorico();
     desenhar();
     if (location.hash) $("detalhe").scrollIntoView({ block: "start" });
   });
+  $("aba-clinicas").addEventListener("click", () => { history.replaceState(null, "", location.pathname); desenhar(); });
+  $("aba-historico").addEventListener("click", () => { location.hash = "historico"; });
+  if (verHistorico()) return abrirHistorico();
   $("fechar").addEventListener("click", () => { history.replaceState(null, "", location.pathname); desenhar(); });
   desenhar();
 }

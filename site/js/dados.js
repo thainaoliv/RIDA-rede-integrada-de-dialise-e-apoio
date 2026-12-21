@@ -42,15 +42,15 @@ export async function aprovarPlano(pedido) {
   }
 }
 
+// Histórico da simulação: { planos, informadas } ou { erro }.
+export async function historico() {
+  if (semBanco()) return { erro: "Modo sem banco: o histórico de paradas precisa do banco." };
+  return enviar("api/historico.php");
+}
+
 // Paradas informadas pelas clínicas nesta simulação. Devolve [] se não der para ler.
 export async function paradasInformadas() {
-  if (semBanco()) return [];
-  try {
-    const resposta = await fetch("api/historico.php");
-    return resposta.ok ? (await resposta.json()).informadas : [];
-  } catch {
-    return [];
-  }
+  return (await historico()).informadas ?? [];
 }
 
 // Pedidos de ajuda da simulação. Devolve { pedidos } ou { erro }.

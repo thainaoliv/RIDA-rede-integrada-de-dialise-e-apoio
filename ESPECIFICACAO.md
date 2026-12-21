@@ -96,6 +96,7 @@ Decisão de 19/12/2026: não há site público. O endereço principal abre o sis
 - Ao tocar em uma clínica, o detalhe dela: agenda da semana (dia × turno, ocupados e livres) e a lista de pacientes (código, dias, turno, transporte, prioridade, falta). Paciente é só código.
 - A mesma visão, só com a própria clínica, serve de base para Minha unidade (4.8).
 - **Histórico de paradas** (aba, etapa 5): uma linha por plano aprovado e por parada informada, da mais recente para a mais antiga: data, clínica, motivo, duração, quem informou (clínica ou coordenação), pacientes afetados e atrasados no plano aprovado.
+  - Como ficou (20/12/2026): abas "Clínicas" e "Histórico de paradas" (endereço `unidades.html#historico`). Colunas: data (da aprovação ou do aviso), clínica, período, duração, motivo, quem informou, afetados, atrasados e situação: "Em vigor" (o plano mais novo), "Substituído" ou "Informada". Lido de `historico.php` a cada vez que a aba é aberta.
 
 ### 4.6 Paciente (`paciente-1` a `paciente-3`)
 - Abre por um link com código sorteado. Mostra hora, cidade, clínica, semana e saída do transporte.

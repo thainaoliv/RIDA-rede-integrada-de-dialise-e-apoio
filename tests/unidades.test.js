@@ -34,3 +34,33 @@ test("dias de cada grupo", () => {
   assert.equal(diasDoGrupo(0), "seg/qua/sex");
   assert.equal(diasDoGrupo(1), "ter/qui/sáb");
 });
+
+// ---------- Histórico de paradas ----------
+import { linhasDoHistorico, duracaoPorExtenso } from "../site/js/unidades.js";
+
+test("duração por extenso", () => {
+  assert.equal(duracaoPorExtenso(15), "15 h");
+  assert.equal(duracaoPorExtenso(24), "1 dia");
+  assert.equal(duracaoPorExtenso(51), "2 dias e 3 h");
+  assert.equal(duracaoPorExtenso(72), "3 dias");
+});
+
+test("histórico: planos e paradas informadas juntos, do mais recente ao mais antigo", () => {
+  const relH = relogio(new Date(2026, 11, 20, 21));
+  const planos = [
+    { id: 7, paradas: ["cedro"], de: "2026-12-21", ate: "2026-12-22", duracao: 48, motivo: "maquina", motivo_texto: null, afetados: 20, atrasados: 2, aprovado_em: 300 },
+    { id: 5, paradas: ["ipe"], de: "2026-12-20", ate: "2026-12-22", duracao: 51, motivo: "outro", motivo_texto: "Reforma elétrica", afetados: 59, atrasados: 12, aprovado_em: 100 },
+  ];
+  const informadas = [{ clinica: "cedro", nome: "Cedro", cidade: "São Vicente", de: "2026-12-21", ate: "2026-12-22", duracao: 48, motivo: "maquina", motivo_texto: null, informada_em: 200 }];
+  const linhas = linhasDoHistorico({ planos, informadas }, rede.clinicas, relH);
+  assert.deepEqual(linhas.map((l) => [l.situacao, l.clinicas, l.quem]), [
+    ["Em vigor", "São Vicente (Cedro)", "Coordenação (plano aprovado)"],
+    ["Informada", "São Vicente (Cedro)", "Clínica Cedro (parada informada)"],
+    ["Substituído", "Santos (Ipê)", "Coordenação (plano aprovado)"],
+  ]);
+  assert.deepEqual(linhas[2], {
+    quando: 100, clinicas: "Santos (Ipê)", periodo: "de 20/12 a 22/12", duracao: "2 dias e 3 h",
+    motivo: "Outro: Reforma elétrica", quem: "Coordenação (plano aprovado)", afetados: 59, atrasados: 12, situacao: "Substituído",
+  });
+  assert.equal(linhas[1].afetados, null);
+});
