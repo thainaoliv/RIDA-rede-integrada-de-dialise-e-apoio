@@ -1,6 +1,7 @@
 // Tela Unidades: números de cada clínica da rede e o detalhe de uma clínica.
 // Os números vêm do banco (ou de rede.json no modo sem banco); a situação (parada ou recebe) vem do plano montado na Rede.
-import { lerCenario, calcular } from "./cenario.js";
+import { lerCenario, salvarCenario, calcularTela, temCenario, cenarioDoAprovado } from "./cenario.js";
+import { relogio } from "./tempo.js";
 import { TURNOS, GRUPOS } from "./regras.js";
 
 export const DIAS = ["seg", "ter", "qua", "qui", "sex", "sáb"];
@@ -135,17 +136,24 @@ function desenhar() {
 }
 
 async function iniciar() {
+  let dados;
   try {
     // Importado aqui dentro para os testes (sem navegador) conseguirem usar resumo().
-    const { carregarRede } = await import("./dados.js");
-    rede = await carregarRede();
+    dados = await import("./dados.js");
+    rede = await dados.carregarRede();
   } catch (e) {
     if (e.message) $("erro").textContent = `Não foi possível carregar a rede. Motivo: ${e.message}`;
     $("erro").hidden = false;
     return;
   }
-  const cenario = lerCenario();
-  const r = calcular(rede, cenario);
+  // Sem parada montada nesta aba, mostra o plano aprovado.
+  const rel = relogio();
+  const abaNova = !temCenario();
+  let cenario = lerCenario(rel);
+  const aprovado = await dados.planoAprovado();
+  const doAprovado = abaNova && cenarioDoAprovado(rede, aprovado, rel);
+  if (doAprovado) { cenario = doAprovado; salvarCenario(cenario); }
+  const r = calcularTela(rede, cenario, rel, aprovado);
   linhas = resumo(rede, r, cenario.paradas);
   $("aviso-plano").hidden = !r;
   $("conteudo").hidden = false;

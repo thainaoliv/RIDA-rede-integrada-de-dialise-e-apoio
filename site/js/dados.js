@@ -42,6 +42,17 @@ export async function aprovarPlano(pedido) {
   }
 }
 
+// Paradas informadas pelas clínicas nesta simulação. Devolve [] se não der para ler.
+export async function paradasInformadas() {
+  if (semBanco()) return [];
+  try {
+    const resposta = await fetch("api/historico.php");
+    return resposta.ok ? (await resposta.json()).informadas : [];
+  } catch {
+    return [];
+  }
+}
+
 // Pedidos de ajuda da simulação. Devolve { pedidos } ou { erro }.
 export async function pedidosDeAjuda() {
   if (semBanco()) return { erro: "Modo sem banco: os pedidos de ajuda precisam do banco." };

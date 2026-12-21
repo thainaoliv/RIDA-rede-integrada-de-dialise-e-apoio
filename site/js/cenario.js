@@ -31,6 +31,37 @@ export function lerCenario(rel = relogio()) {
 }
 export const salvarCenario = (cenario) => sessionStorage.setItem(CHAVE, JSON.stringify(cenario));
 
+// Esta aba já tem uma parada sendo montada? Aba nova e depois de "Sair" começam sem.
+export const temCenario = () => sessionStorage.getItem(CHAVE) !== null;
+
+// A parada do último plano aprovado, para Rede e Pacientes abrirem como foram deixadas
+// (depois de "Sair" ou em outra aba). null se o plano não tem datas ou a parada já acabou.
+// As trocas da equipe voltam como trocas: cada paciente cuja vaga aprovada não é a sugerida
+// recebe uma vaga livre na mesma clínica e no mesmo horário.
+export function cenarioDoAprovado(rede, aprovado, rel = relogio()) {
+  if (!aprovado?.de || aprovado.inicio == null || aprovado.ate < rel.hoje) return null;
+  const cenario = {
+    ...vazio(rel),
+    paradas: [...aprovado.paradas], de: aprovado.de, ate: aprovado.ate,
+    motivo: aprovado.motivo, motivoTexto: aprovado.motivo_texto ?? "",
+    extra: Boolean(aprovado.turno_extra), transporte: [...(aprovado.transporte ?? [])],
+  };
+  const r = calcular(rede, cenario, rel, aprovado.inicio);
+  if (!r) return null;
+  const naVaga = (p, a) => { const v = r.vagaPorId[r.plano[p.id]]; return v && v.clinica === a.clinica && v.hora === a.hora; };
+  const mudaram = r.afetados.filter((p) => aprovado.sessoes[p.id]?.clinica && !naVaga(p, aprovado.sessoes[p.id]));
+  const ocupadas = new Set(Object.values(r.plano).filter(Boolean));
+  const trocas = {};
+  for (const p of mudaram) {
+    const a = aprovado.sessoes[p.id];
+    const v = r.vagas.find((x) => x.clinica === a.clinica && x.hora === a.hora && !ocupadas.has(x.id));
+    if (!v) continue;
+    trocas[p.id] = v.id;
+    ocupadas.add(v.id);
+  }
+  return { ...cenario, trocas };
+}
+
 // "hoje", "em 21/12" ou "de 21/12 a 23/12". Vazio para planos antigos, sem datas.
 export function quandoPara({ de, ate }, rel = relogio()) {
   if (!de || !ate) return "";
@@ -194,4 +225,17 @@ export function calcularTela(rede, cenario, rel, aprovado) {
   if (!aprovado?.de || aprovado.inicio == null || (agora && mesmoPlano(agora, cenario, aprovado))) return agora;
   const congelado = calcular(rede, cenario, rel, aprovado.inicio);
   return mesmoPlano(congelado, cenario, aprovado) ? congelado : agora;
+}
+
+// ---------- Paradas informadas pelas clínicas ----------
+
+// As que ainda pedem plano: não acabaram e nenhum plano aprovado já cobre essa clínica nessas datas.
+export function paradasPendentes(informadas, aprovado, rel = relogio()) {
+  const coberta = (i) => aprovado?.de && aprovado.paradas.includes(i.clinica) && aprovado.de <= i.ate && aprovado.ate >= i.de;
+  return informadas.filter((i) => i.de && i.ate >= rel.hoje && !coberta(i));
+}
+
+// "Preparar plano": a parada informada vira a parada da Rede (a que já começou conta a partir de hoje).
+export function cenarioDaInformada(i, rel = relogio()) {
+  return { ...vazio(rel), paradas: [i.clinica], de: i.de < rel.hoje ? rel.hoje : i.de, ate: i.ate, motivo: i.motivo, motivoTexto: i.motivo_texto ?? "" };
 }

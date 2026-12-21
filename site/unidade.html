@@ -6,6 +6,52 @@
 <title>Minha unidade · SIRA</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/base.css">
+<style>
+  /* Só desta página */
+  #conteudo { display: flex; flex-direction: column; gap: 20px; }
+  .bloco h2 { margin: 0; font-size: 20px; }
+  .cabeca-bloco { padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid var(--linha); }
+  .corpo-bloco { padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .situacao-unidade { font-weight: 500; }
+  .situacao-unidade.parada { color: var(--vermelho); }
+  .chegadas td, .chegadas th { vertical-align: middle; }
+  .chegadas .botao { padding: 0 12px; min-height: 40px; }
+  .chegadas .acoes { gap: 8px; flex-wrap: nowrap; }
+  .vagas-tabela { width: 100%; }
+  .vagas-tabela td, .vagas-tabela th { padding: 8px 14px; }
+  .vagas-tabela input { width: 80px; min-height: 44px; padding: 0 10px; border: 1px solid var(--borda-botao); border-radius: 6px; font: inherit; color: var(--texto); }
+  .vagas-tabela .sub { display: block; font-size: 14px; color: var(--apoio); font-weight: 400; }
+  .vagas-tabela td, .vagas-tabela th { vertical-align: middle; }
+  .vagas-tabela input[aria-invalid="true"] { border-color: var(--vermelho); box-shadow: 0 0 0 1px var(--vermelho); }
+  .status { margin: 0; }
+  .status.falhou { color: var(--vermelho); }
+  .opcoes.datas { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+  .datas label { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14px; color: var(--apoio); }
+  .datas input { min-height: 44px; padding: 0 10px; border: 1px solid var(--borda-botao); border-radius: 6px; font: inherit; color: var(--texto); background: #FFFFFF; }
+  .campo { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .campo[hidden] { display: none; }
+  .campo input[type="text"] { width: 100%; max-width: 460px; box-sizing: border-box; min-height: 44px; padding: 0 10px; border: 1px solid var(--borda-botao); border-radius: 6px; font: inherit; color: var(--texto); }
+  .campo p { margin: 0; }
+  .informadas { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+  /* Celular: cada paciente que vai chegar vira um cartão, com os botões à vista */
+  @media (max-width: 700px) {
+    .chegadas thead { display: none; }
+    .chegadas tr { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; padding: 14px 16px; border-top: 1px solid var(--linha); }
+    .chegadas tbody th, .chegadas tbody td { padding: 0; border: 0; }
+    .chegadas tbody th { grid-column: 1 / -1; font-size: 18px; }
+    .chegadas td { display: contents; }
+    .chegadas td::before { content: attr(data-rotulo); color: var(--apoio); font-size: 14px; }
+    .chegadas td > * { justify-self: start; }
+    .chegadas td.acao::before { content: none; }
+    .chegadas td.acao > * { grid-column: 1 / -1; }
+    .vagas-tabela thead { display: none; }
+    .vagas-tabela tr { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; padding: 12px 0; border-top: 1px solid var(--linha); }
+    .vagas-tabela tbody th, .vagas-tabela tbody td { padding: 0; border: 0; }
+    .vagas-tabela tbody th { grid-column: 1 / -1; }
+    .vagas-tabela td { display: contents; }
+    .vagas-tabela td::before { content: attr(data-rotulo); color: var(--apoio); font-size: 14px; }
+  }
+</style>
 </head>
 <body class="sistema" data-perfil="unidade">
 <aside class="lateral">
@@ -32,13 +78,106 @@
         <p class="apoio" data-conta="nome"></p>
       </div>
     </div>
-    <section class="bloco" style="padding: 20px">
-      <p>Esta tela chega na etapa 5: pacientes que vão chegar, vagas que podemos oferecer e informar parada.</p>
-    </section>
+    <p id="carregando" class="apoio">Carregando…</p>
+    <p id="erro" class="atencao" role="alert" hidden></p>
+
+    <div id="conteudo" hidden>
+      <p id="situacao" class="situacao-unidade"></p>
+
+      <!-- 1. Pacientes que vão chegar -->
+      <section class="bloco" aria-labelledby="chegadas-titulo">
+        <div class="cabeca-bloco">
+          <h2 id="chegadas-titulo"></h2>
+          <p id="chegadas-sub" class="apoio"></p>
+        </div>
+        <div class="rolagem" id="chegadas-caixa">
+          <table class="tabela chegadas">
+            <thead>
+              <tr><th scope="col">Paciente</th><th scope="col">Sessão</th><th scope="col">Chegada</th><th scope="col">Transporte</th><th scope="col">Prioridade</th><th scope="col">Ação</th></tr>
+            </thead>
+            <tbody id="chegadas"></tbody>
+          </table>
+        </div>
+        <p id="chegadas-status" class="status corpo-bloco" role="status" hidden></p>
+      </section>
+
+      <!-- 2. Vagas -->
+      <section class="bloco" aria-labelledby="vagas-titulo">
+        <div class="cabeca-bloco">
+          <h2 id="vagas-titulo">Vagas que podemos oferecer</h2>
+          <p class="apoio">Quantos pacientes de fora a clínica pode receber em cada turno. Cada máquina atende um paciente por turno: os lugares livres são as máquinas que sobram depois dos pacientes da própria clínica. O próximo plano da coordenação usa o número salvo.</p>
+        </div>
+        <form class="corpo-bloco" id="vagas-form">
+          <div class="rolagem">
+            <table class="tabela vagas-tabela">
+              <thead><tr><th scope="col">Dias e turno</th><th scope="col">Lugares livres</th><th scope="col">Reservados pela parada</th><th scope="col">Oferecer</th></tr></thead>
+              <tbody id="vagas"></tbody>
+            </table>
+          </div>
+          <p class="apoio pequeno">Pode oferecer menos (por exemplo, com uma máquina parada) e voltar depois. Não dá para oferecer menos do que a parada já reservou: esses pacientes ficariam sem lugar. Para isso, peça a troca deles à coordenação.</p>
+          <div class="acoes"><button type="submit" class="botao principal" id="salvar-vagas">Salvar vagas</button></div>
+          <p id="vagas-status" class="status" role="status"></p>
+        </form>
+      </section>
+
+      <!-- 3. Informar parada -->
+      <section class="bloco" aria-labelledby="parada-titulo">
+        <div class="cabeca-bloco">
+          <h2 id="parada-titulo">Informar parada</h2>
+          <p class="apoio">Avisa a coordenação regional. Quem monta o plano e remaneja os pacientes é a coordenação.</p>
+        </div>
+        <form class="corpo-bloco" id="parada-form">
+          <div>
+            <p id="rotulo-datas" class="pequeno" style="margin: 0 0 6px">Período da parada</p>
+            <div class="opcoes datas" role="group" aria-labelledby="rotulo-datas" aria-describedby="limite-datas">
+              <label>De <input type="date" id="de" required></label>
+              <label>Até <input type="date" id="ate" required></label>
+              <button type="button" class="alternar" id="so-hoje">Só hoje</button>
+            </div>
+            <p id="limite-datas" class="apoio pequeno">Começa em até 3 dias e dura no máximo 3 dias.</p>
+          </div>
+          <label class="campo">Motivo da parada
+            <select id="motivo"><option value="">Escolha o motivo</option></select>
+          </label>
+          <div id="motivo-outro" class="campo" hidden>
+            <label for="motivo-texto">Qual é o motivo?</label>
+            <input id="motivo-texto" type="text" maxlength="120" autocomplete="off" aria-describedby="motivo-aviso">
+            <p id="motivo-aviso" class="apoio pequeno">Não escreva nome, CPF, endereço ou sintoma de paciente. Até 120 letras.</p>
+          </div>
+          <div class="acoes"><button type="submit" class="botao principal" id="informar">Informar parada</button></div>
+          <p id="parada-status" class="status" role="status"></p>
+          <div id="informadas-caixa" hidden>
+            <p class="pequeno" style="margin: 0 0 6px">Paradas já informadas</p>
+            <ul class="informadas" id="informadas"></ul>
+          </div>
+        </form>
+      </section>
+    </div>
   </main>
   <footer class="faixa nota">Simulação com dados fictícios. Não substitui um profissional de saúde.</footer>
 </div>
 
+<dialog id="troca" aria-labelledby="troca-titulo">
+  <form method="dialog">
+    <h2 id="troca-titulo"></h2>
+    <p class="apoio">A coordenação recebe o pedido e escolhe a nova vaga. A clínica não troca sozinha.</p>
+    <label class="campo">Motivo
+      <select id="troca-motivo">
+        <option value="">Escolha o motivo</option>
+        <option value="vaga_nao_serve">Vaga não serve mais</option>
+        <option value="transporte">Transporte</option>
+        <option value="horario">Horário</option>
+        <option value="outro">Outro motivo</option>
+      </select>
+    </label>
+    <div class="acoes">
+      <button type="submit" class="botao" value="cancelar">Cancelar</button>
+      <button type="submit" class="botao principal" value="pedir" id="troca-confirmar" disabled>Pedir troca</button>
+    </div>
+  </form>
+</dialog>
+
 <script type="module" src="js/conta.js"></script>
+<script type="module" src="js/unidade.js"></script>
 </body>
 </html>

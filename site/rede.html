@@ -38,6 +38,10 @@
   .motivo-outro input { min-height: 44px; padding: 0 10px; border: 1px solid var(--borda-botao); border-radius: 6px; font: inherit; color: var(--texto); }
   .motivo-outro p { margin: 0; }
   .opcoes.datas { align-items: flex-end; }
+  /* Paradas informadas pelas clínicas, esperando plano */
+  .informadas { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .informada { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+  .informada p { margin: 0; }
   .datas label { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14px; color: var(--apoio); }
   .datas input { min-height: 44px; padding: 0 10px; border: 1px solid var(--borda-botao); border-radius: 6px; font: inherit; color: var(--texto); background: #FFFFFF; }
   .grupo p { margin: 0; }
@@ -82,6 +86,12 @@
     </div>
 
     <p id="erro" class="atencao" hidden>Não foi possível carregar a rede. Recarregue a página.</p>
+
+    <section id="avisos-clinicas" class="atencao" aria-labelledby="avisos-titulo" hidden>
+      <h2 id="avisos-titulo" class="pequeno" style="margin: 0 0 8px; font-size: 16px">Paradas informadas pelas clínicas</h2>
+      <ul class="informadas" id="informadas"></ul>
+      <p id="informada-status" class="pequeno" role="status" style="margin: 8px 0 0"></p>
+    </section>
 
     <section class="bloco controles" aria-label="Parada">
       <div class="grupo">

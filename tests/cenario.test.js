@@ -197,3 +197,51 @@ test("o plano aprovado guarda o transporte incluído: sem ele, não é o mesmo p
   assert.ok(mesmoPlano(r, cenario, { ...aprovado, transporte: [p.id] }));
   assert.equal(mesmoPlano(calcular(rede, { ...cenario, transporte: [] }), { ...cenario, transporte: [] }, { ...aprovado, transporte: [p.id] }), false);
 });
+
+// ---------- Abrir o plano aprovado (depois de Sair ou em outra aba) ----------
+import { cenarioDoAprovado, opcoesDeTroca as opcoes } from "../site/js/cenario.js";
+
+test("o plano aprovado volta com parada, datas, motivo, transporte e trocas", () => {
+  const p = calcular(rede, santos()).afetados.find((x) => !x.transporte);
+  let cenario = santos({ motivo: "outro", motivoTexto: "Reforma", transporte: [p.id] });
+  const r0 = calcular(rede, cenario);
+  const q = r0.afetados.find((x) => r0.plano[x.id] && opcoes(r0, x).length);
+  cenario = { ...cenario, trocas: { [q.id]: opcoes(r0, q)[0].v.id } };
+  const r = calcular(rede, cenario);
+  const aprovado = { ...aprovar(r, cenario), motivo_texto: "Reforma", transporte: transporteDoPlano(r), turno_extra: null };
+
+  const depois = relogio(new Date(2026, 11, 17, 15)); // 5 horas depois, em outra aba
+  const volta = cenarioDoAprovado(rede, aprovado, depois);
+  assert.deepEqual([volta.paradas, volta.de, volta.ate, volta.motivo, volta.motivoTexto, volta.transporte],
+    [["ipe"], "2026-12-17", "2026-12-19", "outro", "Reforma", [p.id]]);
+  assert.deepEqual(Object.keys(volta.trocas), [q.id]);
+  assert.ok(mesmoPlano(calcularTela(rede, volta, depois, aprovado), volta, aprovado));
+});
+
+test("parada que já acabou não volta", () => {
+  const cenario = santos({ motivo: "agua" });
+  const aprovado = aprovar(calcular(rede, cenario), cenario);
+  assert.equal(cenarioDoAprovado(rede, aprovado, relogio(new Date(2026, 11, 20, 9))), null);
+  assert.equal(cenarioDoAprovado(rede, null, REL), null);
+});
+
+// ---------- Parada informada pela clínica ----------
+import { paradasPendentes, cenarioDaInformada } from "../site/js/cenario.js";
+
+const informada = { clinica: "cedro", de: "2026-12-18", ate: "2026-12-19", motivo: "outro", motivo_texto: "Reforma elétrica" };
+
+test("parada informada fica pendente até um plano aprovado cobrir a clínica, ou até acabar", () => {
+  assert.equal(paradasPendentes([informada], null, REL).length, 1);
+  const outraClinica = { paradas: ["ipe"], de: "2026-12-18", ate: "2026-12-19" };
+  assert.equal(paradasPendentes([informada], outraClinica, REL).length, 1);
+  const cobre = { paradas: ["cedro"], de: "2026-12-19", ate: "2026-12-21" };
+  assert.equal(paradasPendentes([informada], cobre, REL).length, 0);
+  assert.equal(paradasPendentes([informada], null, relogio(new Date(2026, 11, 20, 9))).length, 0);
+});
+
+test("Preparar plano marca a clínica, as datas e o motivo; parada já começada conta de hoje", () => {
+  const c = cenarioDaInformada(informada, REL);
+  assert.deepEqual([c.paradas, c.de, c.ate, c.motivo, c.motivoTexto], [["cedro"], "2026-12-18", "2026-12-19", "outro", "Reforma elétrica"]);
+  assert.equal(cenarioDaInformada({ ...informada, de: "2026-12-16" }, REL).de, "2026-12-17");
+  assert.ok(calcular(rede, c));
+});

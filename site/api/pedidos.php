@@ -118,7 +118,7 @@ try {
     }
 
     // Um pedido aberto por paciente: se já há um esperando, não cria outro.
-    $aberto = $db->prepare("SELECT motivo FROM pedidos WHERE sessao = ? AND situacao = 'aguardando' LIMIT 1");
+    $aberto = $db->prepare("SELECT motivo FROM pedidos WHERE sessao = ? AND origem = 'paciente' AND situacao = 'aguardando' LIMIT 1");
     $aberto->execute([$codigo]);
     $jaFeito = $aberto->fetchColumn();
     if ($jaFeito !== false) {

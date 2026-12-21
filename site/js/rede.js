@@ -1,9 +1,9 @@
 // Tela Rede (ESPECIFICACAO 4.2): a coordenação marca as clínicas paradas e vê o plano sugerido.
 import { criarMapa } from "./mapa.js";
-import { vazio, lerCenario, salvarCenario, calcularTela, descrever } from "./cenario.js";
+import { vazio, lerCenario, salvarCenario, calcularTela, descrever, temCenario, cenarioDoAprovado, paradasPendentes, cenarioDaInformada, quandoPara } from "./cenario.js";
 import { quando, horario, agoraPorExtenso } from "./tela.js";
 import { relogio, somarDias, erroNasDatas, DIAS_ATE_INICIO, DIAS_DE_PARADA } from "./tempo.js";
-import { carregarRede, semBanco, MOTIVOS, nomeDoMotivo, limparTexto, planoAprovado, aprovarPlano, sessoesDoPlano, mesmoPlano, transporteDoPlano } from "./dados.js";
+import { carregarRede, semBanco, MOTIVOS, nomeDoMotivo, limparTexto, planoAprovado, aprovarPlano, sessoesDoPlano, mesmoPlano, transporteDoPlano, paradasInformadas } from "./dados.js";
 
 const $ = (id) => document.getElementById(id);
 const pessoas = (n) => (n === 1 ? "1 paciente" : `${n} pacientes`);
@@ -11,10 +11,12 @@ const pessoas = (n) => (n === 1 ? "1 paciente" : `${n} pacientes`);
 let rede;
 let mapa;
 const rel = relogio(); // a página usa o relógio de quando foi aberta
+const abaNova = !temCenario(); // sem parada montada nesta aba: abre o plano aprovado
 let cenario = lerCenario(rel);
 let r = null;          // plano calculado na tela
 let aprovado = null;   // último plano aprovado, vindo do servidor
 let enviando = false;
+let informadas = [];   // paradas informadas pelas clínicas (api/historico.php)
 
 // Toda mudança de parada ou de datas desfaz o turno extra e as trocas, porque o plano muda inteiro.
 function mudar(novo) {
@@ -142,13 +144,43 @@ async function aprovar() {
   enviando = false;
   if (resposta.plano) aprovado = resposta.plano;
   desenharAprovacao();
+  desenharInformadas(); // a parada informada que o plano cobre sai da lista
   if (resposta.erro) {
     $("aprovacao").textContent = `✕ ${resposta.erro}`;
     $("aprovacao").className = "apoio pequeno falhou";
   }
 }
 
+// Paradas informadas pelas clínicas que ainda pedem plano. "Preparar plano" monta a parada na Rede.
+function desenharInformadas() {
+  const pendentes = paradasPendentes(informadas, aprovado, rel);
+  $("avisos-clinicas").hidden = !pendentes.length;
+  $("informadas").replaceChildren(...pendentes.map((i) => {
+    const li = document.createElement("li");
+    li.className = "informada";
+    const texto = document.createElement("p");
+    const quem = document.createElement("strong");
+    quem.textContent = `Clínica ${i.nome} (${i.cidade}):`;
+    texto.append(quem, ` parada ${quandoPara(i, rel)}. Motivo: ${nomeDoMotivo(i.motivo, i.motivo_texto)}. Informada em ${horario(i.informada_em)}.`);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "botao principal";
+    b.textContent = "Preparar plano";
+    b.setAttribute("aria-label", `Preparar plano para a parada da clínica ${i.nome}`);
+    b.addEventListener("click", () => {
+      cenario = cenarioDaInformada(i, rel);
+      salvarCenario(cenario);
+      desenhar();
+      $("informada-status").textContent = `Clínica ${i.nome} marcada com as datas e o motivo informados. Confira o plano abaixo e aprove.`;
+    });
+    li.append(texto, b);
+    return li;
+  }));
+  if (!pendentes.length) $("informada-status").textContent = "";
+}
+
 function desenhar() {
+  desenharInformadas();
   desenharControles();
   r = calcularTela(rede, cenario, rel, aprovado);
   mapa.mostrar({ paradas: cenario.paradas, recebem: r ? r.recebem : {} });
@@ -207,7 +239,9 @@ async function iniciar() {
   $("aprovar").addEventListener("click", aprovar);
 
   mapa = criarMapa($("mapa"), rede.clinicas, alternarClinica);
-  aprovado = await planoAprovado();
+  [aprovado, informadas] = await Promise.all([planoAprovado(), paradasInformadas()]);
+  const doAprovado = abaNova && cenarioDoAprovado(rede, aprovado, rel);
+  if (doAprovado) { cenario = doAprovado; salvarCenario(cenario); }
   desenhar();
 }
 

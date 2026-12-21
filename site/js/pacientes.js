@@ -1,5 +1,5 @@
 // Tela Pacientes (ESPECIFICACAO 4.3): de onde cada paciente vem, para onde vai e a opção de trocar a vaga.
-import { lerCenario, salvarCenario, calcularTela, detalhar, opcoesDeTroca, sessoes, quandoPara } from "./cenario.js";
+import { lerCenario, salvarCenario, calcularTela, detalhar, opcoesDeTroca, sessoes, quandoPara, temCenario, cenarioDoAprovado } from "./cenario.js";
 import { quando, horaMinuto, semana, horario } from "./tela.js";
 import { relogio } from "./tempo.js";
 import { carregarRede, semBanco, planoAprovado, mesmoPlano, pedidosDeAjuda, marcarAtendido } from "./dados.js";
@@ -9,6 +9,7 @@ const POR_PAGINA = 10;
 
 let rede;
 const rel = relogio(); // a página usa o relógio de quando foi aberta
+const abaNova = !temCenario(); // sem parada montada nesta aba: abre o plano aprovado
 let cenario = lerCenario(rel);
 let aprovado = null; // último plano aprovado, vindo do servidor
 let codigos = null;  // códigos dos links dos pacientes, só quando o plano da tela é o aprovado
@@ -177,7 +178,7 @@ function itemPedido(pe) {
   const chegada = r?.porId[pe.clinica];
   const deQuem = pe.origem === "paciente"
     ? "Pedido pelo paciente, nas Dúvidas"
-    : `Pedido pela clínica ${chegada?.nome ?? pe.clinica}${chegada ? `, em ${chegada.cidade}` : ""}`;
+    : `${pe.motivo === "nao_veio" ? "Marcado" : "Pedido de troca"} pela clínica ${chegada?.nome ?? pe.clinica}${chegada ? `, em ${chegada.cidade}` : ""}`;
   // A sessão do plano da tela (pode ter mudado depois do pedido); sem ela, a do pedido.
   const naTela = r?.afetados.some((x) => x.id === pe.paciente) && detalhar(r, r.afetados.find((x) => x.id === pe.paciente));
   const vaga = naTela ? naTela.v && { clinica: naTela.c, hora: naTela.v.hora } : pe.hora !== null && { clinica: chegada, hora: pe.hora };
@@ -455,6 +456,8 @@ async function iniciar() {
   $("seguinte").addEventListener("click", () => { pagina++; aviso = null; avisoPedido = null; desenhar(); });
   $("troca").addEventListener("close", fecharTroca);
   [aprovado] = await Promise.all([planoAprovado(), carregarPedidos()]);
+  const doAprovado = abaNova && cenarioDoAprovado(rede, aprovado, rel);
+  if (doAprovado) { cenario = doAprovado; salvarCenario(cenario); }
   r = calcularTela(rede, cenario, rel, aprovado);
   desenhar();
 }

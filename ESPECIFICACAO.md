@@ -78,6 +78,7 @@ Decisão de 19/12/2026: não há site público. O endereço principal abre o sis
   - "Trocar" abre a mesma troca de vaga da lista de pacientes; "Atendido" tira o pedido da espera. A lista é lida de novo a cada vez que a aba é aberta.
   - Pedido de transporte (decisão de 20/12/2026): "Incluir transporte" faz o paciente contar como quem precisa de transporte (60 minutos de preparo, viagem pesando mais e hora de saída) e refaz o plano; "Tirar transporte" e "Desfazer" voltam atrás. O plano precisa ser aprovado de novo na Rede; aí a página do paciente e o chatbot mostram a hora em que o transporte sai. O cadastro do paciente não muda: vale só para este plano.
   - Pedido de um plano que já foi substituído aparece com a marca "Plano anterior". Cada coordenação só vê e marca os pedidos da própria simulação.
+- Decisão de 20/12/2026: a parada montada fica na memória da aba. Em aba nova ou depois de "Sair", Rede, Pacientes e Unidades abrem o último plano aprovado (clínicas, datas, motivo, turno extra, trocas e transporte incluído), se a parada ainda não acabou. "Recomeçar" limpa de propósito.
 - "Ver como paciente" abre, em outra aba, a mensagem simulada com o link daquele paciente. Só aparece quando o plano da tela é o aprovado, porque o código do link é sorteado na aprovação.
 
 ### 4.4 Avisos (`sistema-4-avisos`): só coordenação
@@ -123,6 +124,12 @@ Decisão de 19/12/2026: não há site público. O endereço principal abre o sis
   - **"Pedir troca"**: a clínica escolhe o motivo em uma lista (vaga não serve mais, transporte, horário, outro) e o pedido vai para a coordenação. A clínica não troca sozinha.
 - **Vagas que podemos oferecer:** a unidade muda a quantidade e salva. O próximo plano usa o número novo. Se já houver plano aprovado, as vagas usadas não podem ser retiradas.
 - **Informar parada:** escolhe o período no mesmo calendário da Rede (De, Até e "Só hoje") e o motivo (falta de água, falta de energia, máquina com defeito, chuva ou estrada, obra ou outro, com o mesmo campo de texto da Rede) e confirma. Vira aviso para a coordenação, com o motivo.
+- Como ficou (20/12/2026):
+  - No topo: cidade, máquinas e a situação (funcionando, parada no plano aprovado ou parada informada que ainda não acabou).
+  - Chegadas: pelo último plano aprovado da simulação. Chegada = 30 minutos antes da sessão. Cada paciente tem no máximo um pedido da clínica esperando; depois de pedir, a linha mostra "pedido enviado".
+  - Vagas: por turno (6h, 11h e 16h) e por grupo de dias (seg/qua/sex e ter/qui/sáb), como ficam no banco. Máximo = máquinas menos os pacientes da clínica naquele turno (nos dados de exemplo, é o número inicial: a clínica só pode diminuir a oferta e voltar a ela). Mínimo = as vagas daquele turno que o plano aprovado ainda vai usar.
+  - Decisão de 20/12/2026: uma linha por dias e turno, com "Lugares livres" (máquinas que sobram depois dos pacientes da clínica), "Reservados pela parada" (código do paciente e dia) e o campo "Oferecer". Oferecer menos que o reservado mostra quem está reservado e manda pedir a troca à coordenação.
+  - A parada informada aparece na lista "Paradas já informadas". Decisão de 20/12/2026: até a tela Avisos existir (etapa 6), a coordenação a vê no topo da Rede, em "Paradas informadas pelas clínicas", com o botão "Preparar plano", que marca a clínica, as datas e o motivo. Sai da lista quando um plano aprovado cobre essa clínica nessas datas ou quando a parada acaba. Lida em `historico.php`.
 
 ### 4.9 Quem pode o quê
 
