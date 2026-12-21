@@ -12,7 +12,7 @@
 
 <sub>Tela Rede: a clínica de Santos com interrupção de 21/12 a 23/12/2026 por falta de água. As linhas mostram para onde vão os pacientes. Foto tirada na segunda, 21/12, às 20h. Os números mudam com o dia e a hora.</sub>
 
-> ⚠️ **Simulação com dados fictícios. Não substitui um profissional de saúde.** As cidades são reais. Clínicas, pacientes e avisos são inventados.
+> ⚠️ **Simulação com dados fictícios. Não substitui um profissional de saúde.** Usamos a **Baixada Santista** como exemplo: as 9 cidades são reais, mas clínicas, pacientes e avisos são inventados.
 
 ---
 
@@ -49,6 +49,8 @@ Uma clínica de diálise depende de água tratada, energia e de que os pacientes
 - **Grande São Paulo, 2015.** Na crise da água, clínicas ficaram sem abastecimento. "São necessárias quatro horas para a filtragem do sangue, mas pacientes só realizaram três" (Folha de S.Paulo, 2015) [[5]](#fontes).
 
 Quando isso acontece, alguém precisa decidir em poucas horas **para onde vai cada paciente**, em qual horário e com qual transporte, sem que ninguém passe tempo demais sem sessão. É um quebra-cabeça: as vagas livres estão espalhadas pela região, e a melhor vaga para uma pessoa pode ser a única que serve para outra. O RIDA ajuda a montar esse plano, a avisar cada paciente e a acompanhar o que acontece depois.
+
+Para mostrar o RIDA funcionando, usamos como exemplo a **Baixada Santista (SP)**: uma rede fictícia de 9 clínicas, uma em cada cidade da região (Santos, São Vicente, Praia Grande, Cubatão, Guarujá, Bertioga, Mongaguá, Itanhaém e Peruíbe).
 
 ---
 
