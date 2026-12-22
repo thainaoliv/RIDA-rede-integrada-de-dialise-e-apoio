@@ -1,6 +1,6 @@
 # ●●○ RIDA — Rede Integrada de Diálise e Apoio
 
-**Quando uma clínica de hemodiálise para, o RIDA encontra um lugar para cada paciente continuar o tratamento. E avisa antes, quando um aviso de água, energia, chuva ou estrada mostra risco.**
+**Quando uma clínica de hemodiálise para, o RIDA encontra um lugar para cada paciente continuar o tratamento. E avisa antes: quando a própria clínica informa uma interrupção ou quando um aviso de água, energia, chuva ou estrada mostra risco.**
 
 > A IA lê o aviso, o cálculo monta o plano e a equipe decide.
 
@@ -33,7 +33,7 @@
 3. Escolha o motivo e toque em **"Aprovar plano"**.
 4. Em **Pacientes**, toque em **"Ver como paciente"**. Abre a mensagem que o paciente receberia, com a sessão nova e as dúvidas.
 5. Em **Avisos**, toque em **"Receber outro aviso"** para ver a IA lendo um aviso.
-6. Saia e entre como **Clínica Cedro**. Em *Minha unidade* aparecem os pacientes que vão chegar.
+6. Saia e entre como **Clínica Cedro**. Em *Minha unidade* aparecem os pacientes que vão chegar, e a clínica também pode **informar uma interrupção**, que chega à coordenação sem passar pela IA.
 
 Cada visitante tem uma simulação própria, então você começa do zero e não mexe na de outra pessoa.
 
@@ -58,11 +58,18 @@ Para mostrar o RIDA funcionando, usamos como exemplo a **Baixada Santista (SP)**
 
 ### O caminho de uma interrupção
 
-```text
- Aviso de água, energia,        A IA lê o aviso.          A coordenação marca a        A coordenação aprova.
- chuva ou estrada chega   ──▶   O sistema conta as   ──▶  clínica e o período.   ──▶   Cada paciente recebe
- (ou a clínica informa)         sessões que podem         O cálculo monta o            um link com a sessão
-                                ser afetadas.             plano no mapa.               nova e o transporte.
+A interrupção chega à coordenação por **dois caminhos**:
+
+1. **A própria clínica informa.** Em *Minha unidade*, a clínica avisa que vai parar, com as datas e o motivo. O aviso chega direto à coordenação, marcado como "Informado pela clínica". **Aqui não entra IA.**
+2. **Chega um aviso de fora**, da companhia de água, da energia, da Defesa Civil ou da estrada. **Só neste caminho entra a IA:** ela lê o texto, e o sistema conta as sessões que podem ser afetadas.
+
+Depois, o caminho é o mesmo para os dois:
+
+```mermaid
+flowchart LR
+  c["<b>A clínica informa</b><br/>a interrupção<br/>(sem IA)"] --> plano
+  a["<b>Aviso de fora</b><br/>água, energia,<br/>chuva ou estrada"] --> ia["<b>A IA lê o aviso</b><br/>e o sistema conta as<br/>sessões que podem<br/>ser afetadas"] --> plano
+  plano["<b>A coordenação prepara o plano</b><br/>o cálculo distribui<br/>os pacientes no mapa"] --> ok["<b>A coordenação aprova</b><br/>cada paciente recebe um link<br/>com a sessão nova e o transporte"]
 ```
 
 | Quem | O que faz no RIDA |
@@ -164,7 +171,9 @@ O sorteio usa uma semente fixa, então o mesmo código dá os mesmos números. S
 
 ## 4. Como usamos IA
 
-A IA (Google Gemini) tem **uma tarefa só**: ler o texto de um aviso (da companhia de água, da energia, da Defesa Civil ou da estrada) e devolver os campos em um formato fixo, junto com os trechos do texto que usou:
+A IA (Google Gemini) tem **uma tarefa só**: ler o texto de um aviso que vem de fora (da companhia de água, da energia, da Defesa Civil ou da estrada) e devolver os campos em um formato fixo, junto com os trechos do texto que usou. Quando é a própria clínica que informa a interrupção, a IA não entra: a clínica já preenche as datas e o motivo.
+
+Exemplo do que a IA devolve:
 
 ```json
 {"risco": "agua", "cidades": ["Santos"],
